@@ -1,0 +1,73 @@
+//! Every instrument engine, and the bank each part keeps of all of them.
+//!
+//! To add an engine (see `.claude/skills/add-instrument-engine`):
+//! 1. a module here implementing [`Instrument`] with a static [`EngineInfo`];
+//! 2. a variant in [`EngineKind`] (append only: the index is a parameter value);
+//! 3. a field in [`EngineBank`] and its arms in `get` / `info`.
+
+use crate::engine::{EngineInfo, Instrument, MACROS};
+
+pub mod sine;
+
+/// The engines, in parameter order. Append only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum EngineKind {
+    #[default]
+    Sine,
+}
+
+impl EngineKind {
+    pub const ALL: [EngineKind; 1] = [EngineKind::Sine];
+
+    pub fn index(self) -> usize {
+        self as usize
+    }
+
+    pub fn from_index(i: usize) -> Self {
+        Self::ALL[i.min(Self::ALL.len() - 1)]
+    }
+
+    pub fn info(self) -> &'static EngineInfo {
+        match self {
+            EngineKind::Sine => &sine::INFO,
+        }
+    }
+
+    /// The engine's macro defaults, normalized; unused macros sit at 0.
+    pub fn default_macros(self) -> [f32; MACROS] {
+        let mut m = [0.0; MACROS];
+        for (v, spec) in m.iter_mut().zip(self.info().macros) {
+            *v = spec.default_norm();
+        }
+        m
+    }
+
+    pub fn from_id(id: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|k| k.info().id == id)
+    }
+}
+
+/// One of every engine, preallocated, so switching a part's engine never allocates.
+pub struct EngineBank {
+    sine: sine::Sine,
+}
+
+impl EngineBank {
+    pub fn new(sample_rate: f32, max_block: usize) -> Self {
+        let mut b = Self { sine: sine::Sine::default() };
+        b.reset(sample_rate, max_block);
+        b
+    }
+
+    pub fn reset(&mut self, sample_rate: f32, max_block: usize) {
+        for k in EngineKind::ALL {
+            self.get(k).reset(sample_rate, max_block);
+        }
+    }
+
+    pub fn get(&mut self, kind: EngineKind) -> &mut dyn Instrument {
+        match kind {
+            EngineKind::Sine => &mut self.sine,
+        }
+    }
+}

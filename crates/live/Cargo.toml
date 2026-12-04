@@ -1,0 +1,15 @@
+[package]
+name = "synthmorph_live"
+description = "Standalone live host for Synthmorph: any output device, MIDI input and the computer keyboard"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+synthmorph = { path = "../plugin" }
+synth-core = { path = "../synth-core" }
+cpal = "0.15.3"
+midir = "0.10"
+rtrb = "0.3"
+png = "0.17"
+eframe = { version = "0.31.1", default-features = false, features = ["default_fonts", "glow"] }

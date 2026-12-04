@@ -1,0 +1,119 @@
+//! The instrument engine API. Every instrument (sine, analog, FM, sampler, …) is an
+//! [`Instrument`]: it renders one voice at a time and names its own controls, the
+//! [`MACROS`] macro knobs every part has.
+//!
+//! The part around it handles everything shared: which voice plays which note,
+//! the amp envelope, velocity, level, pan and pitch bend.
+
+/// Macro knobs per part. An engine uses the first `info().macros.len()`.
+pub const MACROS: usize = 16;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum MacroScale {
+    Linear,
+    /// Geometric between min and max (both > 0), e.g. Hz and seconds.
+    Log,
+    /// Whole numbers.
+    Int,
+    /// One of these names, numbered from 0.
+    Choice(&'static [&'static str]),
+}
+
+/// One macro knob as the engine sees it. Hosts store it normalized (0..1);
+/// [`MacroSpec::map`] turns that into the engine's own value.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MacroSpec {
+    /// Stable engine-local id, used in preset files: never rename.
+    pub id: &'static str,
+    pub name: &'static str,
+    pub min: f32,
+    pub max: f32,
+    pub default: f32,
+    pub unit: &'static str,
+    pub scale: MacroScale,
+}
+
+impl MacroSpec {
+    pub const fn new(id: &'static str, name: &'static str, (min, max, default): (f32, f32, f32), unit: &'static str, scale: MacroScale) -> Self {
+        Self { id, name, min, max, default, unit, scale }
+    }
+
+    /// Normalized 0..1 to the engine's value.
+    pub fn map(&self, norm: f32) -> f32 {
+        let t = norm.clamp(0.0, 1.0);
+        match self.scale {
+            MacroScale::Log => self.min * (self.max / self.min).powf(t),
+            MacroScale::Linear => self.min + (self.max - self.min) * t,
+            MacroScale::Int | MacroScale::Choice(_) => (self.min + (self.max - self.min) * t).round(),
+        }
+    }
+
+    /// The engine's value to normalized 0..1.
+    pub fn unmap(&self, value: f32) -> f32 {
+        let v = value.clamp(self.min.min(self.max), self.max.max(self.min));
+        let t = match self.scale {
+            MacroScale::Log => (v / self.min).ln() / (self.max / self.min).ln(),
+            _ => (v - self.min) / (self.max - self.min),
+        };
+        if t.is_finite() { t.clamp(0.0, 1.0) } else { 0.0 }
+    }
+
+    pub fn default_norm(&self) -> f32 {
+        self.unmap(self.default)
+    }
+
+    /// Short text for a value, for knobs.
+    pub fn format(&self, value: f32) -> String {
+        match self.scale {
+            MacroScale::Choice(names) => names[(value.round().max(0.0) as usize).min(names.len() - 1)].to_string(),
+            MacroScale::Int => format!("{value:.0}{}", self.unit),
+            _ if self.unit == "%" => format!("{:.0}%", value * 100.0),
+            _ if value.abs() >= 100.0 => format!("{value:.0}{}", self.unit),
+            _ if value.abs() >= 10.0 => format!("{value:.1}{}", self.unit),
+            _ => format!("{value:.2}{}", self.unit),
+        }
+    }
+}
+
+/// What an engine is called and which macros it uses.
+#[derive(Debug)]
+pub struct EngineInfo {
+    /// Stable id, used in preset files: never rename.
+    pub id: &'static str,
+    pub name: &'static str,
+    /// One line for the UI and the docs.
+    pub blurb: &'static str,
+    /// At most [`MACROS`].
+    pub macros: &'static [MacroSpec],
+}
+
+/// What a voice is playing, passed to every engine call.
+#[derive(Clone, Copy, Debug)]
+pub struct VoiceCtx<'a> {
+    /// MIDI note, fractional, with pitch bend applied.
+    pub note: f32,
+    /// 0..1.
+    pub velocity: f32,
+    /// The part's macros, normalized 0..1. Map them with `info().macros[i].map(..)`.
+    pub macros: &'a [f32; MACROS],
+    pub sample_rate: f32,
+}
+
+/// An instrument engine. One instance per part owns the state of all its voices
+/// (sized with [`crate::voice::SLOTS`]).
+///
+/// `reset` may allocate. `start`, `release` and `render` run on the audio thread:
+/// they must not allocate, lock, log or make system calls.
+pub trait Instrument: Send {
+    fn info(&self) -> &'static EngineInfo;
+    /// Size and clear everything for this sample rate and block size. May allocate.
+    fn reset(&mut self, sample_rate: f32, max_block: usize);
+    /// A note starts on `voice` (the slot may have played another note before).
+    fn start(&mut self, voice: usize, ctx: &VoiceCtx);
+    /// The key was released. The part's amp envelope handles the fade; engines with
+    /// their own envelopes or release samples react here.
+    fn release(&mut self, _voice: usize) {}
+    /// Write (not add) `l.len()` samples of `voice` into `l` and `r`, before the amp
+    /// envelope and velocity. Called only while the voice sounds.
+    fn render(&mut self, voice: usize, ctx: &VoiceCtx, l: &mut [f32], r: &mut [f32]);
+}

@@ -1,0 +1,42 @@
+---
+name: add-instrument-engine
+description: Add a new Synthmorph instrument engine (a synth-core Instrument with its macros, tests, presets and demos). Use when building an instrument from a docs/instruments spec or adding any EngineKind.
+---
+
+# Add an instrument engine
+
+The minimal model is `crates/synth-core/src/engines/sine.rs`. The API is in `crates/synth-core/src/engine.rs`, and the rules are in `docs/BLUEPRINT.md` and `docs/DECISIONS.md` (D3–D6).
+
+## Steps
+
+1. **Read the spec** (`docs/instruments/<id>.md`). List its macros: id, name, range, default, unit and scale. At most 16. Leave out anything the part already does: amp ADSR, velocity → loudness, level, pan and bend. Ask about anything that is unclear.
+2. **Write the module:** `crates/synth-core/src/engines/<id>.rs`.
+   - A `pub static INFO: EngineInfo` with a stable `id`, a short `name` (it fits a chip), a one-line `blurb` and `macros: &[MacroSpec::new(..)]`.
+   - A struct holding **per-voice state in `Vec`s sized `SLOTS` in `reset`**. `reset` may allocate. Nothing else may.
+   - `start(voice, ctx)` resets that voice's state.
+   - `render(voice, ctx, l, r)` **writes** (doesn't add) one voice before the amp envelope. Map macros with `INFO.macros[i].map(ctx.macros[i])`. It must handle any length from 1 to `max_block`.
+   - `release(voice)` is only needed if the engine reacts to key-up.
+   - Keep the output around ±1 peak for one voice at full velocity, like the Sine.
+3. **Register it** in `crates/synth-core/src/engines/mod.rs`:
+   - Append the `EngineKind` variant, and add it to `ALL` and `info()`.
+   - Add a field in `EngineBank`, initialized in `new` (via `Default`), with an arm in `get`.
+   - **Append only:** the variant index is a stored parameter value.
+4. **Write the tests** in `crates/synth-core/tests/<id>.rs`, using `tests/common` (`render`, `on`, `off`, `peak_hz`, `rms`, `db`, `max_step`):
+   - **pitch:** note 69 → 440 Hz ±1 cent (or the spec's tuning);
+   - **level:** one note at velocity 1 peaks between −12 and 0 dBFS;
+   - **release:** silence (below −80 dB) after the release time plus 50 ms;
+   - **no NaN or inf** at the extremes of every macro (set each to 0 and to 1);
+   - **no denormal slowdown:** render 5 s of silence after a note and check it finishes quickly, or flush tiny values in the engine;
+   - **the spec's own checks** (spectral content, aliasing, decay times…);
+   - `tests/no_alloc.rs` already loops over `EngineKind::ALL`. Run it: `cargo test -p synth-core --test no_alloc`.
+5. **Check the plugin side.**
+   - The engine choice list comes from `EngineKind::ALL` automatically, and so do the macro labels. Run `cargo test -p synthmorph`: the specs, presets and UI tests must all pass. The engine range grows, and hosts store plain values, so that's fine.
+   - Take a demo-mode screenshot of the Engine card with a preset using it (`run-and-screenshot` skill, `--card Engine`) and look at it. More than 8 macros wrap to a second row.
+6. **Presets and demos:** 4–6 factory presets (`add-factory-preset` skill), each with a README sample in `crates/demos/src/main.rs::SAMPLES`. Render them and look at the spectrograms.
+7. **Docs:** add the engine row in `docs/instruments/README.md` and the engine list in `docs/BLUEPRINT.md`, and update the README features. Append any decision to `docs/DECISIONS.md`.
+
+## Pitfalls
+- Phase must be in cycles, wrapped with `ph -= ph.floor()`. Don't accumulate radians in f32 for long notes.
+- Anything with feedback (filters, FM) must stay finite at maximum settings. Test it.
+- Don't size anything from `ctx.sample_rate` inside `render`. Size it in `reset`.
+- A voice slot is reused for unrelated notes. `start` must clear everything that matters.

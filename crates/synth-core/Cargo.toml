@@ -1,0 +1,12 @@
+[package]
+name = "synth-core"
+description = "Synthmorph's DSP: the multi-part rack, the shared voice layer and the instrument engines"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+realfft = "3"
+assert_no_alloc = "1"

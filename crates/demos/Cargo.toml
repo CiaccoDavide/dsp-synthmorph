@@ -1,0 +1,18 @@
+[package]
+name = "synthmorph_demos"
+description = "Renders the README's sound samples and spectrogram images with the real engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[[bin]]
+name = "render_demos"
+path = "src/main.rs"
+
+[dependencies]
+synthmorph = { path = "../plugin" }
+synth-core = { path = "../synth-core" }
+realfft = "3"
+hound = "3.5"
+png = "0.17"

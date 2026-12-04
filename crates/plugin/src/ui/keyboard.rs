@@ -1,0 +1,180 @@
+//! The on-screen keyboard (click and drag to play) and the computer keyboard
+//! (A W S E D F T G Y H U J K = C to C, Z / X = octave down / up).
+//! Notes go to the selected part's channel (omni parts hear them anyway).
+
+use super::layout::{ParamAccess, CARD_RADIUS};
+use super::theme::{self, alpha};
+use super::Gui;
+use crate::specs::{self, Pp, P};
+use nih_plug_egui::egui::{self, pos2, vec2, CornerRadius, Key, Rect, Sense, Stroke, StrokeKind};
+use synth_core::Msg;
+
+pub const HEIGHT: f32 = 54.0;
+const WHITE_KEYS: usize = 22;
+const VELOCITY: f32 = 0.8;
+
+/// Computer keys and their semitone above the octave's C.
+const KEYS: [(Key, u8); 13] = [
+    (Key::A, 0),
+    (Key::W, 1),
+    (Key::S, 2),
+    (Key::E, 3),
+    (Key::D, 4),
+    (Key::F, 5),
+    (Key::T, 6),
+    (Key::G, 7),
+    (Key::Y, 8),
+    (Key::H, 9),
+    (Key::U, 10),
+    (Key::J, 11),
+    (Key::K, 12),
+];
+
+/// What the keyboard remembers between frames.
+pub struct KeyboardState {
+    /// MIDI note of the lowest C shown (and of the A key).
+    pub base: u8,
+    /// Notes held by the UI (mouse or computer keys).
+    pub held: [bool; 128],
+    mouse: Option<u8>,
+    keys: Vec<(Key, u8)>,
+}
+
+impl Default for KeyboardState {
+    fn default() -> Self {
+        Self { base: 48, held: [false; 128], mouse: None, keys: Vec::new() }
+    }
+}
+
+/// The MIDI channel (0..=15) the UI plays on: the selected part's, or 1 for omni.
+fn channel(acc: &impl ParamAccess, gui: &Gui) -> u8 {
+    let ch = acc.plain(specs::index(P::Part(gui.part, Pp::Channel))).round() as u8;
+    ch.saturating_sub(1)
+}
+
+fn note_on(acc: &impl ParamAccess, gui: &mut Gui, note: u8) {
+    let channel = channel(acc, gui);
+    gui.keyboard.held[note as usize] = true;
+    acc.send(Msg::NoteOn { channel, note, velocity: VELOCITY });
+}
+
+fn note_off(acc: &impl ParamAccess, gui: &mut Gui, note: u8) {
+    let channel = channel(acc, gui);
+    gui.keyboard.held[note as usize] = false;
+    acc.send(Msg::NoteOff { channel, note });
+}
+
+/// Play from the computer keyboard, unless a text field has focus.
+pub fn computer_keys(ctx: &egui::Context, acc: &impl ParamAccess, gui: &mut Gui) {
+    if ctx.wants_keyboard_input() {
+        return;
+    }
+    let events = ctx.input(|i| i.events.clone());
+    for e in events {
+        let egui::Event::Key { key, pressed, repeat: false, .. } = e else { continue };
+        match (key, pressed) {
+            (Key::Z, true) => gui.keyboard.base = gui.keyboard.base.saturating_sub(12).max(12),
+            (Key::X, true) => gui.keyboard.base = (gui.keyboard.base + 12).min(96),
+            _ => {}
+        }
+        let Some(&(_, semi)) = KEYS.iter().find(|k| k.0 == key) else { continue };
+        if pressed {
+            let note = gui.keyboard.base + semi;
+            gui.keyboard.keys.push((key, note));
+            note_on(acc, gui, note);
+        } else if let Some(at) = gui.keyboard.keys.iter().position(|k| k.0 == key) {
+            let (_, note) = gui.keyboard.keys.remove(at);
+            note_off(acc, gui, note);
+        }
+    }
+}
+
+fn is_black(semi: u8) -> bool {
+    matches!(semi % 12, 1 | 3 | 6 | 8 | 10)
+}
+
+/// Key rectangles: (note, rect, black), white keys first.
+pub fn key_rects(rect: Rect, base: u8) -> Vec<(u8, Rect, bool)> {
+    let w = rect.width() / WHITE_KEYS as f32;
+    let mut whites = Vec::new();
+    let mut blacks = Vec::new();
+    let mut x = rect.left();
+    let mut note = base;
+    while whites.len() < WHITE_KEYS {
+        if is_black(note - base) {
+            blacks.push((note, Rect::from_min_size(pos2(x - w * 0.3, rect.top()), vec2(w * 0.6, rect.height() * 0.6)), true));
+        } else {
+            whites.push((note, Rect::from_min_size(pos2(x, rect.top()), vec2(w, rect.height())), false));
+            x += w;
+        }
+        note += 1;
+    }
+    whites.into_iter().chain(blacks).collect()
+}
+
+fn note_name(note: u8) -> String {
+    const NAMES: [&str; 12] = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+    format!("{}{}", NAMES[(note % 12) as usize], note as i32 / 12 - 1)
+}
+
+pub fn show(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
+    let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), HEIGHT), Sense::click_and_drag());
+    gui.cards.push(("Keyboard", rect));
+    let color = theme::part_accent(gui.part);
+    let keys = key_rects(rect, gui.keyboard.base);
+    // mouse: the key under the pointer while the button is down (black keys on top)
+    let pointed = resp
+        .interact_pointer_pos()
+        .filter(|_| resp.is_pointer_button_down_on())
+        .and_then(|pos| keys.iter().rev().find(|k| k.1.contains(pos)).map(|k| k.0));
+    if pointed != gui.keyboard.mouse {
+        if let Some(n) = gui.keyboard.mouse.take() {
+            note_off(acc, gui, n);
+        }
+        if let Some(n) = pointed {
+            note_on(acc, gui, n);
+            gui.keyboard.mouse = Some(n);
+        }
+    }
+    let p = ui.painter();
+    for (note, r, black) in &keys {
+        let held = gui.keyboard.held[*note as usize];
+        let r = r.shrink2(vec2(if *black { 0.0 } else { 1.0 }, 0.0));
+        let fill = match (black, held) {
+            (_, true) => color,
+            (false, false) => theme::KNOB_BODY,
+            (true, false) => theme::BG,
+        };
+        p.rect_filled(r, CornerRadius::same(4), fill);
+        p.rect_stroke(r, CornerRadius::same(4), Stroke::new(1.0_f32, if held { color } else { theme::CARD_BORDER }), StrokeKind::Inside);
+        if !black && (note % 12 == 0) {
+            p.text(pos2(r.center().x, r.bottom() - 8.0), egui::Align2::CENTER_CENTER, note_name(*note), theme::mono(8.5), if held { theme::BG } else { theme::DIM });
+        }
+    }
+    p.rect_stroke(rect, CornerRadius::same(CARD_RADIUS), Stroke::new(1.0_f32, alpha(color, 0.25)), StrokeKind::Outside);
+    resp.on_hover_text("Click to play · computer keys A–K play, Z / X change octave");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_keyboard_has_its_keys_in_order() {
+        let keys = key_rects(Rect::from_min_size(pos2(0.0, 0.0), vec2(880.0, 50.0)), 48);
+        let whites: Vec<u8> = keys.iter().filter(|k| !k.2).map(|k| k.0).collect();
+        assert_eq!(whites.len(), WHITE_KEYS);
+        assert_eq!(&whites[..8], &[48, 50, 52, 53, 55, 57, 59, 60]);
+        assert!(keys.iter().filter(|k| k.2).all(|k| is_black(k.0 - 48)));
+        assert_eq!(note_name(60), "C4");
+    }
+
+    #[test]
+    fn clicking_a_key_plays_and_releasing_stops_it() {
+        let acc = crate::ui::layout::tests::Fake::default();
+        let mut gui = Gui::with_presets(crate::presets::PresetBank::with_dir(None));
+        note_on(&acc, &mut gui, 60);
+        note_off(&acc, &mut gui, 60);
+        assert_eq!(*acc.sent.borrow(), [Msg::NoteOn { channel: 0, note: 60, velocity: VELOCITY }, Msg::NoteOff { channel: 0, note: 60 }]);
+    }
+}
