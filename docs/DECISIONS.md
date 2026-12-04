@@ -248,3 +248,17 @@ Short records of choices another agent might otherwise re-open. Newest last. For
 - **What:** `realfft` moves from synth-core's `[dev-dependencies]` to `[dependencies]`. It may be used only in table builders that run in `reset` or a `OnceLock` init, never in `render`.
 - **Why:** band-limited wavetables need an inverse FFT. `realfft` is pure Rust and already used across the workspace (analyzer, tests). The user preferred it to a hand-written FFT or slow additive building.
 - **Consequence:** done with Scan, the first engine that needs it.
+
+## D38. A Flat velocity curve
+- **What:** the part's Velocity curve choice gains a fourth value, **Flat**, appended after Soft, Linear and Hard. Every note plays at velocity 1: loudness, `VoiceCtx::velocity` and the Velocity mod source alike.
+- **Why:** organs and harpsichords don't respond to touch. The user chose a part-level curve over engines cancelling velocity (which would break D6) and over living with the Soft curve.
+- **Consequence:** the choice is appended, so stored values and ids don't change. It lands with the first engine that needs it (Drawbar or Quill), following the `add-parameter` skill for the choice list, `specs::parse` and the UI. Any part can use it, whatever its engine.
+
+## D39. `VoiceCtx` carries the sustain pedal
+- **What:** `VoiceCtx` gains `sustain: bool`, filled by the part from its pedal flag (CC 64 on the part's channel).
+- **Why:** a piano model needs the pedal to ring the undamped strings along (pedal resonance). The user chose engine-visible pedal state over a per-note imitation and over a Pedal mod source.
+- **Consequence:** engines that don't need it ignore it. It lands with Hammer (or with Tine, if Tine wants it first), with a test that the flag follows CC 64 and a BLUEPRINT update.
+
+## D40. The first engine that needs a demo phrase adds it
+- **What:** a phrase planned by one engine (such as `beat`, `drone`, `hits` or `solo`) is added by whichever engine needs it first, as its spec describes it, with its test in `demo.rs`. Later engines reuse it.
+- **Why:** engines are built in any order. The user chose this over adding phrases ahead of time and over stand-in phrases.

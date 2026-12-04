@@ -4,7 +4,7 @@
 
 ## Before this plan
 - **The sustain pedal (CC 64)** is already handled by the part (D12): a pedal-held note gets `release` only at pedal-up. So the dampers act on pedal-up, with no engine change. Add the test from the spec (a note released under the pedal keeps ringing).
-- **Pedal resonance:** the spec's shimmer is per note, because `VoiceCtx` has no pedal state. Ask the user whether to add `sustain: bool` to `VoiceCtx` first. That's an engine-API change: a new decision and a BLUEPRINT update. Without it, build the spec as written.
+- **Pedal resonance (D39):** `VoiceCtx` gains `sustain: bool`. If no earlier engine has added it, add it here: the part fills it from its pedal flag. Test that it follows CC 64, and update BLUEPRINT. With the pedal down, every undamped voice also feeds the shared string resonance.
 - **Voice lifetime (D34):** undamped top notes and pedalled tails report `finished` once below −90 dB, so they free their slot without waiting for the part's release. Add the hook if no earlier engine has (see `engine-drums.md`).
 
 ## Scope

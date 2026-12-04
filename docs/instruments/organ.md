@@ -50,7 +50,7 @@ The electric tonewheel organ, in the spirit of the Hammond B-3 as heard in jazz,
 ## Per-voice behaviour
 - **Note start:** partial phases are free-running per voice, seeded from a hash of the note (tonewheels spin all the time). The click fires. Percussion fires if no other key is held.
 - **Note release:** the engine decrements its held-key count. The part's amp envelope stops the sound; organ presets use attack about 5 ms, sustain 1 and release about 30 ms.
-- **Velocity:** none, as on the real organ. Organ presets use a velocity curve that doesn't matter (the part has no "off", so presets keep it as it is). Open question.
+- **Velocity:** none, as on the real organ. Organ presets use the part's Flat velocity curve (D38), so every note plays at full level.
 - **Pitch:** follows the keyboard.
 
 ## Polyphony and CPU
@@ -79,6 +79,5 @@ The electric tonewheel organ, in the spirit of the Hammond B-3 as heard in jazz,
 - **Level:** all nine drawbars at 8 plus drive at 1 keep one voice below 0 dBFS.
 
 ## Open questions
-- Should velocity do nothing at all? If so, the engine could cancel the part's velocity scaling, but D6 says the part owns velocity. Alternative: presets use a flat curve if one is added.
 - Is a rotary speaker wanted? It would be a separate plan (a master or per-part effect).
 - Should the drawbar registration be shown as one compact strip instead of nine knobs? That would be a UI change.

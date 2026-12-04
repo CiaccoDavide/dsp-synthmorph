@@ -27,4 +27,4 @@
 
 ## Don't
 - Don't add a rotary speaker: it's an effect on the part's output, and would be its own plan.
-- Don't fight D6 over velocity. If the user wants velocity-insensitive organs, propose a part-level "Flat" velocity curve in its own change.
+- Don't cancel velocity in the engine: organ presets use the part's Flat velocity curve (D38). If no earlier engine has added it, add it here first with the `add-parameter` skill.

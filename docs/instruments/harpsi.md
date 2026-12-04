@@ -49,7 +49,7 @@ A two-manual concert harpsichord, in the spirit of the French and Flemish instru
 ## Per-voice behaviour
 - **Note start:** the three delay lines are cleared, then each active string is plucked at its staggered time. The soundboard filters keep their state, so repeated notes overlap naturally.
 - **Note release:** `release` switches the strings to the Damper T60 and fires the jack thump. The part's amp envelope uses attack 0, sustain 1 and a release of at least Damper + 0.1 s, so both are heard. If the part's release is shorter, the thump is cut: presets must respect this.
-- **Velocity:** with Touch at 0, timbre ignores velocity, as on the real instrument. Touch > 0 opens the Quill corner with velocity. Loudness still follows the part's velocity (see open questions).
+- **Velocity:** with Touch at 0, timbre ignores velocity, as on the real instrument. Touch > 0 opens the Quill corner with velocity. Presets use the part's Flat velocity curve (D38), so loudness doesn't follow velocity either. With Flat, `ctx.velocity` is 1, so Touch only acts on parts set to another curve.
 - **Pitch:** follows the keyboard with exact tuning. Bend and glide move all strings together.
 
 ## Polyphony and CPU
@@ -79,6 +79,5 @@ A two-manual concert harpsichord, in the spirit of the French and Flemish instru
 - **Stability:** Sustain at maximum, Brightness decay 0, full registration, held for 30 s: finite and below 0 dBFS.
 
 ## Open questions
-- **A harpsichord has no dynamics,** but the part always scales loudness by velocity (D6). Drawbar raises the same question: add a flat velocity curve to the part, or let presets live with it? Until then, the presets use the Soft curve.
 - Is a "Registers" choice enough, or do players want an on/off per choir (three switches cost two more macros)?
 - Should the jack thump also play when a note is stolen (the jack does fall back), or only on key-up?

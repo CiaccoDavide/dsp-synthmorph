@@ -3,7 +3,7 @@
 **Goal:** an 8-bit sound-chip engine: stepped pulse, 4-bit triangle, saw and LFSR noise, ring and sync, arpeggio and pitch sweep in Hz and seconds, and a per-voice crusher. Spec: `docs/instruments/chip.md`.
 
 ## Before this plan
-- **The `beat` phrase** comes with Kit (`docs/plans/engine-drums.md`). If Kit isn't built yet, Pixel adds `beat` as `docs/instruments/drums.md` describes it, or the Noise Kit preset uses `arp` until it exists. Ask the user.
+- **The `beat` phrase (D40):** if Kit isn't built yet, Pixel adds `beat` to `demo.rs` as `docs/instruments/drums.md` describes it, with its test.
 
 ## Scope
 - **Main oscillator:** pulse (4 duties), the 32-step 4-bit triangle with a polyBLEP correction at each step, polyBLEP saw, and the 15-bit LFSR (long and short taps) clocked at 8 × note frequency, with polyBLEP-corrected transitions. Use `dsp::blep`.

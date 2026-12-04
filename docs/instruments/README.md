@@ -73,12 +73,15 @@ Add a row for each new spec. The "classic" engines follow well-known synthesis d
   - **D35, cross-voice engines:** `Instrument::begin_chunk(len, busy)` snapshots shared state once per chunk, so voice order never matters, and its busy flags show stolen voices. Used by Sympathy, Just and Ratchet, and by Drawbar and Glyph for their held-key counts.
   - **D36, large tables:** built once per process in a `static OnceLock` and shared read-only (Scan, Compass, Grain).
   - **D37, inverse FFT:** synth-core depends on `realfft`, for table building only (Scan).
+  - **D38, Flat velocity curve:** a fourth part Velocity curve that plays every note at full velocity (Drawbar, Quill).
+  - **D39, the sustain pedal in `VoiceCtx`:** `sustain: bool`, for Hammer's pedal resonance.
+  - **D40, demo phrases:** the first engine that needs a planned phrase adds it.
 - **Shared building blocks.** The first engine that needs one creates it in `crates/synth-core/src/dsp/`:
   - `string.rs`: a string delay line (Strand, Snap, Quill, Jawari, Bow, Bloom);
   - `partials.rs`: a bank of partials (Prism, Glyph, Spiral, Fern, Life);
   - `wavetable.rs`: mipmapped wavetables (Scan, Compass);
   - `halfband.rs`: 2× oversampling (Fold, and any engine that needs it).
-- **New demo phrases:** `acid`, `comp`, `beat`, `spell`, `hits`, `drone`, `pedal`, `funk`, `breaths`, `bowing`, `steps`, `count`, `swoop`, `meend`, `swell`, `rub`, `solo`, `riff` and `cadence`. Each is described in the spec that needs it, and the first engine to need a shared phrase (`drone`, `hits`, `beat`, `solo`) adds it.
+- **New demo phrases:** `acid`, `comp`, `beat`, `spell`, `hits`, `drone`, `pedal`, `funk`, `breaths`, `bowing`, `steps`, `count`, `swoop`, `meend`, `swell`, `rub`, `solo`, `riff` and `cadence`. Each is described in the spec that needs it, and the first engine to need a shared phrase (`drone`, `hits`, `beat`, `solo`) adds it (D40).
 
 ### A suggested order
 1. **Opal and Strand:** small, self-contained and well understood. They check the engine API on new ground (phase modulation, delay lines).

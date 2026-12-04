@@ -4,7 +4,7 @@
 
 ## Before this plan
 - **Strand (`pluck`) is a close relative.** If Strand is built first, move its waveguide (delay line, Thiran all-pass, loss filter, T60 → loop gain) into a shared `dsp/string.rs` and reuse it here. If Quill comes first, build that module here and let Strand reuse it. Don't copy the loop into two engines.
-- **Velocity:** a harpsichord ignores velocity, but the part doesn't let it (the same question as Drawbar). Ask the user whether a flat velocity curve should be added to the part first. Without it, presets use the Soft curve.
+- **Velocity (D38):** presets use the part's Flat velocity curve. If no earlier engine has added it, add it here first with the `add-parameter` skill.
 
 ## Scope
 - **Three waveguide strings per voice** (8′ I, 8′ II, 4′), with delay lines sized in `reset` for MIDI 24 at the current sample rate. The Registers choice picks which ones run; unused strings are not rendered.

@@ -37,7 +37,7 @@ The acoustic piano, grand or upright, built from its physics rather than from sa
 - **Soundboard:**
   - **knock:** a 30 ms burst of filtered noise at note start, scaled by velocity;
   - **body:** three `dsp::Svf` band-pass peaks (Grand about 100, 250 and 600 Hz; Upright about 140, 330 and 800 Hz), applied to the knock and mixed with the strings by Soundboard.
-- **Resonance (pedal shimmer):** 8 extra quiet rotators per voice. They sit at the struck note's partials 1 to 8, but tuned as the strings an octave, a twelfth and two octaves below would place them (their own B and stretch), so they're a few cents off. They start at −24 dB × Resonance, decay twice as slowly as the strings, and are damped with the note. This imitates open strings answering the note.
+- **Resonance (pedal shimmer):** 8 extra quiet rotators per voice. They sit at the struck note's partials 1 to 8, but tuned as the strings an octave, a twelfth and two octaves below would place them (their own B and stretch), so they're a few cents off. They start at −24 dB × Resonance, decay twice as slowly as the strings, and are damped with the note. This imitates open strings answering the note. While the sustain pedal is down (`ctx.sustain`, D39), the shimmer is 6 dB louder and isn't damped with the note, as when every damper is lifted.
 - **Tone:** an `Svf` low-pass on the output (the lid). Then `dsp::soft_limit`.
 - **Stereo:** low notes lean left and high notes right (±0.3, the player's view), a fixed pan per voice from the key. The part's pan is on top.
 
@@ -90,13 +90,13 @@ The acoustic piano, grand or upright, built from its physics rather than from sa
 - **Keyboard decay:** the T60 of note 84 is at most a third of note 36's.
 - **Damper:** note 60 released at 1 s falls 60 dB within Damper × 6.9 ±30 %. Note 96 released at 1 s drops less than 10 dB in the next 0.5 s.
 - **Pedal:** a note released under the sustain pedal drops less than 10 dB over 0.5 s, then falls as with the damper after pedal-up.
+- **Pedal resonance:** the same note with the pedal down has its shimmer partials at least 5 dB louder at 1 s than with the pedal up (Resonance 0.5).
 - **Soundboard:** Soundboard 1 against 0, on note 84: at least 10 dB more energy in 80–700 Hz in the first 40 ms, and within 3 dB after 300 ms.
 - **Resonance:** Resonance 1 against 0, on note 48: at least 6 dB more energy 4 s into a held note, all of it within ±40 cents of the note's partials.
 - **Onset:** the first non-zero sample is the note's start sample, and the max step at velocity 1 stays under the click threshold.
 - **Stability:** a 10-note cluster at velocity 1 with every macro at its ends stays finite and below 0 dBFS.
 
 ## Open questions
-- **Real pedal resonance** (every undamped string ringing while the pedal is down, even for notes not played) needs the engine to know the pedal. `VoiceCtx` has no pedal state. Add `sustain: bool` to `VoiceCtx` (an API change, a new decision), or keep the per-note shimmer described here?
 - **Half-pedalling** (CC 64 between 0 and 127): the part treats the pedal as on or off. Same question as Tine.
 - **A re-struck key:** the part steals a voice still sounding on the same key (a 3 ms kill fade) and starts a new one, so the old ring is cut. A real hammer re-strikes strings that are still moving, adding to their energy. Is the cut audible enough to need an engine hook (for example, carrying the old partials' state into the new voice in `start`)? Listen to repeated notes under the pedal.
 - Add an una corda (soft pedal, CC 67)? The part has no CC 67 today.
