@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to Synthmorph. Parameter ids are append-only, so projects and presets saved by an earlier version load in a later one.
+
+## 1.0.0 (2026-12-04)
+
+The first release.
+
+- **8 parts**, each with its own MIDI channel (or omni), engine, up to 32 voices, amp envelope, level, pan and bend range. Poly, Mono and Legato, glide, velocity curves, transpose, key and velocity ranges (splits and layers), mute and solo, MPE.
+- **Engines:** **Analog** (two band-limited oscillators, sub, noise, a 12 dB state-variable filter or a 24 dB ladder, with its own envelope) and **Sine** (a sine with a touch of harmonics).
+- **Modulation** per part: 2 envelopes, 2 LFOs (free or synced) and an 8-slot matrix to the macros, level, pan, pitch and the amp envelope's times.
+- **Effects:** chorus, a stereo delay (synced, ping-pong) and an FDN reverb, with a send from every part and a chain order you choose.
+- **Expression:** mod wheel, channel and poly aftertouch, CC 74, sustain, and CLAP/VST3 note expressions (tuning, pressure, brightness). Concert pitch from 415 to 466 Hz.
+- **The UI:** the live spectrogram at the centre (three palettes, coloured by part on request), a Parts mixer, Play / Mod / FX views, an on-screen keyboard and computer keys, tooltips on every knob.
+- **Presets:** 17 factory presets with a sample each: Init, 7 on Sine, 7 on Analog and 2 that mix them. Four are multis with splits or layers (Wide Layer, Split Bass + Keys, Bass + Pad, Velocity Keys). User multis and part presets are saved as JSON.
+- **Formats:** CLAP and VST3 instruments, a standalone app, and a live app for any output device and MIDI input.
+- **Hosts:** every parameter's value can be typed in the host as it is shown ("250ms", "L50", "C4"). Passes clap-validator and pluginval (strictness 8).
+- **Docs:** the README, the gallery of every preset × phrase (`docs/SAMPLES.md`) and the PDF manual (`docs/Synthmorph-Manual.pdf`).

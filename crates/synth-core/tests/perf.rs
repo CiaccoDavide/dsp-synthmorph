@@ -1,0 +1,71 @@
+//! The CPU cost of the synth: microseconds per 512-sample block at 48 kHz, for each
+//! engine at 1, 8 and 8 × 16 voices, and the cost of the master effects. It is a timing
+//! table, not a pass/fail check, so it is ignored by default:
+//!
+//! ```sh
+//! cargo test --release -p synth-core --test perf -- --ignored --nocapture
+//! ```
+//!
+//! The README's performance table comes from its output.
+
+use std::time::Instant;
+use synth_core::envelope::Adsr;
+use synth_core::{EngineKind, Event, Msg, Settings, Synth};
+
+const SR: f32 = 48_000.0;
+const BLOCK: usize = 512;
+/// Blocks measured after the warm-up (about 10 s of audio).
+const BLOCKS: usize = 1_000;
+
+/// `parts` parts on `kind`, each holding `voices` notes, with or without the effects.
+/// Returns the median µs per block.
+fn cost(kind: EngineKind, parts: usize, voices: usize, fx: bool) -> f64 {
+    let mut s = Settings::default();
+    for (i, p) in s.parts.iter_mut().enumerate() {
+        p.on = i < parts;
+        p.channel = i as u8 + 1;
+        p.engine = kind;
+        p.macros = kind.default_macros();
+        p.voices = voices.max(1);
+        p.amp = Adsr { attack: 0.005, decay: 0.1, sustain: 1.0, release: 0.3 };
+        p.sends = if fx { [0.5; 3] } else { [0.0; 3] };
+    }
+    let mut synth = Synth::new(SR, BLOCK);
+    let (mut l, mut r) = (vec![0.0f32; BLOCK], vec![0.0f32; BLOCK]);
+    let mut events = Vec::new();
+    for part in 0..parts {
+        for v in 0..voices {
+            events.push(Event::new(0, Msg::note_on(part as u8, 36 + (v * 5 % 48) as u8, 0.8)));
+        }
+    }
+    synth.process(&events, &mut l, &mut r, &s);
+    for _ in 0..50 {
+        synth.process(&[], &mut l, &mut r, &s);
+    }
+    let held: usize = (0..parts).map(|p| synth.active_voices(p)).sum();
+    assert_eq!(held, parts * voices, "every note is held");
+    let mut times = Vec::with_capacity(BLOCKS);
+    for _ in 0..BLOCKS {
+        let t = Instant::now();
+        synth.process(&[], &mut l, &mut r, &s);
+        times.push(t.elapsed().as_secs_f64() * 1e6);
+        std::hint::black_box(&l);
+    }
+    times.sort_by(f64::total_cmp);
+    times[BLOCKS / 2]
+}
+
+#[test]
+#[ignore = "a timing table: run with --ignored --nocapture in release"]
+fn cost_per_block_for_every_engine() {
+    let budget = BLOCK as f64 / SR as f64 * 1e6;
+    println!("µs per {BLOCK}-sample block at {} kHz (real time is {budget:.0} µs), median of {BLOCKS}:", SR / 1000.0);
+    println!("| Engine | 1 voice | 8 voices | 8 parts × 16 voices |");
+    println!("|---|---|---|---|");
+    for kind in EngineKind::ALL {
+        let row = [cost(kind, 1, 1, false), cost(kind, 1, 8, false), cost(kind, 8, 16, false)];
+        println!("| {} | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", kind.info().name, row[0], row[1], row[2], row[2] / budget * 100.0);
+    }
+    // the three effects, all on and fed: one Sine voice with and without sends
+    println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
+}

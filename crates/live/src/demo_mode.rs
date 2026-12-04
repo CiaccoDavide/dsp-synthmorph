@@ -2,8 +2,11 @@
 //!
 //! ```text
 //! synthmorph_live --demo chords --preset "Soft Organ" --palette Aurora \
-//!     --screenshot docs/media/screenshot.png --after 4 [--card Parts]
+//!     --screenshot docs/media/screenshot.png --after 4 [--card Parts] [--set p2_solo=1]
 //! ```
+//!
+//! `--set ID=VALUE` (repeatable) sets a parameter by id, as a plain value, after the
+//! preset loads: to show a state no preset has (mute and solo, a split, …).
 //!
 //! A MIDI phrase (`synthmorph::demo`) is played through a fresh engine at
 //! real-time pace instead of an audio device (nothing is heard), looping, and the
@@ -29,6 +32,24 @@ pub struct DemoScript {
     pub screenshot: Option<PathBuf>,
     /// Seconds before the screenshot.
     pub after: f32,
+    /// Parameters to set after the preset, by id, as plain values.
+    pub sets: Vec<(String, f32)>,
+    /// Colour the spectrogram by part.
+    pub part_colours: bool,
+    /// Open the preset menu.
+    pub menu: bool,
+    /// Show the 16-macro layout test engine on the Engine card.
+    pub wide_engine: bool,
+    /// Show the Mod cards.
+    pub mod_view: bool,
+    /// Show the FX cards.
+    pub fx_view: bool,
+}
+
+/// `ID=VALUE` from the command line.
+pub fn parse_set(arg: &str) -> Option<(String, f32)> {
+    let (id, v) = arg.split_once('=')?;
+    Some((id.trim().to_string(), v.trim().parse().ok()?))
 }
 
 const SR: f32 = 48_000.0;
@@ -125,4 +146,17 @@ fn save_png(path: &std::path::Path, img: &egui::ColorImage) -> Result<(), String
     enc.set_depth(png::BitDepth::Eight);
     let bytes: Vec<u8> = img.pixels.iter().flat_map(|c| c.to_array()).collect();
     enc.write_header().and_then(|mut w| w.write_image_data(&bytes)).map_err(|e| e.to_string())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn set_arguments_parse() {
+        assert_eq!(parse_set("p2_solo=1"), Some(("p2_solo".to_string(), 1.0)));
+        assert_eq!(parse_set(" p1_keyhi = 59 "), Some(("p1_keyhi".to_string(), 59.0)));
+        assert_eq!(parse_set("p1_keyhi"), None);
+        assert_eq!(parse_set("p1_keyhi=x"), None);
+    }
 }

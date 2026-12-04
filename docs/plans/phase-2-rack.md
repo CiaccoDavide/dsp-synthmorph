@@ -1,4 +1,4 @@
-# Phase 2: the multi rack
+# Phase 2: the multi rack (done)
 
 **Goal:** the 8 parts work as a real multitimbral rack, with splits, layers and a mixer.
 

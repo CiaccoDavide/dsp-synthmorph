@@ -2,10 +2,12 @@
 //! sound at the right edge.
 //!
 //! History is kept as dB values, not pixels, so switching palette recolours the
-//! whole image straight away.
+//! whole image straight away. With part colours on, each pixel takes the colour of
+//! the part loudest at that frequency (from the analyzer's per-part FFTs), at the
+//! brightness the palette would give it.
 
 use super::theme::{self, alpha};
-use crate::engine::{Column, ROWS, VIEW_MAX_HZ, VIEW_MIN_HZ};
+use crate::engine::{Column, NO_PART, ROWS, VIEW_MAX_HZ, VIEW_MIN_HZ};
 use nih_plug_egui::egui::{
     self, epaint::RectShape, pos2, Color32, ColorImage, CornerRadius, Rect, Stroke, StrokeKind, TextureHandle, TextureOptions,
 };
@@ -97,6 +99,8 @@ pub fn freq_to_y(hz: f32) -> f32 {
 
 struct Layer {
     hist: Vec<f32>,
+    /// The loudest part of each pixel ([`NO_PART`]: none), like `hist`.
+    parts: Vec<u8>,
     img: ColorImage,
     tex: Option<TextureHandle>,
 }
@@ -105,18 +109,25 @@ impl Layer {
     fn new() -> Self {
         Self {
             hist: vec![DB_FLOOR; HISTORY * ROWS],
+            parts: vec![NO_PART; HISTORY * ROWS],
             img: ColorImage::new([HISTORY, ROWS], Color32::BLACK),
             tex: None,
         }
     }
 
-    fn render(&mut self, head: usize, lut: &[Color32; 256], ctx: &egui::Context, name: &str) -> egui::TextureId {
+    fn paint(&mut self, head: usize, lut: &[Color32; 256], tint: bool) {
         for x in 0..HISTORY {
-            let src = &self.hist[((head + x) % HISTORY) * ROWS..][..ROWS];
-            for (r, &db) in src.iter().enumerate() {
-                self.img.pixels[(ROWS - 1 - r) * HISTORY + x] = lut[db_to_index(db)];
+            let at = ((head + x) % HISTORY) * ROWS;
+            let (src, parts) = (&self.hist[at..at + ROWS], &self.parts[at..at + ROWS]);
+            for (r, (&db, &part)) in src.iter().zip(parts).enumerate() {
+                let i = db_to_index(db);
+                self.img.pixels[(ROWS - 1 - r) * HISTORY + x] = if tint && part != NO_PART { tinted(theme::part_accent(part as usize), lut[i]) } else { lut[i] };
             }
         }
+    }
+
+    fn render(&mut self, head: usize, lut: &[Color32; 256], tint: bool, ctx: &egui::Context, name: &str) -> egui::TextureId {
+        self.paint(head, lut, tint);
         match &mut self.tex {
             Some(t) => t.set(self.img.clone(), TextureOptions::LINEAR),
             None => self.tex = Some(ctx.load_texture(name, self.img.clone(), TextureOptions::LINEAR)),
@@ -125,7 +136,19 @@ impl Layer {
     }
 }
 
+/// A part's colour as bright as the palette's colour `p` (so quiet stays as dark as
+/// the palette has it), turning a little toward white at the loudest.
+fn tinted(c: Color32, p: Color32) -> Color32 {
+    let lum = (0.30 * p.r() as f32 + 0.59 * p.g() as f32 + 0.11 * p.b() as f32) / 255.0;
+    let k = (lum * 1.6).min(1.0);
+    let w = ((lum - 0.75) / 0.25).clamp(0.0, 1.0) * 0.3;
+    let ch = |x: u8| ((x as f32 * k) * (1.0 - w) + 255.0 * w).round() as u8;
+    Color32::from_rgb(ch(c.r()), ch(c.g()), ch(c.b()))
+}
+
 pub struct SpectrogramView {
+    /// Colour the image by part (the "Parts" chip).
+    pub part_colours: bool,
     output: Layer,
     /// Next column to write. The oldest column is at `head`.
     head: usize,
@@ -135,7 +158,7 @@ pub struct SpectrogramView {
 
 impl Default for SpectrogramView {
     fn default() -> Self {
-        Self { output: Layer::new(), head: 0, palette: Palette::Magma, lut: Palette::Magma.lut() }
+        Self { part_colours: false, output: Layer::new(), head: 0, palette: Palette::Magma, lut: Palette::Magma.lut() }
     }
 }
 
@@ -157,6 +180,7 @@ impl SpectrogramView {
     pub fn push(&mut self, col: &Column) {
         let at = self.head * ROWS;
         self.output.hist[at..at + ROWS].copy_from_slice(&col.output);
+        self.output.parts[at..at + ROWS].copy_from_slice(&col.part);
         self.head = (self.head + 1) % HISTORY;
     }
 
@@ -200,7 +224,7 @@ impl SpectrogramView {
     /// and a hover readout.
     pub fn paint_hero(&mut self, ui: &egui::Ui, rect: Rect, gutter_right: f32) {
         let ctx = ui.ctx().clone();
-        let tex = self.output.render(self.head, &self.lut, &ctx, "spectro-out");
+        let tex = self.output.render(self.head, &self.lut, self.part_colours, &ctx, "spectro-out");
         self.paint_image(ui, rect, tex);
         let p = ui.painter();
         for (hz, label, line) in FREQ_LABELS {
@@ -253,6 +277,14 @@ impl SpectrogramView {
 }
 
 #[cfg(test)]
+impl SpectrogramView {
+    fn render_for_test(&mut self) {
+        let lut = self.lut;
+        self.output.paint(self.head, &lut, self.part_colours);
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
 
@@ -288,5 +320,28 @@ mod tests {
             v.push(&c);
         }
         assert_eq!(v.output.hist[v.head * ROWS], -3.0);
+    }
+
+    #[test]
+    fn part_colours_tint_each_pixel_by_its_part() {
+        let mut v = SpectrogramView::default();
+        let mut c = Column::silent(DB_FLOOR);
+        c.output[10] = -6.0;
+        c.part[10] = 1;
+        c.output[20] = -6.0; // loud but no part named: stays in the palette
+        v.push(&c);
+        let x = HISTORY - 1;
+        let pixel = |v: &SpectrogramView, row: usize| v.output.img.pixels[(ROWS - 1 - row) * HISTORY + x];
+        v.part_colours = true;
+        v.render_for_test();
+        let (tinted, plain) = (pixel(&v, 10), pixel(&v, 20));
+        let cyan = theme::part_accent(1);
+        let dist = |a: Color32, b: Color32| (a.r() as i32 - b.r() as i32).abs() + (a.g() as i32 - b.g() as i32).abs() + (a.b() as i32 - b.b() as i32).abs();
+        assert!(dist(tinted, cyan) < 90, "part 2's cyan: {tinted:?} vs {cyan:?}");
+        assert_eq!(plain, v.lut[db_to_index(-6.0)]);
+        assert_eq!(pixel(&v, 0), v.lut[0], "silence stays dark");
+        v.part_colours = false;
+        v.render_for_test();
+        assert_eq!(pixel(&v, 10), v.lut[db_to_index(-6.0)], "off: the palette again");
     }
 }

@@ -1,4 +1,4 @@
-# Phase 5: the reference engine "Analog"
+# Phase 5: the reference engine "Analog" (done)
 
 **Goal:** a real virtual-analog engine that proves the engine API end to end and serves as the model for the user's instruments.
 

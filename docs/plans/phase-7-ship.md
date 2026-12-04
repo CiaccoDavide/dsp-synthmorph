@@ -1,4 +1,4 @@
-# Phase 7: ship
+# Phase 7: ship (done)
 
 **Goal:** a releasable 1.0.
 

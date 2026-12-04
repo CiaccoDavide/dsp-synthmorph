@@ -1,4 +1,4 @@
-# Phase 6: master effects
+# Phase 6: master effects (done)
 
 **Goal:** a small master effects rack with sends per part.
 

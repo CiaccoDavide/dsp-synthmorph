@@ -5,12 +5,18 @@
 //! part's macros by the **engine's own macro ids** (`"tone": 0.3`), so engines can
 //! add macros without breaking files. A missing value falls back to the default,
 //! unknown ids are ignored, values are clamped.
+//!
+//! A **part preset** (`"kind": "part"`) is one part's sound: every part parameter
+//! but its placement in the rack (on, channel, ranges, mute, solo; see
+//! [`Pp::is_placement`]), keyed by the id without its `p{n}_` prefix, plus its macros.
+//! Loading one into a part keeps that part's placement (D16). User part presets live
+//! in a `Parts` folder next to the multi presets.
 
-use crate::specs::{self, specs, Pp, P};
+use crate::specs::{self, specs, Gp, Pp, PP_COUNT, P};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use synth_core::{EngineKind, Settings, PARTS};
+use synth_core::{EngineKind, Settings, MACROS, PARTS};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Preset {
@@ -22,6 +28,9 @@ pub struct Preset {
 /// The on-disk format.
 #[derive(Serialize, Deserialize)]
 struct PresetFile {
+    /// "multi" (the whole rack; also when missing, as in older files) or "part".
+    #[serde(default)]
+    kind: Option<String>,
     name: String,
     /// Every parameter but the macros, by id.
     #[serde(default)]
@@ -88,11 +97,14 @@ impl Preset {
                 engine.info().macros.iter().enumerate().map(|(m, s)| (s.id.to_string(), s.map(self.get(P::Macro(part, m))))).collect()
             })
             .collect();
-        serde_json::to_string_pretty(&PresetFile { name: self.name.clone(), params, macros }).unwrap_or_default()
+        serde_json::to_string_pretty(&PresetFile { kind: Some("multi".into()), name: self.name.clone(), params, macros }).unwrap_or_default()
     }
 
     pub fn from_json(text: &str) -> Result<Self, String> {
         let f: PresetFile = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        if f.kind.as_deref().is_some_and(|k| k != "multi") {
+            return Err(format!("a {} preset, not a multi", f.kind.unwrap_or_default()));
+        }
         let mut p = Preset::init(f.name.trim());
         if p.name.is_empty() {
             return Err("preset has no name".into());
@@ -116,14 +128,119 @@ impl Preset {
     }
 
     /// Whether two presets sound the same (names aside): within 0.1 % of each range.
+    /// Params that are not part of a sound (the tempo) don't count.
     pub fn same_sound(&self, other: &Preset) -> bool {
-        specs().iter().zip(self.values.iter().zip(&other.values)).all(|(s, (a, b))| (a - b).abs() <= (s.max - s.min) * 1e-3)
+        specs().iter().enumerate().zip(self.values.iter().zip(&other.values)).all(|((i, s), (a, b))| !is_sound(i) || (a - b).abs() <= (s.max - s.min) * 1e-3)
     }
+}
+
+/// Whether param `i` belongs to a sound. The tempo is the player's (or the host's):
+/// loading a preset leaves it alone, and changing it doesn't modify the preset (D27).
+/// It is still saved, so the live app's last session keeps its BPM.
+pub fn is_sound(i: usize) -> bool {
+    specs()[i].p != P::Global(specs::Gp::Tempo)
+}
+
+/// One part's sound (see the module docs): what "save part" writes and "load into
+/// part N" reads.
+#[derive(Clone, Debug, PartialEq)]
+pub struct PartPreset {
+    pub name: String,
+    /// Plain values in [`Pp::ALL`] order (placement entries are unused), then the
+    /// [`MACROS`] macros normalized 0..1.
+    pub values: Vec<f32>,
+}
+
+/// The part file format.
+#[derive(Serialize, Deserialize)]
+struct PartFile {
+    kind: String,
+    name: String,
+    #[serde(default)]
+    params: BTreeMap<String, f32>,
+    #[serde(default)]
+    macros: BTreeMap<String, f32>,
+}
+
+impl PartPreset {
+    /// Part `part`'s sound in `from`.
+    pub fn capture(from: &Preset, part: usize, name: &str) -> Self {
+        let mut values: Vec<f32> = Pp::ALL.iter().map(|&pp| from.get(P::Part(part, pp))).collect();
+        values.extend((0..MACROS).map(|m| from.get(P::Macro(part, m))));
+        Self { name: name.to_string(), values }
+    }
+
+    pub fn get(&self, pp: Pp) -> f32 {
+        self.values[pp as usize]
+    }
+
+    pub fn engine(&self) -> EngineKind {
+        EngineKind::from_index(self.get(Pp::Engine).round().max(0.0) as usize)
+    }
+
+    /// Put this sound on part `part` of `into`, keeping that part's placement.
+    pub fn apply_to(&self, into: &mut Preset, part: usize) {
+        for pp in Pp::ALL.into_iter().filter(|pp| !pp.is_placement()) {
+            into.values[specs::index(P::Part(part, pp))] = self.get(pp);
+        }
+        for m in 0..MACROS {
+            into.values[specs::index(P::Macro(part, m))] = self.values[PP_COUNT + m];
+        }
+    }
+
+    pub fn to_json(&self) -> String {
+        let params = Pp::ALL.iter().filter(|pp| !pp.is_placement()).map(|&pp| (pp.key().to_string(), self.get(pp))).collect();
+        let macros = self.engine().info().macros.iter().enumerate().map(|(m, s)| (s.id.to_string(), s.map(self.values[PP_COUNT + m]))).collect();
+        serde_json::to_string_pretty(&PartFile { kind: "part".into(), name: self.name.clone(), params, macros }).unwrap_or_default()
+    }
+
+    pub fn from_json(text: &str) -> Result<Self, String> {
+        let f: PartFile = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        if f.kind != "part" {
+            return Err(format!("a {} preset, not a part", f.kind));
+        }
+        let name = f.name.trim();
+        if name.is_empty() {
+            return Err("preset has no name".into());
+        }
+        // start from a default part, then take what the file has
+        let mut p = PartPreset::capture(&Preset::init(name), 1, name);
+        for pp in Pp::ALL.into_iter().filter(|pp| !pp.is_placement()) {
+            let s = specs::spec(P::Part(0, pp));
+            if let Some(&v) = f.params.get(pp.key()).filter(|v| v.is_finite()) {
+                p.values[pp as usize] = v.clamp(s.min, s.max);
+            }
+        }
+        let engine = p.engine();
+        for (m, v) in engine.default_macros().into_iter().enumerate() {
+            p.values[PP_COUNT + m] = v;
+        }
+        for (m, s) in engine.info().macros.iter().enumerate() {
+            if let Some(&v) = f.macros.get(s.id).filter(|v| v.is_finite()) {
+                p.values[PP_COUNT + m] = s.unmap(v);
+            }
+        }
+        Ok(p)
+    }
+}
+
+/// Factory part presets: the sound of every part that is on in each factory preset,
+/// named after it (with the part number when it has several).
+pub fn factory_parts() -> Vec<PartPreset> {
+    let mut out = Vec::new();
+    for p in factory() {
+        let on: Vec<usize> = (0..PARTS).filter(|&k| p.get(P::Part(k, Pp::On)) >= 0.5).collect();
+        for &k in &on {
+            let name = if on.len() > 1 { format!("{} {}", p.name, k + 1) } else { p.name.clone() };
+            out.push(PartPreset::capture(&p, k, &name));
+        }
+    }
+    out
 }
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::Sine;
+    use EngineKind::{Analog, Sine};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -146,12 +263,322 @@ pub fn factory() -> Vec<Preset> {
             .engine(0, Sine)
             .macro_value(0, "fine", -7.0)
             .part(0, Pp::Pan, -0.6)
+            .part(0, Pp::Level, -9.0)
             .part(1, Pp::On, 1.0)
             .engine(1, Sine)
             .macro_value(1, "fine", 7.0)
             .macro_value(1, "tone", 0.4)
             .part(1, Pp::Pan, 0.6)
-            .part(1, Pp::Attack, 0.03),
+            .part(1, Pp::Attack, 0.03)
+            .part(1, Pp::Level, -9.0),
+        // one voice that slides into every note
+        Preset::init("Glide Lead")
+            .engine(0, Sine)
+            .macro_value(0, "tone", 0.5)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Glide, 0.08)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 0.85)
+            .part(0, Pp::Release, 0.3),
+        // a mono bass below C4 and soft keys from C4 up, on one channel
+        Preset::init("Split Bass + Keys")
+            .engine(0, Sine)
+            .macro_value(0, "tone", 0.7)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::KeyHi, 59.0)
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Decay, 0.25)
+            .part(0, Pp::Sustain, 0.6)
+            .part(0, Pp::Release, 0.12)
+            .part(0, Pp::Level, -3.0)
+            .part(1, Pp::On, 1.0)
+            .engine(1, Sine)
+            .macro_value(1, "tone", 0.3)
+            .part(1, Pp::KeyLo, 60.0)
+            .part(1, Pp::Attack, 0.02)
+            .part(1, Pp::Sustain, 0.8)
+            .part(1, Pp::Release, 0.5)
+            .part(1, Pp::Level, -9.0),
+        // a mono bass whose tone wobbles in time (LFO 1, 1/16 synced) and whose
+        // pitch drops into each note (Env 1); harder notes are brighter
+        Preset::init("Wobble Bass")
+            .engine(0, Sine)
+            .macro_value(0, "tone", 0.1)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Sustain, 0.9)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, -3.0)
+            .part(0, Pp::lfo(0, 0), 1.0) // Triangle
+            .part(0, Pp::lfo(0, 2), 7.0) // 1/16
+            .part(0, Pp::lfo(0, 3), 1.0) // Global: runs on across notes
+            .part(0, Pp::env(0, 0), 0.001)
+            .part(0, Pp::env(0, 1), 0.06)
+            .part(0, Pp::env(0, 2), 0.0)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 1.0) // -> Tone
+            .part(0, Pp::route(0, 2), 0.8)
+            .part(0, Pp::route(1, 0), 8.0) // Env 1
+            .part(0, Pp::route(1, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(1, 2), 0.5)
+            .part(0, Pp::route(2, 0), 1.0) // Velocity
+            .part(0, Pp::route(2, 1), 1.0) // -> Tone
+            .part(0, Pp::route(2, 2), 0.2),
+        // Analog: a mono bass, saw over a square an octave down plus the sub, and a
+        // filter that snaps shut after each note starts
+        Preset::init("Analog Bass")
+            .engine(0, Analog)
+            .macro_value(0, "wave2", 1.0)
+            .macro_value(0, "detune", -12.0)
+            .macro_value(0, "mix", 0.4)
+            .macro_value(0, "sub", 0.5)
+            .macro_value(0, "cutoff", 180.0)
+            .macro_value(0, "reso", 0.3)
+            .macro_value(0, "env", 3.5)
+            .macro_value(0, "keytrack", 0.3)
+            .macro_value(0, "fdecay", 0.25)
+            .macro_value(0, "fsustain", 0.1)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Decay, 0.3)
+            .part(0, Pp::Sustain, 0.8)
+            .part(0, Pp::Release, 0.08),
+        // two detuned saws, gliding, with a light vibrato from LFO 1
+        Preset::init("Saw Lead")
+            .engine(0, Analog)
+            .macro_value(0, "detune", 0.12)
+            .macro_value(0, "cutoff", 1_500.0)
+            .macro_value(0, "reso", 0.35)
+            .macro_value(0, "env", 2.0)
+            .macro_value(0, "fdecay", 0.5)
+            .macro_value(0, "fsustain", 0.5)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.04)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 0.9)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::lfo(0, 1), 5.5)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(0, 2), 0.01),
+        // slow saws through a soft low-pass that opens with the swell and drifts
+        Preset::init("Warm Pad")
+            .engine(0, Analog)
+            .macro_value(0, "detune", 0.15)
+            .macro_value(0, "filter", 0.0)
+            .macro_value(0, "cutoff", 900.0)
+            .macro_value(0, "reso", 0.1)
+            .macro_value(0, "env", 1.5)
+            .macro_value(0, "fattack", 1.2)
+            .macro_value(0, "fdecay", 2.0)
+            .macro_value(0, "fsustain", 0.6)
+            .macro_value(0, "frelease", 1.5)
+            .part(0, Pp::Attack, 0.6)
+            .part(0, Pp::Sustain, 0.9)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::lfo(1, 1), 0.3)
+            .part(0, Pp::lfo(1, 3), 1.0) // Global
+            .part(0, Pp::route(0, 0), 7.0) // LFO 2
+            .part(0, Pp::route(0, 1), 9.0) // -> Cutoff
+            .part(0, Pp::route(0, 2), 0.05)
+            .part(0, Pp::route(1, 0), 2.0) // Key
+            .part(0, Pp::route(1, 1), 18.0) // -> Pan
+            .part(0, Pp::route(1, 2), 0.5),
+        // brass: the filter swells open on each chord, harder notes brighter
+        Preset::init("Synth Brass")
+            .engine(0, Analog)
+            .macro_value(0, "detune", 0.1)
+            .macro_value(0, "cutoff", 600.0)
+            .macro_value(0, "reso", 0.1)
+            .macro_value(0, "env", 3.0)
+            .macro_value(0, "fattack", 0.08)
+            .macro_value(0, "fdecay", 0.6)
+            .macro_value(0, "fsustain", 0.5)
+            .macro_value(0, "frelease", 0.3)
+            .part(0, Pp::Attack, 0.04)
+            .part(0, Pp::Sustain, 0.9)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 9.0) // -> Cutoff
+            .part(0, Pp::route(0, 2), 0.1),
+        // a narrow square and a triangle an octave up, plucked by the filter
+        Preset::init("Square Pluck")
+            .engine(0, Analog)
+            .macro_value(0, "wave1", 1.0)
+            .macro_value(0, "wave2", 2.0)
+            .macro_value(0, "pw", 0.35)
+            .macro_value(0, "detune", 12.0)
+            .macro_value(0, "mix", 0.3)
+            .macro_value(0, "cutoff", 300.0)
+            .macro_value(0, "reso", 0.4)
+            .macro_value(0, "env", 5.0)
+            .macro_value(0, "fattack", 0.001)
+            .macro_value(0, "fdecay", 0.25)
+            .macro_value(0, "fsustain", 0.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Decay, 0.6)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -9.0),
+        // effects: the pluck through a dotted-eighth ping-pong delay that feeds a reverb
+        Preset::init("Echo Pluck")
+            .engine(0, Analog)
+            .macro_value(0, "wave1", 1.0)
+            .macro_value(0, "pw", 0.3)
+            .macro_value(0, "mix", 0.0)
+            .macro_value(0, "cutoff", 400.0)
+            .macro_value(0, "reso", 0.3)
+            .macro_value(0, "env", 4.5)
+            .macro_value(0, "fattack", 0.001)
+            .macro_value(0, "fdecay", 0.2)
+            .macro_value(0, "fsustain", 0.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Decay, 0.4)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendDelay, 0.7)
+            .part(0, Pp::SendReverb, 0.25)
+            .with(P::Global(Gp::ChorusOn), 0.0)
+            .with(P::Global(Gp::DelaySync), 15.0) // 1/8D
+            .with(P::Global(Gp::DelayFeedback), 0.45)
+            .with(P::Global(Gp::DelayDamp), 0.5)
+            .with(P::Global(Gp::DelayPingpong), 1.0)
+            .with(P::Global(Gp::DelayLevel), 0.6)
+            .with(P::Global(Gp::ReverbSize), 0.6)
+            .with(P::Global(Gp::ReverbDecay), 2.5)
+            .with(P::Global(Gp::ReverbLevel), 0.5)
+            .with(P::Global(Gp::FxOrder), 2.0), // Delay > Chorus > Reverb: the echoes ring in the room
+        // slow detuned saws, widened by the chorus, in a long dark hall
+        Preset::init("Space Pad")
+            .engine(0, Analog)
+            .macro_value(0, "detune", 0.1)
+            .macro_value(0, "filter", 0.0)
+            .macro_value(0, "cutoff", 1_200.0)
+            .macro_value(0, "env", 1.0)
+            .macro_value(0, "fattack", 1.5)
+            .macro_value(0, "fdecay", 3.0)
+            .macro_value(0, "fsustain", 0.7)
+            .macro_value(0, "frelease", 2.0)
+            .part(0, Pp::Attack, 0.8)
+            .part(0, Pp::Sustain, 0.9)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -14.0)
+            .part(0, Pp::SendChorus, 0.8)
+            .part(0, Pp::SendReverb, 0.7)
+            .with(P::Global(Gp::DelayOn), 0.0)
+            .with(P::Global(Gp::ChorusRate), 0.3)
+            .with(P::Global(Gp::ChorusDepth), 0.8)
+            .with(P::Global(Gp::ChorusLevel), 0.7)
+            .with(P::Global(Gp::ReverbSize), 1.0)
+            .with(P::Global(Gp::ReverbDecay), 6.0)
+            .with(P::Global(Gp::ReverbDamp), 0.6)
+            .with(P::Global(Gp::ReverbPredelay), 0.04)
+            .with(P::Global(Gp::ReverbLevel), 0.6),
+        // soft sine keys, chorused, in a small room
+        Preset::init("Chorus Keys")
+            .engine(0, Sine)
+            .macro_value(0, "tone", 0.45)
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Decay, 1.2)
+            .part(0, Pp::Sustain, 0.3)
+            .part(0, Pp::Release, 0.4)
+            .part(0, Pp::SendChorus, 1.0)
+            .part(0, Pp::SendReverb, 0.3)
+            .with(P::Global(Gp::DelayOn), 0.0)
+            .with(P::Global(Gp::ChorusRate), 0.8)
+            .with(P::Global(Gp::ChorusDepth), 0.6)
+            .with(P::Global(Gp::ChorusLevel), 0.8)
+            .with(P::Global(Gp::ReverbSize), 0.25)
+            .with(P::Global(Gp::ReverbDecay), 0.9)
+            .with(P::Global(Gp::ReverbLevel), 0.4),
+        // a split with a layer: a mono Analog bass below C4; above it a chorused saw pad
+        // and a sine bell an octave up, both on every key, in a room
+        Preset::init("Bass + Pad")
+            .engine(0, Analog)
+            .macro_value(0, "wave2", 1.0)
+            .macro_value(0, "detune", -12.0)
+            .macro_value(0, "mix", 0.4)
+            .macro_value(0, "sub", 0.4)
+            .macro_value(0, "cutoff", 220.0)
+            .macro_value(0, "reso", 0.25)
+            .macro_value(0, "env", 3.0)
+            .macro_value(0, "fdecay", 0.3)
+            .macro_value(0, "fsustain", 0.15)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::KeyHi, 59.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 0.8)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, -5.0)
+            .part(1, Pp::On, 1.0)
+            .engine(1, Analog)
+            .macro_value(1, "detune", 0.12)
+            .macro_value(1, "cutoff", 1_400.0)
+            .macro_value(1, "env", 1.0)
+            .macro_value(1, "fattack", 0.2)
+            .macro_value(1, "fsustain", 0.6)
+            .part(1, Pp::KeyLo, 60.0)
+            .part(1, Pp::Attack, 0.06)
+            .part(1, Pp::Sustain, 0.9)
+            .part(1, Pp::Release, 0.8)
+            .part(1, Pp::Level, -16.0)
+            .part(1, Pp::Pan, -0.3)
+            .part(1, Pp::SendChorus, 0.7)
+            .part(1, Pp::SendReverb, 0.35)
+            .part(2, Pp::On, 1.0)
+            .engine(2, Sine)
+            .macro_value(2, "tone", 0.2)
+            .part(2, Pp::KeyLo, 60.0)
+            .part(2, Pp::Transpose, 12.0)
+            .part(2, Pp::Attack, 0.002)
+            .part(2, Pp::Decay, 0.9)
+            .part(2, Pp::Sustain, 0.0)
+            .part(2, Pp::Release, 0.6)
+            .part(2, Pp::Level, -18.0)
+            .part(2, Pp::Pan, 0.3)
+            .part(2, Pp::SendReverb, 0.5)
+            .with(P::Global(Gp::DelayOn), 0.0)
+            .with(P::Global(Gp::ChorusRate), 0.5)
+            .with(P::Global(Gp::ChorusDepth), 0.6)
+            .with(P::Global(Gp::ReverbSize), 0.5)
+            .with(P::Global(Gp::ReverbDecay), 1.8)
+            .with(P::Global(Gp::ReverbLevel), 0.45),
+        // a velocity layer: soft notes play sine keys, hard ones (velocity 90 and up) an
+        // Analog brass stab
+        Preset::init("Velocity Keys")
+            .engine(0, Sine)
+            .macro_value(0, "tone", 0.3)
+            .part(0, Pp::VelHi, 89.0)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Decay, 1.0)
+            .part(0, Pp::Sustain, 0.4)
+            .part(0, Pp::Release, 0.4)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.3)
+            .part(1, Pp::On, 1.0)
+            .engine(1, Analog)
+            .macro_value(1, "detune", 0.1)
+            .macro_value(1, "cutoff", 700.0)
+            .macro_value(1, "reso", 0.15)
+            .macro_value(1, "env", 3.5)
+            .macro_value(1, "fattack", 0.02)
+            .macro_value(1, "fdecay", 0.35)
+            .macro_value(1, "fsustain", 0.4)
+            .macro_value(1, "frelease", 0.2)
+            .part(1, Pp::VelLo, 90.0)
+            .part(1, Pp::Attack, 0.01)
+            .part(1, Pp::Sustain, 0.85)
+            .part(1, Pp::Release, 0.25)
+            .part(1, Pp::Level, -13.0)
+            .part(1, Pp::SendReverb, 0.3)
+            .with(P::Global(Gp::ChorusOn), 0.0)
+            .with(P::Global(Gp::DelayOn), 0.0)
+            .with(P::Global(Gp::ReverbSize), 0.4)
+            .with(P::Global(Gp::ReverbDecay), 1.2)
+            .with(P::Global(Gp::ReverbLevel), 0.4),
     ]
 }
 
@@ -193,6 +620,9 @@ pub enum Slot {
 pub struct PresetBank {
     pub factory: Vec<Preset>,
     pub user: Vec<Preset>,
+    /// Single-part sounds: built in, and saved in the `Parts` subfolder.
+    pub factory_parts: Vec<PartPreset>,
+    pub user_parts: Vec<PartPreset>,
     dir: Option<PathBuf>,
     pub current: Option<Slot>,
     /// The last error, shown in the preset menu.
@@ -208,7 +638,7 @@ impl Default for PresetBank {
 impl PresetBank {
     /// A bank whose user presets live in `dir` (`None`: no user presets).
     pub fn with_dir(dir: Option<PathBuf>) -> Self {
-        let mut b = Self { factory: factory(), user: Vec::new(), dir, current: None, error: None };
+        let mut b = Self { factory: factory(), user: Vec::new(), factory_parts: factory_parts(), user_parts: Vec::new(), dir, current: None, error: None };
         b.rescan();
         b
     }
@@ -236,9 +666,49 @@ impl PresetBank {
             }
         }
         self.user.sort_by_key(|p| p.name.to_lowercase());
+        self.user_parts.clear();
+        if let Some(dir) = self.parts_dir() {
+            if let Ok(entries) = std::fs::read_dir(&dir) {
+                for e in entries.flatten() {
+                    let path = e.path();
+                    if path.extension().is_some_and(|x| x == "json") {
+                        match std::fs::read_to_string(&path).map_err(|e| e.to_string()).and_then(|t| PartPreset::from_json(&t)) {
+                            Ok(p) => self.user_parts.push(p),
+                            Err(err) => self.error = Some(format!("{}: {err}", path.display())),
+                        }
+                    }
+                }
+            }
+        }
+        self.user_parts.sort_by_key(|p| p.name.to_lowercase());
         if was_user {
             self.current = selected.and_then(|n| self.user.iter().position(|p| p.name == n)).map(Slot::User);
         }
+    }
+
+    pub fn part_name_taken(&self, name: &str) -> bool {
+        let stem = file_stem(name).to_lowercase();
+        self.user_parts.iter().any(|p| file_stem(&p.name).to_lowercase() == stem)
+    }
+
+    /// Where user part presets live.
+    pub fn parts_dir(&self) -> Option<PathBuf> {
+        self.dir.as_ref().map(|d| d.join("Parts"))
+    }
+
+    /// Save one part's sound as a user part preset called `name`, replacing one with the same name.
+    pub fn save_part(&mut self, name: &str, sound: &PartPreset) -> Result<(), String> {
+        let name = name.trim();
+        if name.is_empty() {
+            return Err("give the part preset a name".into());
+        }
+        let dir = self.parts_dir().ok_or("no preset folder on this system")?;
+        std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+        let p = PartPreset { name: name.to_string(), ..sound.clone() };
+        std::fs::write(dir.join(format!("{}.json", file_stem(name))), p.to_json()).map_err(|e| e.to_string())?;
+        self.rescan();
+        self.error = None;
+        Ok(())
     }
 
     pub fn get(&self, s: Slot) -> Option<&Preset> {
@@ -361,6 +831,93 @@ mod tests {
         assert!(f[0].same_sound(&Preset::init("x")));
     }
 
+    /// Second-harmonic level of `x` at `f0` (Goertzel), in dB.
+    fn second_harmonic_db(x: &[f32], f0: f32, sr: f32) -> f32 {
+        let w = 2.0 * std::f32::consts::PI * 2.0 * f0 / sr;
+        let (mut s1, mut s2) = (0.0f32, 0.0f32);
+        for (i, &v) in x.iter().enumerate() {
+            let hann = 0.5 - 0.5 * (2.0 * std::f32::consts::PI * i as f32 / x.len() as f32).cos();
+            let s0 = v * hann + 2.0 * w.cos() * s1 - s2;
+            s2 = s1;
+            s1 = s0;
+        }
+        let p = s1 * s1 + s2 * s2 - 2.0 * w.cos() * s1 * s2;
+        10.0 * (p.max(1e-20)).log10()
+    }
+
+    /// The 2nd-harmonic level, window by window, of a held A2 (110 Hz) at 110 BPM.
+    fn tone_track(preset: &Preset) -> Vec<f32> {
+        use synth_core::{Event, Msg, Synth};
+        let sr = 48_000.0;
+        let mut synth = Synth::new(sr, 512);
+        let mut s = preset.settings();
+        s.tempo = 110.0;
+        let n = sr as usize;
+        let (mut l, mut r) = (vec![0.0f32; n], vec![0.0f32; n]);
+        for (k, (cl, cr)) in l.chunks_mut(512).zip(r.chunks_mut(512)).enumerate() {
+            let ev = [Event::new(0, Msg::note_on(0, 45, 0.9))];
+            synth.process(if k == 0 { &ev } else { &[] }, cl, cr, &s);
+        }
+        // windows of five cycles (so the fundamental doesn't leak), every 10 ms, from 50 ms on
+        let w = (5.0 * sr / 110.0) as usize;
+        (2400..n - w).step_by(480).map(|i| second_harmonic_db(&l[i..i + w], 110.0, sr)).collect()
+    }
+
+    #[test]
+    fn wobble_bass_moves_its_tone_and_does_not_without_its_routes() {
+        let wobble = factory().into_iter().find(|p| p.name == "Wobble Bass").expect("a Wobble Bass preset");
+        let swing = |t: &[f32]| t.iter().cloned().fold(f32::MIN, f32::max) - t.iter().cloned().fold(f32::MAX, f32::min);
+        let moving = swing(&tone_track(&wobble));
+        assert!(moving > 12.0, "the LFO should swing the 2nd harmonic by > 12 dB, got {moving:.1}");
+        let mut still = wobble.clone();
+        for k in 0..synth_core::modulation::ROUTES {
+            still = still.part(0, Pp::route(k, 0), 0.0);
+        }
+        let flat = swing(&tone_track(&still));
+        assert!(flat < 3.0, "without routes the tone should hold, swung {flat:.1} dB");
+    }
+
+    #[test]
+    fn the_tempo_is_the_players_and_not_part_of_a_sound() {
+        let a = factory().into_iter().find(|p| p.name == "Wobble Bass").unwrap();
+        let b = a.clone().with(P::Global(specs::Gp::Tempo), 90.0);
+        assert!(a.same_sound(&b), "a new BPM should not mark the preset as modified");
+        assert!(!is_sound(specs::index(P::Global(specs::Gp::Tempo))));
+        assert!(is_sound(specs::index(P::Global(specs::Gp::Master))));
+        assert!(is_sound(specs::index(P::Part(0, Pp::route(0, 2)))));
+    }
+
+    #[test]
+    fn every_factory_preset_stays_below_0_dbfs_on_every_phrase() {
+        use synth_core::{Event, Synth};
+        let sr = 48_000.0;
+        let mut loud = Vec::new();
+        for p in factory() {
+            for name in crate::demo::PHRASES {
+                let ev = crate::demo::phrase(name).unwrap();
+                let n = (crate::demo::length(&ev) * sr) as usize;
+                let mut s = p.settings();
+                s.tempo = crate::demo::tempo(name);
+                let mut synth = Synth::new(sr, 512);
+                let (mut l, mut r) = (vec![0.0f32; 512], vec![0.0f32; 512]);
+                let (mut next, mut peak, mut es) = (0, 0.0f32, Vec::new());
+                for t0 in (0..n).step_by(512) {
+                    es.clear();
+                    while next < ev.len() && ((ev[next].0 * sr) as usize) < t0 + 512 {
+                        es.push(Event::new(((ev[next].0 * sr) as usize).saturating_sub(t0) as u32, ev[next].1));
+                        next += 1;
+                    }
+                    synth.process(&es, &mut l, &mut r, &s);
+                    peak = l.iter().chain(&r).fold(peak, |m, x| m.max(x.abs()));
+                }
+                if peak >= 1.0 {
+                    loud.push(format!("{} on {name}: {:.1} dBFS", p.name, 20.0 * peak.log10()));
+                }
+            }
+        }
+        assert!(loud.is_empty(), "{loud:#?}");
+    }
+
     #[test]
     fn json_roundtrip_and_tolerance() {
         for p in factory() {
@@ -409,6 +966,189 @@ mod tests {
         b.current = Some(Slot::Factory(0));
         assert_eq!(b.neighbour(-1), Slot::Factory(b.factory.len() - 1));
         assert_eq!(b.neighbour(1), Slot::Factory(1));
+    }
+
+    /// A part with a sound and a placement that differ from the defaults everywhere.
+    fn bass_rack() -> Preset {
+        Preset::init("Rack")
+            .macro_value(0, "tone", 0.7)
+            .part(0, Pp::Attack, 0.3)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Transpose, -12.0)
+            .part(0, Pp::Level, -3.0)
+            .part(0, Pp::Pan, -0.4)
+            .part(0, Pp::Channel, 5.0)
+            .part(0, Pp::KeyHi, 59.0)
+            .part(0, Pp::VelLo, 30.0)
+            .part(0, Pp::Solo, 1.0)
+    }
+
+    #[test]
+    fn a_part_preset_round_trips_and_loads_into_another_part_keeping_its_placement() {
+        let bass = PartPreset::capture(&bass_rack(), 0, "Deep Bass");
+        let json = bass.to_json();
+        assert!(json.contains("\"kind\": \"part\""), "{json}");
+        assert!(!json.contains("channel") && !json.contains("keyhi") && !json.contains("solo"), "placement is not saved: {json}");
+        let back = PartPreset::from_json(&json).unwrap();
+        assert_eq!(back.name, "Deep Bass");
+        for pp in Pp::ALL.into_iter().filter(|pp| !pp.is_placement()) {
+            assert!((back.get(pp) - bass.get(pp)).abs() < 1e-5, "{pp:?}");
+        }
+
+        // part 4 sits on channel 9, above C4, muted
+        let mut rack = Preset::init("Target").part(3, Pp::On, 1.0).part(3, Pp::Channel, 9.0).part(3, Pp::KeyLo, 60.0).part(3, Pp::Mute, 1.0);
+        let untouched = rack.clone();
+        back.apply_to(&mut rack, 3);
+        let at = |pp| rack.get(P::Part(3, pp));
+        assert_eq!(at(Pp::Attack), bass_rack().get(P::Part(0, Pp::Attack)), "the sound arrives");
+        assert_eq!((at(Pp::Mode), at(Pp::Transpose), at(Pp::Level), at(Pp::Pan)), (1.0, -12.0, -3.0, -0.4));
+        assert!((rack.get(P::Macro(3, 0)) - bass_rack().get(P::Macro(0, 0))).abs() < 1e-5, "and its macros");
+        assert_eq!((at(Pp::On), at(Pp::Channel), at(Pp::KeyLo), at(Pp::KeyHi), at(Pp::Mute), at(Pp::Solo)), (1.0, 9.0, 60.0, 127.0, 1.0, 0.0), "the placement stays");
+        for k in (0..PARTS).filter(|&k| k != 3) {
+            for pp in Pp::ALL {
+                assert_eq!(rack.get(P::Part(k, pp)), untouched.get(P::Part(k, pp)), "part {} {pp:?} untouched", k + 1);
+            }
+        }
+    }
+
+    #[test]
+    fn part_and_multi_files_do_not_mix() {
+        let part = PartPreset::capture(&bass_rack(), 0, "Deep Bass").to_json();
+        assert!(Preset::from_json(&part).is_err(), "a part file is not a multi");
+        let multi = bass_rack().to_json();
+        assert!(multi.contains("\"kind\": \"multi\""));
+        assert!(PartPreset::from_json(&multi).is_err(), "a multi file is not a part");
+        // a multi from before "kind" existed still loads
+        assert!(Preset::from_json(r#"{"name": "Old", "params": {"master": -3.0}}"#).is_ok());
+        // a part file missing keys falls back to the defaults
+        let p = PartPreset::from_json(r#"{"kind": "part", "name": "Bare", "params": {"attack": 0.5, "bogus": 3}}"#).unwrap();
+        assert_eq!(p.get(Pp::Attack), 0.5);
+        assert_eq!(p.get(Pp::Release), specs::spec(P::Part(0, Pp::Release)).default);
+    }
+
+    #[test]
+    fn part_presets_save_to_their_own_folder() {
+        let dir = temp_dir("parts");
+        let mut bank = PresetBank::with_dir(Some(dir.clone()));
+        let bass = PartPreset::capture(&bass_rack(), 0, "x");
+        bank.save_part("Deep Bass", &bass).unwrap();
+        assert!(dir.join("Parts").join("Deep Bass.json").exists());
+        assert_eq!(bank.user_parts.len(), 1);
+        assert_eq!(bank.user_parts[0].name, "Deep Bass");
+        assert!(bank.user.is_empty(), "not listed with the multis");
+        bank.rescan();
+        assert_eq!(bank.user_parts.len(), 1, "found again on rescan");
+        assert!(bank.error.is_none(), "{:?}", bank.error);
+        assert!(bank.save_part("  ", &bass).is_err());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn factory_part_presets_have_unique_names() {
+        let parts = factory_parts();
+        assert!(parts.len() >= factory().len());
+        let mut names: Vec<&str> = parts.iter().map(|p| p.name.as_str()).collect();
+        names.sort();
+        names.dedup();
+        assert_eq!(names.len(), parts.len());
+    }
+
+    /// The split preset plays the `split` phrase (bass and chords on one channel) with
+    /// the bass below C4 on part 1 and the chords from C4 up on part 2.
+    #[test]
+    fn the_split_preset_sends_bass_and_chords_to_their_parts() {
+        use synth_core::{Event, Msg, Synth};
+        let preset = factory().into_iter().find(|p| p.name == "Split Bass + Keys").expect("the split preset");
+        let phrase = crate::demo::phrase("split").expect("the split phrase");
+        let lows = phrase.iter().filter(|e| matches!(e.1, Msg::NoteOn { note, .. } if note < 60)).count();
+        let highs = phrase.iter().filter(|e| matches!(e.1, Msg::NoteOn { note, .. } if note >= 60)).count();
+        assert!(lows > 8 && highs > 8, "the phrase has a bass line and chords: {lows} {highs}");
+        assert!(phrase.iter().all(|e| !matches!(e.1, Msg::NoteOn { channel, .. } if channel != 0)), "all on one channel");
+
+        let settings = preset.settings();
+        let (sr, block) = (48_000.0, 256);
+        let mut synth = Synth::new(sr, block);
+        let (mut l, mut r) = (vec![0.0; block], vec![0.0; block]);
+        let mut most = [0usize; 2];
+        let mut next = 0;
+        let mut events = Vec::new();
+        for b in 0..((crate::demo::length(&phrase) * sr) as usize / block) {
+            let t0 = (b * block) as f32 / sr;
+            events.clear();
+            while next < phrase.len() && phrase[next].0 < t0 + block as f32 / sr {
+                let at = (((phrase[next].0 - t0) * sr) as u32).min(block as u32 - 1);
+                events.push(Event::new(at, phrase[next].1));
+                next += 1;
+            }
+            synth.process(&events, &mut l, &mut r, &settings);
+            for (k, m) in most.iter_mut().enumerate() {
+                *m = (*m).max(synth.active_voices(k));
+            }
+            assert!((2..8).all(|k| synth.active_voices(k) == 0), "only parts 1 and 2 play");
+        }
+        assert_eq!(most[0], 1, "the bass is one mono voice");
+        assert!(most[1] >= 3, "the chords play on part 2: {}", most[1]);
+    }
+
+    /// The most voices each part played, and which parts each note-on reached (its key
+    /// is down there right after), for a factory preset playing a demo phrase.
+    /// A note-on (key, velocity) and the parts its key went down on.
+    type Reached = (u8, f32, [bool; 8]);
+
+    fn play_phrase(name: &str, phrase: &str) -> ([usize; 8], Vec<Reached>) {
+        use synth_core::{Event, Msg, Synth};
+        let preset = factory().into_iter().find(|p| p.name == name).unwrap_or_else(|| panic!("no preset {name}"));
+        let ev = crate::demo::phrase(phrase).expect("phrase");
+        let settings = preset.settings();
+        let (sr, block) = (48_000.0, 64);
+        let mut synth = Synth::new(sr, block);
+        let (mut l, mut r) = (vec![0.0; block], vec![0.0; block]);
+        let (mut most, mut reached, mut events, mut next) = ([0usize; 8], Vec::new(), Vec::new(), 0);
+        for b in 0..(crate::demo::length(&ev) * sr) as usize / block {
+            let t0 = b * block;
+            events.clear();
+            let mut ons = Vec::new();
+            while next < ev.len() && ((ev[next].0 * sr) as usize) < t0 + block {
+                events.push(Event::new(((ev[next].0 * sr) as usize - t0) as u32, ev[next].1));
+                if let Msg::NoteOn { note, velocity, .. } = ev[next].1 {
+                    ons.push((note, velocity));
+                }
+                next += 1;
+            }
+            synth.process(&events, &mut l, &mut r, &settings);
+            for (note, vel) in ons {
+                reached.push((note, vel, std::array::from_fn(|k| synth.keys_down(k)[note as usize / 64] >> (note % 64) & 1 == 1)));
+            }
+            for (k, m) in most.iter_mut().enumerate() {
+                *m = (*m).max(synth.active_voices(k));
+            }
+        }
+        (most, reached)
+    }
+
+    #[test]
+    fn bass_and_pad_splits_the_bass_and_layers_two_sounds_above_it() {
+        let (most, reached) = play_phrase("Bass + Pad", "split");
+        assert_eq!(most[0], 1, "the bass is one mono voice");
+        assert!(most[1] >= 3 && most[2] >= 3, "the chords play on parts 2 and 3: {most:?}");
+        assert!(most[3..].iter().all(|&v| v == 0), "only parts 1-3 play: {most:?}");
+        for (note, _, parts) in reached {
+            if note >= 60 {
+                assert!(parts[1] && parts[2], "{note} reaches both upper layers");
+            }
+        }
+    }
+
+    #[test]
+    fn velocity_keys_plays_soft_notes_on_one_part_and_hard_notes_on_the_other() {
+        let (most, reached) = play_phrase("Velocity Keys", "dynamics");
+        assert!(most[0] >= 3 && most[1] >= 3, "{most:?}");
+        assert!(most[2..].iter().all(|&v| v == 0), "only parts 1-2 play: {most:?}");
+        assert!(reached.len() > 20);
+        for (note, vel, parts) in reached {
+            let hard = vel * 127.0 >= 90.0;
+            assert_eq!((parts[0], parts[1]), (!hard, hard), "note {note} at velocity {}", vel * 127.0);
+        }
     }
 
     #[test]

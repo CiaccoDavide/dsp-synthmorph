@@ -5,10 +5,14 @@
 //! everything reachable from [`Synth::process`] must not allocate, lock, log or
 //! make system calls. `tests/no_alloc.rs` checks this.
 
+pub mod dsp;
 pub mod engine;
 pub mod engines;
 pub mod envelope;
+pub mod glide;
+pub mod modulation;
 pub mod event;
+pub mod fx;
 pub mod part;
 pub mod smoother;
 pub mod synth;
@@ -16,9 +20,9 @@ pub mod voice;
 
 pub use engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx, MACROS};
 pub use engines::{EngineBank, EngineKind};
-pub use event::{Event, Msg};
-pub use part::{Part, PartParams};
-pub use synth::{Settings, Synth};
+pub use event::{Ctl, Event, Expr, Msg};
+pub use part::{GlideMode, Part, PartParams, PlayMode, VelCurve, GLIDE_OFF};
+pub use synth::{Settings, Synth, Tuning};
 pub use voice::MAX_VOICES;
 
 /// Parts in the rack, each with its own MIDI channel, engine and voices.

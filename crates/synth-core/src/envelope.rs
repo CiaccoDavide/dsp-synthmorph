@@ -77,6 +77,47 @@ impl Envelope {
         }
     }
 
+    /// Move on `n` samples at once (control rate, for modulation envelopes). The same
+    /// curves as [`Envelope::next`]; a stage boundary inside the step lands on its end.
+    pub fn advance(&mut self, a: &Adsr, n: u32) -> f32 {
+        let (n, sr) = (n as f32, self.sample_rate);
+        let decay_by = |t: f32| (-6.907_755 * n / (t.max(1e-4) * sr)).exp();
+        match self.stage {
+            Stage::Idle => {}
+            Stage::Attack => {
+                self.level += n / (a.attack.max(1e-4) * sr);
+                if self.level >= 1.0 {
+                    self.level = 1.0;
+                    self.stage = Stage::Decay;
+                }
+            }
+            Stage::Decay => {
+                let s = a.sustain.clamp(0.0, 1.0);
+                self.level = s + (self.level - s) * decay_by(a.decay);
+                if self.level - s < 1e-4 {
+                    self.level = s;
+                    self.stage = Stage::Sustain;
+                }
+            }
+            Stage::Sustain => self.level += (a.sustain.clamp(0.0, 1.0) - self.level) * (1.0 - 0.999f32.powf(n)),
+            Stage::Release => {
+                self.level *= decay_by(a.release);
+                if self.level < SILENT {
+                    self.level = 0.0;
+                    self.stage = Stage::Idle;
+                }
+            }
+            Stage::Kill => {
+                self.level -= self.kill_step * n;
+                if self.level <= 0.0 {
+                    self.level = 0.0;
+                    self.stage = Stage::Idle;
+                }
+            }
+        }
+        self.level
+    }
+
     /// One sample of the envelope.
     #[inline]
     pub fn next(&mut self, a: &Adsr) -> f32 {

@@ -6,7 +6,7 @@
 //! [`Column`]s back through another, and writes meters as atomics. Nothing blocks.
 
 use realfft::{RealFftPlanner, RealToComplex};
-use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering::Relaxed};
 use std::sync::Arc;
 use synth_core::{Event, Msg, Settings, Synth, PARTS};
 
@@ -20,26 +20,59 @@ const FFT: usize = 2048;
 /// Events kept per block (more are dropped, never allocated for).
 pub const MAX_EVENTS: usize = 1024;
 
+/// [`Column::part`] for a row no part plays in.
+pub const NO_PART: u8 = u8::MAX;
+/// Below this a part does not colour a row.
+const PART_FLOOR_DB: f32 = -90.0;
+
 /// One column of the output spectrogram, in dB (0 dB = a full-scale sine).
 #[derive(Clone, Copy, Debug)]
 pub struct Column {
     pub output: [f32; ROWS],
+    /// The loudest part in each row (0-based), or [`NO_PART`]. Filled only while part
+    /// colours are on ([`Meters::set_part_colours`]).
+    pub part: [u8; ROWS],
 }
 
 impl Column {
     pub fn silent(db: f32) -> Self {
-        Self { output: [db; ROWS] }
+        Self { output: [db; ROWS], part: [NO_PART; ROWS] }
     }
 }
 
-/// Audio → UI: per-part voice counts and peak levels.
+/// Audio ↔ UI atomics: per-part voice counts, peak levels and keys down from the
+/// audio thread; the part-colours switch from the UI.
 #[derive(Default)]
 pub struct Meters {
     voices: [AtomicU32; PARTS],
     peak: [AtomicU32; PARTS],
+    keys: [[AtomicU64; 2]; PARTS],
+    part_colours: AtomicBool,
 }
 
 impl Meters {
+    /// Whether `note` is held down on `part` (from MIDI, the host or the UI).
+    pub fn key_down(&self, part: usize, note: u8) -> bool {
+        let n = note.min(127);
+        self.keys[part][n as usize / 64].load(Relaxed) >> (n % 64) & 1 == 1
+    }
+
+    /// Ask the audio thread for per-part spectrogram colours (eight more FFTs).
+    pub fn set_part_colours(&self, on: bool) {
+        self.part_colours.store(on, Relaxed);
+    }
+
+    pub fn part_colours(&self) -> bool {
+        self.part_colours.load(Relaxed)
+    }
+
+    /// Set `part`'s keys-down mask (the audio thread, and tests).
+    pub fn store_keys(&self, part: usize, mask: [u64; 2]) {
+        for (word, bits) in self.keys[part].iter().zip(mask) {
+            word.store(bits, Relaxed);
+        }
+    }
+
     pub fn voices(&self, part: usize) -> usize {
         self.voices[part].load(Relaxed) as usize
     }
@@ -62,6 +95,10 @@ struct Analyzer {
     since: f32,
     /// FFT bin range of each row.
     bins: [(usize, usize); ROWS],
+    /// Each part's output, a ring like `ring` (written while part colours are on).
+    part_ring: Vec<Vec<f32>>,
+    /// The loudest part's magnitude per row while a column is built.
+    row_peak: [f32; ROWS],
 }
 
 impl Analyzer {
@@ -87,35 +124,76 @@ impl Analyzer {
             hop: COLUMN_SECONDS * sample_rate,
             since: 0.0,
             bins,
+            part_ring: (0..PARTS).map(|_| vec![0.0; FFT]).collect(),
+            row_peak: [0.0; ROWS],
         }
     }
 
     /// Feed output samples; returns a column each time one is due (at most one per call
     /// per 10 ms of audio; the caller loops over chunks).
-    fn feed(&mut self, l: &[f32], r: &[f32], mut emit: impl FnMut(&Column)) {
-        for (a, b) in l.iter().zip(r) {
+    #[cfg(test)]
+    fn feed(&mut self, l: &[f32], r: &[f32], emit: impl FnMut(&Column)) {
+        self.feed_parts(l, r, None, emit);
+    }
+
+    /// Like [`Analyzer::feed`], with each part's own output (`parts[k][i]`, missing
+    /// samples read as 0) for the part colours. `None`: no colours.
+    fn feed_parts(&mut self, l: &[f32], r: &[f32], parts: Option<&Synth>, mut emit: impl FnMut(&Column)) {
+        for (i, (a, b)) in l.iter().zip(r).enumerate() {
             self.ring[self.pos] = 0.5 * (a + b);
+            if let Some(synth) = parts {
+                for (k, ring) in self.part_ring.iter_mut().enumerate() {
+                    ring[self.pos] = synth.part_output(k).get(i).copied().unwrap_or(0.0);
+                }
+            }
             self.pos = (self.pos + 1) % FFT;
             self.since += 1.0;
             if self.since >= self.hop {
                 self.since -= self.hop;
-                let col = self.column();
+                let col = self.column(parts.is_some());
                 emit(&col);
             }
         }
     }
 
-    fn column(&mut self) -> Column {
+    /// The magnitude spectrum of the last FFT samples of `ring`, into `self.spectrum`.
+    fn spectrum_of(&mut self, part: Option<usize>) {
+        let ring = match part {
+            Some(k) => &self.part_ring[k],
+            None => &self.ring,
+        };
         for i in 0..FFT {
-            self.input[i] = self.ring[(self.pos + i) % FFT] * self.window[i];
+            self.input[i] = ring[(self.pos + i) % FFT] * self.window[i];
         }
         let _ = self.fft.process_with_scratch(&mut self.input, &mut self.spectrum, &mut self.scratch);
+    }
+
+    fn row_magnitude(&self, row: usize) -> f32 {
+        let (b0, b1) = self.bins[row];
+        self.spectrum[b0..b1].iter().map(|c| c.norm()).fold(0.0f32, f32::max)
+    }
+
+    fn column(&mut self, with_parts: bool) -> Column {
         // a full-scale sine reads 0 dB: |X| = A·N/4 under a Hann window
         let norm = 4.0 / FFT as f32;
         let mut col = Column::silent(-120.0);
-        for (out, &(b0, b1)) in col.output.iter_mut().zip(&self.bins) {
-            let m = self.spectrum[b0..b1].iter().map(|c| c.norm()).fold(0.0f32, f32::max);
-            *out = 20.0 * (m * norm).max(1e-6).log10();
+        self.spectrum_of(None);
+        for row in 0..ROWS {
+            col.output[row] = 20.0 * (self.row_magnitude(row) * norm).max(1e-6).log10();
+        }
+        if with_parts {
+            let floor = 10f32.powf(PART_FLOOR_DB / 20.0) / norm;
+            self.row_peak = [floor; ROWS];
+            for k in 0..PARTS {
+                self.spectrum_of(Some(k));
+                for row in 0..ROWS {
+                    let m = self.row_magnitude(row);
+                    if m > self.row_peak[row] {
+                        self.row_peak[row] = m;
+                        col.part[row] = k as u8;
+                    }
+                }
+            }
         }
         col
     }
@@ -170,10 +248,12 @@ impl Engine {
         for part in 0..PARTS {
             self.meters.voices[part].store(self.synth.active_voices(part) as u32, Relaxed);
             self.meters.peak[part].store(self.synth.take_peak(part).to_bits(), Relaxed);
+            self.meters.store_keys(part, self.synth.keys_down(part));
         }
         if send_columns {
             if let Some(tx) = &mut self.columns {
-                self.analyzer.feed(l, r, |col| {
+                let parts = self.meters.part_colours().then_some(&self.synth);
+                self.analyzer.feed_parts(l, r, parts, |col| {
                     if tx.slots() > 0 {
                         let _ = tx.push(*col);
                     }
@@ -212,11 +292,81 @@ mod tests {
         let (mut tx, rx) = rtrb::RingBuffer::new(16);
         let meters = Arc::new(Meters::default());
         let mut e = Engine::new(48_000.0, 512, None, meters.clone(), Some(rx));
-        tx.push(Msg::NoteOn { channel: 0, note: 60, velocity: 0.8 }).unwrap();
+        tx.push(Msg::note_on(0, 60, 0.8)).unwrap();
         let (mut l, mut r) = (vec![0.0; 512], vec![0.0; 512]);
         e.process(&[], &mut l, &mut r, &Settings::default(), false);
         assert_eq!(meters.voices(0), 1);
         assert!(meters.peak(0) > 0.0);
         assert!(l.iter().any(|x| x.abs() > 0.0));
+    }
+
+    /// The split: bass (part 1) below C4, keys (part 2) from C4.
+    fn split() -> Settings {
+        let mut s = Settings::default();
+        s.parts[1].on = true;
+        s.parts[0].key_hi = 59;
+        s.parts[1].key_lo = 60;
+        s
+    }
+
+    fn run(e: &mut Engine, s: &Settings, blocks: usize) {
+        let (mut l, mut r) = (vec![0.0; 512], vec![0.0; 512]);
+        for _ in 0..blocks {
+            e.process(&[], &mut l, &mut r, s, true);
+        }
+    }
+
+    #[test]
+    fn meters_show_the_keys_down_per_part() {
+        let meters = Arc::new(Meters::default());
+        let mut e = Engine::new(48_000.0, 512, None, meters.clone(), None);
+        let s = split();
+        let (mut l, mut r) = (vec![0.0; 512], vec![0.0; 512]);
+        let evs = [Event::new(0, Msg::note_on(0, 36, 0.8)), Event::new(10, Msg::note_on(0, 64, 0.8)), Event::new(20, Msg::note_on(0, 100, 0.8))];
+        e.process(&evs, &mut l, &mut r, &s, false);
+        assert!(meters.key_down(0, 36) && !meters.key_down(0, 64));
+        assert!(meters.key_down(1, 64) && meters.key_down(1, 100) && !meters.key_down(1, 36));
+        assert!((2..PARTS).all(|p| (0..128).all(|n| !meters.key_down(p, n))));
+        e.process(&[Event::new(0, Msg::NoteOff { channel: 0, note: 64 })], &mut l, &mut r, &s, false);
+        assert!(!meters.key_down(1, 64) && meters.key_down(1, 100));
+    }
+
+    /// The row a frequency falls in.
+    fn row_of(hz: f32) -> usize {
+        ((hz / VIEW_MIN_HZ).ln() / (VIEW_MAX_HZ / VIEW_MIN_HZ).ln() * ROWS as f32) as usize
+    }
+
+    #[test]
+    fn part_colours_name_the_loudest_part_in_each_row() {
+        let (tx, mut rx) = rtrb::RingBuffer::new(1024);
+        let meters = Arc::new(Meters::default());
+        meters.set_part_colours(true);
+        let mut e = Engine::new(48_000.0, 512, Some(tx), meters.clone(), None);
+        let s = split();
+        let (mut l, mut r) = (vec![0.0; 512], vec![0.0; 512]);
+        e.process(&[Event::new(0, Msg::note_on(0, 33, 1.0)), Event::new(0, Msg::note_on(0, 72, 1.0))], &mut l, &mut r, &s, true);
+        run(&mut e, &s, 40);
+        let mut last = None;
+        while let Ok(c) = rx.pop() {
+            last = Some(c);
+        }
+        let c = last.expect("columns");
+        let (bass, keys) = (row_of(synth_core::note_hz(33.0)), row_of(synth_core::note_hz(72.0)));
+        assert_eq!(c.part[bass], 0, "55 Hz is the bass part's");
+        assert_eq!(c.part[keys], 1, "523 Hz is the keys part's");
+        assert_eq!(c.part[row_of(12_000.0)], NO_PART, "nothing plays at 12 kHz");
+    }
+
+    #[test]
+    fn part_colours_are_off_until_asked() {
+        let (tx, mut rx) = rtrb::RingBuffer::new(1024);
+        let meters = Arc::new(Meters::default());
+        let mut e = Engine::new(48_000.0, 512, Some(tx), meters, None);
+        let s = split();
+        let (mut l, mut r) = (vec![0.0; 512], vec![0.0; 512]);
+        e.process(&[Event::new(0, Msg::note_on(0, 33, 1.0))], &mut l, &mut r, &s, true);
+        run(&mut e, &s, 20);
+        let c = rx.pop().expect("columns");
+        assert!(c.part.iter().all(|&p| p == NO_PART));
     }
 }

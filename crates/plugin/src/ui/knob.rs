@@ -34,6 +34,8 @@ pub struct Knob<'a> {
     pub accent: Color32,
     pub diameter: f32,
     pub cell_width: f32,
+    /// Tooltip text (none when empty).
+    pub tip: &'a str,
 }
 
 /// Angle on screen for a normalized value.
@@ -140,6 +142,9 @@ impl Knob<'_> {
 
         if active {
             ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeVertical);
+        }
+        if !self.tip.is_empty() && !resp.dragged() {
+            resp.on_hover_text(self.tip);
         }
         ev
     }

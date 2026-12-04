@@ -101,7 +101,7 @@ fn parts_only_hear_their_channel() {
     let mut synth = Synth::new(SR, BLOCK);
     let out = render(&mut synth, &s, &[on(0, 69, 1.0)], 0.1);
     assert!(rms(&out) == 0.0, "channel 1 is ignored");
-    let ch2 = Event::new(0, Msg::NoteOn { channel: 1, note: 69, velocity: 1.0 });
+    let ch2 = Event::new(0, Msg::note_on(1, 69, 1.0));
     let out = render(&mut synth, &s, &[ch2], 0.1);
     assert!(rms(&out) > 0.01, "channel 2 plays");
 }

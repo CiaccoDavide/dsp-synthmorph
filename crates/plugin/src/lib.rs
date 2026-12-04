@@ -8,7 +8,7 @@
 use nih_plug::prelude::*;
 use nih_plug_egui::EguiState;
 use std::sync::{Arc, Mutex};
-use synth_core::{Event, Msg, Settings};
+use synth_core::{Ctl, Event, Expr, Msg, Settings};
 
 mod editor;
 pub mod demo;
@@ -22,6 +22,9 @@ use specs::{specs, Scale, Spec};
 
 /// Editor window size (logical pixels).
 pub const EDITOR_SIZE: (u32, u32) = (1200, 760);
+/// The smallest window the UI fits, with a 16-macro engine and in the Mod view (D22, D28). The spectrogram
+/// and the Parts card flex; the bottom cards don't. The live app adds its footer.
+pub const MIN_SIZE: (u32, u32) = (1170, 700);
 
 /// Size of the UI → audio note ring (on-screen keyboard, panic).
 pub const UI_NOTES: usize = 256;
@@ -38,6 +41,15 @@ pub struct UiPersist {
     /// The part shown in the bottom cards.
     #[serde(default)]
     pub part: usize,
+    /// The spectrogram coloured by part.
+    #[serde(default)]
+    pub part_colours: bool,
+    /// The bottom row shows the Mod cards.
+    #[serde(default)]
+    pub mod_view: bool,
+    /// The bottom row shows the FX cards (wins over `mod_view`).
+    #[serde(default)]
+    pub fx_view: bool,
 }
 
 /// The persisted UI state, plus a counter bumped whenever the host restores it,
@@ -68,10 +80,12 @@ fn float_param(s: &Spec) -> FloatParam {
             .with_string_to_value(Arc::new(move |t| {
                 names.iter().position(|n| n.eq_ignore_ascii_case(t.trim())).map(|i| i as f32).or_else(|| t.trim().parse().ok())
             }))
-    } else if s.scale == Scale::Int {
-        p.with_step_size(1.0).with_unit(s.unit).with_value_to_string(formatters::v2s_f32_rounded(0))
     } else {
+        // the host shows `format` and reads typed text back with `parse`, so the two round-trip
+        let back = s.clone();
+        let p = if s.scale == Scale::Int { p.with_step_size(1.0) } else { p };
         p.with_value_to_string(Arc::new(move |v| specs::format(&spec, v)))
+            .with_string_to_value(Arc::new(move |t| specs::parse(&back, t)))
     }
 }
 
@@ -118,6 +132,24 @@ unsafe impl Params for SynthParams {
     }
 }
 
+/// How many samples the effects ring on after the parts stop, for the host
+/// (`ProcessStatus::Tail`): none while no part sends to an effect.
+pub fn tail_samples(s: &Settings, sample_rate: f32) -> u32 {
+    if !s.parts.iter().any(|p| p.on && p.sends.iter().any(|&v| v > 0.0)) {
+        return 0;
+    }
+    (synth_core::fx::tail_seconds(&s.fx, s.tempo) * sample_rate).ceil() as u32
+}
+
+/// The tempo synced LFOs follow: the host's when it gives a usable one, else the
+/// Tempo param (D27).
+pub fn tempo(host: Option<f64>, param: f32) -> f32 {
+    match host {
+        Some(bpm) if bpm.is_finite() && bpm >= 1.0 => bpm as f32,
+        _ => param,
+    }
+}
+
 /// The UI's end of the note ring. It is replaced when the plugin re-initializes.
 pub type UiNotes = Arc<Mutex<Option<rtrb::Producer<Msg>>>>;
 
@@ -131,6 +163,7 @@ pub struct Synthmorph {
     notes_rx: Option<rtrb::Consumer<Msg>>,
     /// Host events of the current block, preallocated.
     events: Vec<Event>,
+    sample_rate: f32,
 }
 
 impl Default for Synthmorph {
@@ -146,17 +179,30 @@ impl Default for Synthmorph {
             notes_tx: Arc::new(Mutex::new(Some(ntx))),
             notes_rx: Some(nrx),
             events: Vec::with_capacity(MAX_EVENTS),
+            sample_rate: 48_000.0,
         }
     }
 }
 
 /// A host note event as a rack message, or `None` for events the rack ignores.
+///
+/// MIDI poly aftertouch and the CLAP / VST3 note expressions (tuning, pressure,
+/// brightness) become per-note [`Msg::NoteExpr`]s, addressed by the host's note id
+/// when it sends one. MIDI CC 1, CC 74 and channel pressure become [`Msg::Control`].
 pub fn to_msg(event: &NoteEvent<()>) -> Option<(u32, Msg)> {
+    let ctl = |timing, channel, ctl, value| (timing, Msg::Control { channel, ctl, value });
+    let expr = |timing, channel, note, id, expr, value| (timing, Msg::NoteExpr { channel, note, id, expr, value });
     let m = match *event {
-        NoteEvent::NoteOn { timing, channel, note, velocity, .. } => (timing, Msg::NoteOn { channel, note, velocity }),
+        NoteEvent::NoteOn { timing, voice_id, channel, note, velocity } => (timing, Msg::NoteOn { channel, note, velocity, id: voice_id }),
         NoteEvent::NoteOff { timing, channel, note, .. } => (timing, Msg::NoteOff { channel, note }),
         NoteEvent::MidiCC { timing, channel, cc: 64, value } => (timing, Msg::Sustain { channel, on: value >= 0.5 }),
         NoteEvent::MidiCC { timing, cc: 120 | 123, .. } => (timing, Msg::AllNotesOff),
+        NoteEvent::MidiCC { timing, channel, cc: 1, value } => ctl(timing, channel, Ctl::ModWheel, value),
+        NoteEvent::MidiCC { timing, channel, cc: 74, value } => ctl(timing, channel, Ctl::Brightness, value),
+        NoteEvent::MidiChannelPressure { timing, channel, pressure } => ctl(timing, channel, Ctl::Pressure, pressure),
+        NoteEvent::PolyPressure { timing, voice_id, channel, note, pressure } => expr(timing, channel, note, voice_id, Expr::Pressure, pressure),
+        NoteEvent::PolyTuning { timing, voice_id, channel, note, tuning } => expr(timing, channel, note, voice_id, Expr::Tuning, tuning),
+        NoteEvent::PolyBrightness { timing, voice_id, channel, note, brightness } => expr(timing, channel, note, voice_id, Expr::Brightness, brightness),
         NoteEvent::MidiPitchBend { timing, channel, value } => (timing, Msg::PitchBend { channel, value: value * 2.0 - 1.0 }),
         _ => return None,
     };
@@ -207,6 +253,7 @@ impl Plugin for Synthmorph {
             }
             rx
         });
+        self.sample_rate = buffer_config.sample_rate;
         self.engine = Some(Engine::new(
             buffer_config.sample_rate,
             buffer_config.max_buffer_size as usize,
@@ -233,12 +280,16 @@ impl Plugin for Synthmorph {
             }
         }
         let Some(engine) = &mut self.engine else { return ProcessStatus::Normal };
-        let settings = self.params.settings();
+        let mut settings = self.params.settings();
+        settings.tempo = tempo(context.transport().tempo, settings.tempo);
         let channels = buffer.as_slice();
         if let [l, r, ..] = channels {
             engine.process(&self.events, l, r, &settings, self.params.editor_state.is_open());
         }
-        ProcessStatus::Normal
+        match tail_samples(&settings, self.sample_rate) {
+            0 => ProcessStatus::Normal,
+            n => ProcessStatus::Tail(n),
+        }
     }
 }
 
@@ -265,7 +316,7 @@ mod tests {
     #[test]
     fn ui_state_survives_a_project_save_and_load() {
         let a = SynthParams::default();
-        *a.persist.state.lock().unwrap() = UiPersist { preset: Some("Soft Organ".into()), palette: "Aurora".into(), part: 3 };
+        *a.persist.state.lock().unwrap() = UiPersist { preset: Some("Soft Organ".into()), palette: "Aurora".into(), part: 3, part_colours: true, mod_view: false, fx_view: true };
         let saved = a.serialize_fields();
         let b = SynthParams::default();
         b.deserialize_fields(&saved);
@@ -286,8 +337,8 @@ mod tests {
 
     #[test]
     fn host_midi_becomes_rack_messages() {
-        let on = NoteEvent::NoteOn { timing: 7, voice_id: None, channel: 2, note: 60, velocity: 0.5 };
-        assert_eq!(to_msg(&on), Some((7, Msg::NoteOn { channel: 2, note: 60, velocity: 0.5 })));
+        let on = NoteEvent::NoteOn { timing: 7, voice_id: Some(42), channel: 2, note: 60, velocity: 0.5 };
+        assert_eq!(to_msg(&on), Some((7, Msg::NoteOn { channel: 2, note: 60, velocity: 0.5, id: Some(42) })), "the host's note id is kept");
         let pedal = NoteEvent::MidiCC { timing: 0, channel: 0, cc: 64, value: 1.0 };
         assert_eq!(to_msg(&pedal), Some((0, Msg::Sustain { channel: 0, on: true })));
         let bend = NoteEvent::MidiPitchBend { timing: 3, channel: 1, value: 1.0 };
@@ -297,9 +348,50 @@ mod tests {
     }
 
     #[test]
+    fn controllers_and_note_expressions_become_rack_messages() {
+        let wheel = NoteEvent::MidiCC { timing: 1, channel: 3, cc: 1, value: 0.25 };
+        assert_eq!(to_msg(&wheel), Some((1, Msg::Control { channel: 3, ctl: Ctl::ModWheel, value: 0.25 })));
+        let timbre = NoteEvent::MidiCC { timing: 0, channel: 4, cc: 74, value: 0.5 };
+        assert_eq!(to_msg(&timbre), Some((0, Msg::Control { channel: 4, ctl: Ctl::Brightness, value: 0.5 })));
+        let at = NoteEvent::MidiChannelPressure { timing: 2, channel: 1, pressure: 0.75 };
+        assert_eq!(to_msg(&at), Some((2, Msg::Control { channel: 1, ctl: Ctl::Pressure, value: 0.75 })));
+        let poly = NoteEvent::PolyPressure { timing: 5, voice_id: None, channel: 0, note: 61, pressure: 0.5 };
+        assert_eq!(to_msg(&poly), Some((5, Msg::NoteExpr { channel: 0, note: 61, id: None, expr: Expr::Pressure, value: 0.5 })));
+        let tune = NoteEvent::PolyTuning { timing: 6, voice_id: Some(9), channel: 0, note: 61, tuning: -0.5 };
+        assert_eq!(to_msg(&tune), Some((6, Msg::NoteExpr { channel: 0, note: 61, id: Some(9), expr: Expr::Tuning, value: -0.5 })));
+        let bright = NoteEvent::PolyBrightness { timing: 7, voice_id: Some(9), channel: 0, note: 61, brightness: 0.1 };
+        assert_eq!(to_msg(&bright), Some((7, Msg::NoteExpr { channel: 0, note: 61, id: Some(9), expr: Expr::Brightness, value: 0.1 })));
+    }
+
+    #[test]
     fn default_settings_play_part_one_only() {
         let s = SynthParams::default().settings();
         assert!(s.parts[0].on);
         assert!(s.parts[1..].iter().all(|p| !p.on));
+    }
+
+    #[test]
+    fn effect_tails_keep_the_plugin_alive_for_the_longest_one() {
+        let mut s = Settings::default();
+        assert_eq!(tail_samples(&s, 48_000.0), 0, "nothing is sent: no tail");
+        s.parts[0].sends[2] = 0.5;
+        s.fx.chorus.on = false;
+        s.fx.delay.on = false;
+        s.fx.reverb.decay = 3.0;
+        s.fx.reverb.predelay = 0.0;
+        let t = tail_samples(&s, 48_000.0);
+        assert!((144_000..160_000).contains(&t), "a 3 s reverb: {t} samples");
+        s.fx.delay.on = true;
+        assert!(tail_samples(&s, 48_000.0) > t, "the delay adds its repeats");
+        s.parts[0].on = false;
+        assert_eq!(tail_samples(&s, 48_000.0), 0, "an off part sends nothing");
+    }
+
+    #[test]
+    fn synced_lfos_follow_the_host_tempo_else_the_tempo_param() {
+        assert_eq!(tempo(Some(93.5), 120.0), 93.5);
+        assert_eq!(tempo(None, 128.0), 128.0);
+        assert_eq!(tempo(Some(f64::NAN), 128.0), 128.0);
+        assert_eq!(tempo(Some(0.0), 128.0), 128.0);
     }
 }

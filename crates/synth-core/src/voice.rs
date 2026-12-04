@@ -118,6 +118,27 @@ impl Allocator {
         false
     }
 
+    /// The voice holding `note` on `channel` with its key down, if any (released and
+    /// pedal-held notes are skipped): where a per-note expression goes.
+    pub fn find(&self, channel: u8, note: u8) -> Option<usize> {
+        (0..SLOTS).find(|&v| {
+            let s = &self.slots[v];
+            s.live && s.held && s.channel == channel && s.note == note
+        })
+    }
+
+    /// Slot `v` now plays `note` on `channel` with its key down (a legato move: the voice
+    /// keeps sounding, only its note changes).
+    pub fn retarget(&mut self, v: usize, channel: u8, note: u8) {
+        self.clock += 1;
+        let s = &mut self.slots[v];
+        s.note = note;
+        s.channel = channel;
+        s.age = self.clock;
+        s.held = true;
+        s.sustained = false;
+    }
+
     /// The voice stopped counting toward polyphony (stolen or panicked) but may still fade.
     pub fn retire(&mut self, v: usize) {
         self.slots[v].live = false;
@@ -128,5 +149,82 @@ impl Allocator {
     /// The voice is silent: its slot is free again.
     pub fn finished(&mut self, v: usize) {
         self.slots[v] = Slot { age: self.slots[v].age, ..Slot::default() };
+    }
+}
+
+/// Most keys a part remembers as held (for mono's last-note priority).
+pub const KEY_STACK: usize = 128;
+
+/// A key that is down, as it was played.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Key {
+    pub channel: u8,
+    pub note: u8,
+    pub velocity: f32,
+    pub id: Option<i32>,
+}
+
+/// The keys held down on a part, oldest first: mono and legato play the newest and fall
+/// back to the next one when it is released. Fixed size, so it never allocates.
+#[derive(Clone, Debug)]
+pub struct KeyStack {
+    keys: [Key; KEY_STACK],
+    len: usize,
+}
+
+impl Default for KeyStack {
+    fn default() -> Self {
+        Self { keys: [Key::default(); KEY_STACK], len: 0 }
+    }
+}
+
+impl KeyStack {
+    pub fn len(&self) -> usize {
+        self.len
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len == 0
+    }
+
+    /// The key went down (a key already down moves to the top). When full, the oldest is forgotten.
+    pub fn push(&mut self, key: Key) {
+        self.remove(key.channel, key.note);
+        if self.len == KEY_STACK {
+            self.keys.copy_within(1.., 0);
+            self.len -= 1;
+        }
+        self.keys[self.len] = key;
+        self.len += 1;
+    }
+
+    /// The keys down, oldest first.
+    pub fn iter(&self) -> impl Iterator<Item = &Key> {
+        self.keys[..self.len].iter()
+    }
+
+    /// The key went up. Returns true when it was down.
+    pub fn remove(&mut self, channel: u8, note: u8) -> bool {
+        match self.keys[..self.len].iter().position(|k| k.channel == channel && k.note == note) {
+            Some(i) => {
+                self.keys.copy_within(i + 1..self.len, i);
+                self.len -= 1;
+                true
+            }
+            None => false,
+        }
+    }
+
+    pub fn contains(&self, channel: u8, note: u8) -> bool {
+        self.keys[..self.len].iter().any(|k| k.channel == channel && k.note == note)
+    }
+
+    /// The newest key still down.
+    pub fn last(&self) -> Option<Key> {
+        self.len.checked_sub(1).map(|i| self.keys[i])
+    }
+
+    pub fn clear(&mut self) {
+        self.len = 0;
     }
 }

@@ -6,11 +6,11 @@
 use super::knob::Knob;
 use super::theme::{self, alpha};
 use super::view::Palette;
-use super::{keyboard, parts, preset_bar, Gui};
+use super::{keyboard, parts, preset_bar, Gui, Page};
 use crate::engine::Meters;
 use crate::specs::{self, specs, Gp, Pp, P};
 use nih_plug_egui::egui::{self, pos2, vec2, Color32, CornerRadius, Margin, Rect, Sense, Stroke, StrokeKind, UiBuilder};
-use synth_core::{EngineKind, Msg};
+use synth_core::{EngineInfo, EngineKind, Msg};
 
 /// How the UI reads and writes parameters (`i` indexes `specs::specs()`), reads the
 /// meters and plays notes. The plugin implements it with nih-plug's `ParamSetter`,
@@ -32,8 +32,13 @@ pub trait ParamAccess {
 
     /// Set parameter `i` to a plain value, as one gesture.
     fn set_plain(&self, i: usize, v: f32) {
+        self.set_norm_gesture(i, specs::to_norm(&specs()[i], v));
+    }
+
+    /// Set parameter `i` to a normalized value, as one gesture.
+    fn set_norm_gesture(&self, i: usize, v: f32) {
         self.begin(i);
-        self.set_norm(i, specs::to_norm(&specs()[i], v));
+        self.set_norm(i, v);
         self.end(i);
     }
 }
@@ -49,19 +54,46 @@ const GAP: f32 = 10.0;
 const PARTS_W: f32 = 236.0;
 /// Width of the frequency labels left of the spectrogram.
 const GUTTER: f32 = 28.0;
-/// The engine card shows at most this many macros per row.
-pub const MACROS_PER_ROW: usize = 8;
+/// The engine card shows at most this many macros per row (D19).
+pub const MACROS_PER_ROW: usize = 6;
 
-/// A card of fixed part parameters (the engine card is built from the engine's macros).
+/// A card of fixed part parameters in rows of knobs (the engine card is built from the
+/// engine's macros).
 pub struct Card {
     pub title: &'static str,
-    pub params: &'static [Pp],
+    pub rows: &'static [&'static [Pp]],
 }
 
-pub const VOICE: Card = Card { title: "Voice", params: &[Pp::Attack, Pp::Decay, Pp::Sustain, Pp::Release, Pp::Voices, Pp::BendRange] };
-pub const PART: Card = Card { title: "Part", params: &[Pp::Level, Pp::Pan, Pp::Channel] };
-/// Part parameters that live elsewhere: the engine chips and the Parts card's power switch.
-pub const ELSEWHERE: &[Pp] = &[Pp::Engine, Pp::On];
+impl Card {
+    pub fn contains(&self, pp: Pp) -> bool {
+        self.rows.iter().any(|r| r.contains(&pp))
+    }
+
+    /// Knobs in the widest row.
+    pub fn columns(&self) -> usize {
+        self.rows.iter().map(|r| r.len()).max().unwrap_or(1)
+    }
+}
+
+/// Every card has room for this many rows of knobs.
+pub const CARD_ROWS: usize = 2;
+
+pub const VOICE: Card = Card {
+    title: "Voice",
+    rows: &[&[Pp::Attack, Pp::Decay, Pp::Sustain, Pp::Release, Pp::Voices], &[Pp::Mode, Pp::Glide, Pp::GlideMode, Pp::VelCurve, Pp::Transpose]],
+};
+pub const PART: Card = Card { title: "Part", rows: &[&[Pp::Level, Pp::Pan, Pp::Channel], &[Pp::BendRange, Pp::Mpe, Pp::MpeBend]] };
+/// The keys and velocities the part answers to: splits and layers.
+pub const RANGE: Card = Card { title: "Range", rows: &[&[Pp::KeyLo, Pp::KeyHi], &[Pp::VelLo, Pp::VelHi]] };
+/// The fixed-parameter cards, left to right after the Engine card.
+pub const CARDS: [&Card; 3] = [&VOICE, &PART, &RANGE];
+/// The global parameters, one per row.
+pub const MASTER: &[&[Gp]] = &[&[Gp::Master], &[Gp::Tune]];
+/// The Master card is one knob wide, plus room for its title.
+pub const MASTER_W: f32 = 2.0 * CARD_PAD + CELL + 28.0;
+/// Part parameters that live elsewhere: the engine chips, and the Parts card's power
+/// dot, Mute and Solo. (The Parts card's level fader mirrors the Level knob, its home.)
+pub const ELSEWHERE: &[Pp] = &[Pp::Engine, Pp::On, Pp::Mute, Pp::Solo];
 
 /// Draw the whole UI. `footer` lets a host add its own bottom bar (the live app's device pickers).
 pub fn draw(ctx: &egui::Context, acc: &impl ParamAccess, gui: &mut Gui, footer: Option<&mut dyn FnMut(&mut egui::Ui)>) {
@@ -78,13 +110,15 @@ pub fn draw(ctx: &egui::Context, acc: &impl ParamAccess, gui: &mut Gui, footer: 
             .show(ctx, |ui| footer(ui));
     }
 
-    let engine = specs::engine_of(&|i| acc.plain(i), gui.part);
+    acc.meters().set_part_colours(gui.view.part_colours);
+    let n_macros = engine_info(acc, gui).macros.len();
     egui::TopBottomPanel::bottom("modules")
         .resizable(false)
-        .exact_height(2.0 + cards_height(engine) + 8.0 + keyboard::HEIGHT + 12.0)
+        .exact_height(2.0 + STRIP_H + cards_height(n_macros) + 8.0 + keyboard::HEIGHT + 12.0)
         .frame(egui::Frame::new().fill(theme::BG).inner_margin(Margin { left: 18, right: 18, top: 2, bottom: 12 }))
         .show(ctx, |ui| {
             gui.cards.clear();
+            view_switch(ui, gui);
             part_cards(ui, acc, gui);
             ui.add_space(8.0);
             keyboard::show(ui, acc, gui);
@@ -102,6 +136,16 @@ pub fn draw(ctx: &egui::Context, acc: &impl ParamAccess, gui: &mut Gui, footer: 
         });
 
     preset_bar::naming_dialog(ctx, acc, gui);
+}
+
+/// The engine the selected part's cards show.
+pub fn engine_info(acc: &impl ParamAccess, gui: &Gui) -> &'static EngineInfo {
+    gui.engine_override.unwrap_or_else(|| specs::engine_of(&|i| acc.plain(i), gui.part).info())
+}
+
+/// The Engine card's title: the part number and what it plays ("1 · Sine").
+pub fn engine_title(part: usize, info: &EngineInfo) -> String {
+    format!("{} · {}", part + 1, info.name)
 }
 
 /// The frame and title row every card shares. Returns the title row.
@@ -135,6 +179,11 @@ fn spectrogram_card(ui: &mut egui::Ui, gui: &mut Gui, rect: Rect) {
             }
         }
         ui.add_space(10.0);
+        let on = gui.view.part_colours;
+        if small_chip_tip(ui, "Parts", on, theme::part_accent(gui.part), "Colour the spectrogram by part: each frequency takes the colour of the part loudest there") {
+            gui.view.part_colours = !on;
+        }
+        ui.add_space(10.0);
         let (r, _) = ui.allocate_exact_size(vec2(118.0, TITLE_H), Sense::hover());
         let p = ui.painter();
         p.text(pos2(r.right(), r.center().y), egui::Align2::RIGHT_CENTER, "0", theme::mono(8.5), theme::DIM);
@@ -159,23 +208,43 @@ fn header(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             ui.spacing_mut().item_spacing.x = 6.0;
             if chip_sized(ui, "Panic", false, theme::ROSE, 22.0, 11.0).on_hover_text("Silence every voice at once").clicked() {
-                acc.send(Msg::AllNotesOff);
+                keyboard::panic(acc, gui);
             }
         });
     });
 }
 
-/// The selected part's cards: Engine, Voice, Part, and Master.
+/// The Play / Mod switch: which of the selected part's cards the bottom row shows.
+fn view_switch(ui: &mut egui::Ui, gui: &mut Gui) {
+    let (strip, _) = ui.allocate_exact_size(vec2(ui.available_width(), STRIP_H), Sense::hover());
+    let ui = &mut ui.new_child(UiBuilder::new().max_rect(strip).layout(egui::Layout::left_to_right(egui::Align::Center)));
+    ui.spacing_mut().item_spacing.x = 4.0;
+    let accent = theme::part_accent(gui.part);
+    for (page, name, tip) in [
+        (Page::Play, "Play", "The part's voice, mix and range"),
+        (Page::Mod, "Mod", "The part's modulation: two envelopes, two LFOs and the matrix"),
+        (Page::Fx, "FX", "The master effects (chorus, delay, reverb) and the part's sends to them"),
+    ] {
+        if small_chip_tip(ui, name, gui.page == page, accent, tip) {
+            gui.page = page;
+        }
+    }
+}
+
+/// The selected part's cards: Engine, then Voice, Part, Range and Master (Play), or
+/// Envelopes, LFOs and Matrix (Mod).
 fn part_cards(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
     let part = gui.part;
     let accent = theme::part_accent(part);
     let engine = specs::engine_of(&|i| acc.plain(i), part);
-    let n_macros = engine.info().macros.len();
+    let info = engine_info(acc, gui);
+    let n_macros = info.macros.len();
     let macro_cols = n_macros.clamp(2, MACROS_PER_ROW);
     let macro_rows = n_macros.div_ceil(MACROS_PER_ROW).max(1);
     let row_h = KNOB_ROW_H;
+    let gp = |g: &Gp| P::Global(*g);
     let engine_w = 2.0 * CARD_PAD + macro_cols as f32 * CELL;
-    let h = cards_height(engine);
+    let h = cards_height(n_macros);
     // one row of cards at explicit positions, so every card shares the same top
     let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::hover());
     // a child, so the scopes below never move the parent's cursor
@@ -187,9 +256,13 @@ fn part_cards(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
         r
     };
 
+    if gui.page == Page::Fx {
+        super::fxview::cards(ui, acc, gui, row, GAP);
+        return;
+    }
     // engine: the engine choice, then its macros
     let rect = next(engine_w);
-    card_chrome(ui.painter(), rect, &format!("{} · Engine", part + 1), accent);
+    card_chrome(ui.painter(), rect, &engine_title(part, info), accent);
     gui.cards.push(("Engine", rect));
     let chips = Rect::from_min_size(rect.min + vec2(CARD_PAD, CARD_PAD + TITLE_H + 4.0), vec2(engine_w - 2.0 * CARD_PAD, 20.0));
     ui.scope_builder(UiBuilder::new().max_rect(chips).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| {
@@ -208,30 +281,42 @@ fn part_cards(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
         let knobs = Rect::from_min_size(pos2(rect.left() + CARD_PAD, top), vec2(engine_w - 2.0 * CARD_PAD, row_h));
         ui.scope_builder(UiBuilder::new().max_rect(knobs).layout(egui::Layout::left_to_right(egui::Align::Min)), |ui| {
             ui.spacing_mut().item_spacing.x = 0.0;
-            for m in r * MACROS_PER_ROW..((r + 1) * MACROS_PER_ROW).min(n_macros) {
+            for (m, spec) in info.macros.iter().enumerate().take(((r + 1) * MACROS_PER_ROW).min(n_macros)).skip(r * MACROS_PER_ROW) {
                 let i = specs::index(P::Macro(part, m));
-                let label = specs::macro_label(engine, m).unwrap_or("");
-                let text = specs::macro_text(engine, m, acc.norm(i));
-                let default = engine.info().macros[m].default_norm();
-                knob_raw(ui, acc, i, label, &text, default, accent);
+                let text = spec.format(spec.map(acc.norm(i)));
+                knob_raw(ui, acc, i, spec.name, &text, spec.default_norm(), accent, spec.blurb);
             }
         });
     }
-    for card in [&VOICE, &PART] {
-        let rect = next(card_width(card.params.len()));
-        param_card(ui, acc, gui, card.title, card.params.iter().map(|&pp| P::Part(part, pp)), rect, accent);
+    if gui.page == Page::Mod {
+        let x = rect.right() + GAP;
+        super::modview::cards(ui, acc, gui, info, row, x, GAP);
+        return;
     }
-    let rect = next(card_width(1));
-    param_card(ui, acc, gui, "Master", [P::Global(Gp::Master)].into_iter(), rect, theme::WHITE);
+    for card in CARDS {
+        let rect = next(card_width(card.columns()));
+        let rows: Vec<Vec<P>> = card.rows.iter().map(|r| r.iter().map(|&pp| P::Part(part, pp)).collect()).collect();
+        param_card(ui, acc, gui, card.title, &rows, rect, accent);
+    }
+    let rect = next(MASTER_W);
+    let rows: Vec<Vec<P>> = MASTER.iter().map(|r| r.iter().map(gp).collect()).collect();
+    param_card(ui, acc, gui, "Master", &rows, rect, theme::WHITE);
 }
 
-/// Height of one row of knobs (knob, label and value).
-const KNOB_ROW_H: f32 = KNOB + 32.0;
+/// Height of one row of knobs: the knob's own cell (knob, label and value: KNOB + 32)
+/// plus room for its handle above and value text below, so stacked rows never touch.
+pub const KNOB_ROW_H: f32 = KNOB + 32.0 + 10.0;
+/// Height of the Play / Mod switch above the part cards.
+pub const STRIP_H: f32 = 22.0;
 
-/// Height of the part cards: the engine card's chips plus its rows of macros.
-pub fn cards_height(engine: EngineKind) -> f32 {
-    let rows = engine.info().macros.len().div_ceil(MACROS_PER_ROW).max(1);
-    CARD_PAD + TITLE_H + 6.0 + 22.0 + rows as f32 * KNOB_ROW_H + CARD_PAD
+/// Height of the part cards for an engine with `n_macros` macros: the engine card's
+/// chips plus its rows of macros, or the other cards' [`CARD_ROWS`] rows of knobs,
+/// whichever is taller.
+pub fn cards_height(n_macros: usize) -> f32 {
+    let macro_rows = n_macros.div_ceil(MACROS_PER_ROW).max(1);
+    let engine_h = 22.0 + macro_rows as f32 * KNOB_ROW_H;
+    let knobs_h = CARD_ROWS as f32 * KNOB_ROW_H;
+    CARD_PAD + TITLE_H + 6.0 + engine_h.max(knobs_h) + CARD_PAD
 }
 
 /// Switch `part` to `engine`, with the engine's macro defaults (one gesture per parameter).
@@ -245,30 +330,38 @@ pub fn set_engine(acc: &impl ParamAccess, part: usize, engine: EngineKind) {
     }
 }
 
-fn param_card(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui, title: &'static str, params: impl Iterator<Item = P>, rect: Rect, accent: Color32) {
+/// A card of knobs, one row of the card per entry in `rows`.
+pub(crate) fn param_card(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui, title: &'static str, rows: &[Vec<P>], rect: Rect, accent: Color32) {
     card_chrome(ui.painter(), rect, title, accent);
     gui.cards.push((title, rect));
-    let knobs = Rect::from_min_max(pos2(rect.left() + CARD_PAD, rect.top() + CARD_PAD + TITLE_H + 6.0), rect.max - vec2(CARD_PAD, CARD_PAD));
-    ui.scope_builder(UiBuilder::new().max_rect(knobs).layout(egui::Layout::left_to_right(egui::Align::Min)), |ui| {
-        ui.spacing_mut().item_spacing.x = 0.0;
-        for p in params {
-            let i = specs::index(p);
-            let s = &specs()[i];
-            let text = specs::format(s, acc.plain(i));
-            knob_raw(ui, acc, i, s.label, &text, acc.default_norm(i), accent);
-        }
-    });
+    // centre the widest row; the others line up with it on the left
+    let widest = rows.iter().map(Vec::len).max().unwrap_or(0) as f32 * CELL;
+    let left = rect.left() + CARD_PAD + ((rect.width() - 2.0 * CARD_PAD - widest) / 2.0).max(0.0);
+    for (r, params) in rows.iter().enumerate() {
+        let top = rect.top() + CARD_PAD + TITLE_H + 6.0 + r as f32 * KNOB_ROW_H;
+        let knobs = Rect::from_min_size(pos2(left, top), vec2(widest.max(CELL), KNOB_ROW_H));
+        ui.scope_builder(UiBuilder::new().max_rect(knobs).layout(egui::Layout::left_to_right(egui::Align::Min)), |ui| {
+            ui.spacing_mut().item_spacing.x = 0.0;
+            for &p in params {
+                let i = specs::index(p);
+                let s = &specs()[i];
+                let text = specs::format(s, acc.plain(i));
+                knob_raw(ui, acc, i, s.label, &text, acc.default_norm(i), accent, specs::tip(p));
+            }
+        });
+    }
 }
 
 pub fn card_width(knobs: usize) -> f32 {
     2.0 * CARD_PAD + knobs.max(1) as f32 * CELL
 }
 
-/// A knob wired to parameter `i`.
-pub fn knob_raw(ui: &mut egui::Ui, acc: &impl ParamAccess, i: usize, label: &str, text: &str, default: f32, accent: Color32) {
+/// A knob wired to parameter `i`, with a tooltip.
+#[allow(clippy::too_many_arguments)]
+pub fn knob_raw(ui: &mut egui::Ui, acc: &impl ParamAccess, i: usize, label: &str, text: &str, default: f32, accent: Color32, tip: &str) {
     let s = &specs()[i];
     let center = (s.min < 0.0 && s.max > 0.0).then(|| specs::to_norm(s, 0.0));
-    let ev = Knob { norm: acc.norm(i), default, center, label, value_text: text, accent, diameter: KNOB, cell_width: CELL }.show(ui);
+    let ev = Knob { norm: acc.norm(i), default, center, label, value_text: text, accent, diameter: KNOB, cell_width: CELL, tip }.show(ui);
     if ev.started {
         acc.begin(i);
     }
@@ -351,10 +444,18 @@ pub mod tests {
 
     #[test]
     fn every_param_has_exactly_one_home() {
+        use super::super::{fxview, modview};
         for s in specs() {
             let n = match s.p {
-                P::Global(Gp::Master) => 1,
-                P::Part(_, pp) => [&VOICE, &PART].iter().filter(|c| c.params.contains(&pp)).count() + ELSEWHERE.contains(&pp) as usize,
+                // Master shows in Play and FX, from the one MASTER table
+                P::Global(g) => MASTER.iter().filter(|r| r.contains(&g)).count() + modview::GLOBALS.contains(&g) as usize + fxview::homes(g),
+                P::Part(_, pp) => {
+                    CARDS.iter().filter(|c| c.contains(pp)).count()
+                        + fxview::SENDS.contains(&pp) as usize
+                        + modview::CARDS.iter().filter(|c| c.contains(pp)).count()
+                        + modview::in_matrix(pp) as usize
+                        + ELSEWHERE.contains(&pp) as usize
+                }
                 // macros live on the engine card
                 P::Macro(_, m) => (m < MACROS) as usize,
             };
@@ -365,8 +466,12 @@ pub mod tests {
     #[test]
     fn the_widest_card_row_fits_the_window() {
         let engine = 2.0 * CARD_PAD + MACROS_PER_ROW as f32 * CELL;
-        let row = engine + card_width(VOICE.params.len()) + card_width(PART.params.len()) + card_width(1) + 3.0 * GAP;
+        let row = engine + CARDS.iter().map(|c| card_width(c.columns()) + GAP).sum::<f32>() + MASTER_W;
         assert!(row <= crate::EDITOR_SIZE.0 as f32 - 36.0, "{row}");
+        for card in CARDS {
+            assert!(card.rows.len() <= CARD_ROWS, "{} has more rows than the cards are tall", card.title);
+        }
+        assert!(MASTER.len() <= CARD_ROWS);
     }
 
     #[test]
@@ -378,7 +483,7 @@ pub mod tests {
         let _ = ctx.run(input, |ctx| draw(ctx, &acc, &mut gui, None));
         let _ = ctx.run(egui::RawInput { screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(crate::EDITOR_SIZE.0 as f32, crate::EDITOR_SIZE.1 as f32))), ..Default::default() }, |ctx| draw(ctx, &acc, &mut gui, None));
         let titles: Vec<&str> = gui.card_rects().iter().map(|c| c.0).collect();
-        for t in ["Spectrogram", "Parts", "Engine", "Voice", "Part", "Master", "Keyboard"] {
+        for t in ["Spectrogram", "Parts", "Engine", "Voice", "Part", "Range", "Master", "Keyboard"] {
             assert!(titles.contains(&t), "{t} missing from {titles:?}");
         }
         let rect = |t: &str| gui.card_rects().into_iter().find(|c| c.0 == t).unwrap().1;
@@ -390,11 +495,180 @@ pub mod tests {
     }
 
     #[test]
+    fn every_card_title_fits_inside_its_card() {
+        let acc = Fake::default();
+        let mut gui = Gui::with_presets(crate::presets::PresetBank::with_dir(None));
+        let ctx = egui::Context::default();
+        let screen = || egui::RawInput { screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(crate::EDITOR_SIZE.0 as f32, crate::EDITOR_SIZE.1 as f32))), ..Default::default() };
+        let _ = ctx.run(screen(), |ctx| draw(ctx, &acc, &mut gui, None));
+        let _ = ctx.run(screen(), |ctx| draw(ctx, &acc, &mut gui, None));
+        for (title, rect) in gui.card_rects() {
+            let shown = if title == "Engine" { EngineKind::ALL.iter().map(|k| engine_title(7, k.info())).max_by_key(|t| t.len()).unwrap() } else { title.to_string() };
+            let w = ctx.fonts(|f| f.layout_job(theme::spaced(&shown, 10.0, theme::TEXT, 2.5)).size().x);
+            // the accent dot takes 14 px before the title
+            assert!(14.0 + w <= rect.width() - 2.0 * CARD_PAD, "{title}: a {w} px title in a {} px card", rect.width());
+        }
+    }
+
+    #[test]
     fn switching_engine_resets_its_macros() {
         let acc = Fake::default();
         let i = specs::index(P::Macro(3, 0));
         acc.set_norm(i, 0.9);
         set_engine(&acc, 3, EngineKind::Sine);
         assert_eq!(acc.norm(i), EngineKind::Sine.default_macros()[0]);
+    }
+
+    /// Draw the whole UI headless at `size` (two frames, so every rect settles).
+    pub fn draw_at(acc: &Fake, gui: &mut Gui, size: (u32, u32), events: Vec<egui::Event>) -> egui::Context {
+        let ctx = egui::Context::default();
+        let screen = |events| egui::RawInput { screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(size.0 as f32, size.1 as f32))), events, ..Default::default() };
+        let _ = ctx.run(screen(vec![]), |ctx| draw(ctx, acc, gui, None));
+        let _ = ctx.run(screen(events), |ctx| draw(ctx, acc, gui, None));
+        ctx
+    }
+
+    fn rect(gui: &Gui, title: &str) -> Rect {
+        gui.card_rects().into_iter().find(|c| c.0 == title).unwrap_or_else(|| panic!("{title}")).1
+    }
+
+    /// Every card inside the window and none on top of another; the keyboard below the cards.
+    fn assert_fits(gui: &Gui, size: (u32, u32)) {
+        let screen = Rect::from_min_size(pos2(0.0, 0.0), vec2(size.0 as f32, size.1 as f32));
+        let cards = gui.card_rects();
+        for (i, (t, r)) in cards.iter().enumerate() {
+            assert!(screen.expand(0.5).contains_rect(*r), "{t} leaves the {size:?} window: {r:?}");
+            for (u, q) in &cards[i + 1..] {
+                assert!(!r.shrink(0.5).intersects(q.shrink(0.5)), "{t} {r:?} overlaps {u} {q:?}");
+            }
+        }
+        let lowest = cards.iter().filter(|c| c.0 != "Keyboard").map(|c| c.1.bottom()).fold(0.0, f32::max);
+        assert!(rect(gui, "Keyboard").top() >= lowest, "the keyboard sits below the cards");
+        assert!(rect(gui, "Parts").height() >= parts::MIN_H - 0.5, "the Parts card has room for its eight rows: {}", rect(gui, "Parts").height());
+        assert!(rect(gui, "Spectrogram").height() >= parts::MIN_H - 0.5, "the spectrogram keeps its height");
+    }
+
+    #[test]
+    fn a_16_macro_engine_wraps_and_its_cards_still_fit() {
+        let acc = Fake::default();
+        let mut gui = Gui::with_presets(crate::presets::PresetBank::with_dir(None));
+        gui.engine_override = Some(&super::super::WIDE_TEST_ENGINE);
+        draw_at(&acc, &mut gui, crate::EDITOR_SIZE, vec![]);
+        let engine = rect(&gui, "Engine");
+        assert_eq!(engine.height(), cards_height(16), "the engine card grows to three rows of macros");
+        assert!(cards_height(16) > cards_height(2));
+        assert_eq!(engine.width(), card_width(MACROS_PER_ROW));
+        assert_fits(&gui, crate::EDITOR_SIZE);
+    }
+
+    #[test]
+    fn the_smallest_window_still_fits_everything() {
+        for wide in [false, true] {
+            let acc = Fake::default();
+            let mut gui = Gui::with_presets(crate::presets::PresetBank::with_dir(None));
+            gui.engine_override = wide.then_some(&super::super::WIDE_TEST_ENGINE);
+            draw_at(&acc, &mut gui, crate::MIN_SIZE, vec![]);
+            assert_fits(&gui, crate::MIN_SIZE);
+        }
+    }
+
+    #[test]
+    fn every_knob_has_a_tooltip() {
+        for s in specs() {
+            if !matches!(s.p, P::Macro(..)) {
+                assert!(!specs::tip(s.p).is_empty(), "{} has no tooltip", s.id);
+            }
+        }
+        for k in EngineKind::ALL {
+            for m in k.info().macros {
+                assert!(!m.blurb.is_empty(), "{} {} has no blurb", k.info().name, m.name);
+            }
+        }
+    }
+
+    #[test]
+    fn the_engine_card_title_names_the_part_and_its_engine() {
+        assert_eq!(engine_title(0, EngineKind::Sine.info()), "1 · Sine");
+        assert_eq!(engine_title(7, EngineKind::Sine.info()), "8 · Sine");
+    }
+
+    fn key(key: egui::Key) -> Vec<egui::Event> {
+        vec![egui::Event::Key { key, physical_key: None, pressed: true, repeat: false, modifiers: Default::default() }]
+    }
+
+    #[test]
+    fn number_keys_select_a_part() {
+        let acc = Fake::default();
+        let mut gui = Gui::with_presets(crate::presets::PresetBank::with_dir(None));
+        draw_at(&acc, &mut gui, crate::EDITOR_SIZE, key(egui::Key::Num3));
+        assert_eq!(gui.part, 2);
+        draw_at(&acc, &mut gui, crate::EDITOR_SIZE, key(egui::Key::Num8));
+        assert_eq!(gui.part, 7);
+        draw_at(&acc, &mut gui, crate::EDITOR_SIZE, key(egui::Key::Num9));
+        assert_eq!(gui.part, 7, "9 is not a part");
+        assert!(acc.sent.borrow().is_empty(), "and no note plays");
+    }
+
+    #[test]
+    fn number_keys_type_into_a_name_field_instead() {
+        let acc = Fake::default();
+        let mut gui = Gui::with_presets(crate::presets::PresetBank::with_dir(None));
+        preset_bar::start_part_naming(&mut gui, 0);
+        let ctx = egui::Context::default();
+        let screen = |events| egui::RawInput { screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(1200.0, 760.0))), events, ..Default::default() };
+        for _ in 0..3 {
+            let _ = ctx.run(screen(vec![]), |ctx| draw(ctx, &acc, &mut gui, None));
+        }
+        let _ = ctx.run(screen(key(egui::Key::Num4)), |ctx| draw(ctx, &acc, &mut gui, None));
+        assert_eq!(gui.part, 0, "the name field has the keys");
+    }
+
+    #[test]
+    fn the_fx_view_shows_the_sends_and_the_effects_in_chain_order_and_fits() {
+        use synth_core::fx::FxOrder;
+        for size in [crate::EDITOR_SIZE, crate::MIN_SIZE] {
+            let acc = Fake::default();
+            let mut gui = Gui::with_presets(crate::presets::PresetBank::with_dir(None));
+            gui.page = Page::Fx;
+            draw_at(&acc, &mut gui, size, vec![]);
+            let titles: Vec<&str> = gui.card_rects().iter().map(|c| c.0).collect();
+            for t in ["Sends", "Chorus", "Delay", "Reverb", "Master"] {
+                assert!(titles.contains(&t), "{t} in the FX view: {titles:?}");
+            }
+            for t in ["Engine", "Voice", "Matrix"] {
+                assert!(!titles.contains(&t), "{t} is not an FX card");
+            }
+            assert_fits(&gui, size);
+            let x = |gui: &Gui, t| rect(gui, t).left();
+            assert!(x(&gui, "Chorus") < x(&gui, "Delay") && x(&gui, "Delay") < x(&gui, "Reverb"));
+            // reverb, chorus, delay
+            acc.set_plain(specs::index(P::Global(Gp::FxOrder)), FxOrder::from_units([2, 0, 1]).0 as f32);
+            draw_at(&acc, &mut gui, size, vec![]);
+            assert!(x(&gui, "Reverb") < x(&gui, "Chorus") && x(&gui, "Chorus") < x(&gui, "Delay"), "the cards follow the chain");
+        }
+    }
+
+    #[test]
+    fn the_mod_switch_swaps_the_part_cards_and_they_fit() {
+        for (size, wide) in [(crate::EDITOR_SIZE, false), (crate::EDITOR_SIZE, true), (crate::MIN_SIZE, true)] {
+            let acc = Fake::default();
+            let mut gui = Gui::with_presets(crate::presets::PresetBank::with_dir(None));
+            gui.engine_override = wide.then_some(&super::super::WIDE_TEST_ENGINE);
+            gui.page = Page::Mod;
+            draw_at(&acc, &mut gui, size, vec![]);
+            let titles: Vec<&str> = gui.card_rects().iter().map(|c| c.0).collect();
+            for t in ["Engine", "Envelopes", "LFOs", "Matrix"] {
+                assert!(titles.contains(&t), "{t} in the Mod view: {titles:?}");
+            }
+            for t in ["Voice", "Part", "Range", "Master"] {
+                assert!(!titles.contains(&t), "{t} is a Play card");
+            }
+            assert!(rect(&gui, "Matrix").width() >= super::super::modview::MATRIX_MIN_W, "{size:?}: {}", rect(&gui, "Matrix").width());
+            assert_fits(&gui, size);
+            gui.page = Page::Play;
+            draw_at(&acc, &mut gui, size, vec![]);
+            assert!(gui.card_rects().iter().any(|c| c.0 == "Voice"));
+            assert_fits(&gui, size);
+        }
     }
 }

@@ -31,11 +31,19 @@ pub struct MacroSpec {
     pub default: f32,
     pub unit: &'static str,
     pub scale: MacroScale,
+    /// One plain sentence for the knob's tooltip: what turning it does.
+    pub blurb: &'static str,
 }
 
 impl MacroSpec {
     pub const fn new(id: &'static str, name: &'static str, (min, max, default): (f32, f32, f32), unit: &'static str, scale: MacroScale) -> Self {
-        Self { id, name, min, max, default, unit, scale }
+        Self { id, name, min, max, default, unit, scale, blurb: "" }
+    }
+
+    /// The same macro with its tooltip text.
+    pub const fn with_blurb(mut self, blurb: &'static str) -> Self {
+        self.blurb = blurb;
+        self
     }
 
     /// Normalized 0..1 to the engine's value.
@@ -68,6 +76,7 @@ impl MacroSpec {
             MacroScale::Choice(names) => names[(value.round().max(0.0) as usize).min(names.len() - 1)].to_string(),
             MacroScale::Int => format!("{value:.0}{}", self.unit),
             _ if self.unit == "%" => format!("{:.0}%", value * 100.0),
+            _ if self.unit == "s" && value < 1.0 => format!("{:.0}ms", value * 1000.0),
             _ if value.abs() >= 100.0 => format!("{value:.0}{}", self.unit),
             _ if value.abs() >= 10.0 => format!("{value:.1}{}", self.unit),
             _ => format!("{value:.2}{}", self.unit),
@@ -89,13 +98,22 @@ pub struct EngineInfo {
 
 /// What a voice is playing, passed to every engine call.
 #[derive(Clone, Copy, Debug)]
-pub struct VoiceCtx<'a> {
-    /// MIDI note, fractional, with pitch bend applied.
+pub struct VoiceCtx {
+    /// MIDI note, fractional, with glide, pitch bend, note tuning, pitch modulation and
+    /// the A4 reference applied: `note_hz(note)` is the frequency to play.
     pub note: f32,
-    /// 0..1.
+    /// 0..1, after the part's velocity curve.
     pub velocity: f32,
-    /// The part's macros, normalized 0..1. Map them with `info().macros[i].map(..)`.
-    pub macros: &'a [f32; MACROS],
+    /// Mod wheel, 0..1, smoothed.
+    pub mod_wheel: f32,
+    /// The larger of channel and per-note pressure, 0..1, smoothed.
+    pub pressure: f32,
+    /// The larger of CC 74 and per-note brightness, 0..1, smoothed.
+    pub brightness: f32,
+    /// The part's macros for this voice, normalized 0..1, with the part's modulation
+    /// applied (and clamped). Map them with `info().macros[i].map(..)`. They move at
+    /// control rate: ramp a timbre control across a render call if it must not step.
+    pub macros: [f32; MACROS],
     pub sample_rate: f32,
 }
 
@@ -116,4 +134,18 @@ pub trait Instrument: Send {
     /// Write (not add) `l.len()` samples of `voice` into `l` and `r`, before the amp
     /// envelope and velocity. Called only while the voice sounds.
     fn render(&mut self, voice: usize, ctx: &VoiceCtx, l: &mut [f32], r: &mut [f32]);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn times_under_a_second_read_in_milliseconds() {
+        let t = MacroSpec::new("t", "T", (0.001, 10.0, 0.005), "s", MacroScale::Log);
+        assert_eq!(t.format(0.002), "2ms");
+        assert_eq!(t.format(0.25), "250ms");
+        assert_eq!(t.format(1.2), "1.20s");
+        assert_eq!(t.format(12.0), "12.0s");
+    }
 }

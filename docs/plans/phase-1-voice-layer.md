@@ -1,4 +1,4 @@
-# Phase 1: the voice layer
+# Phase 1: the voice layer (done)
 
 **Goal:** a part plays like a real keyboard instrument: mono and legato modes, glide, expressive controllers and tuning.
 

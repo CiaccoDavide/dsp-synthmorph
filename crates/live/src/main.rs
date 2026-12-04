@@ -6,6 +6,7 @@
 //! synthmorph_live --list
 //! synthmorph_live --output "JBL" [--sample-rate 48000] [--period 256] [--midi "Keystation"]
 //! synthmorph_live --demo chords --preset "Soft Organ" [--palette Aurora] [--part 2] [--card Parts] [--screenshot out.png --after 4]
+//!                 [--set p2_mute=1]... [--part-colours] [--menu] [--mod] [--fx] [--wide-engine]
 //! ```
 
 mod audio;
@@ -26,7 +27,7 @@ use synthmorph::{Column, Meters};
 fn usage() -> ! {
     eprintln!(
         "usage: synthmorph_live [--list] [--output NAME] [--sample-rate HZ] [--period FRAMES] [--midi NAME | --no-midi]\n\
-         \x20      synthmorph_live --demo {} [--preset NAME] [--palette NAME] [--part N] [--card TITLE] [--screenshot PNG] [--after SECONDS]\n\
+         \x20      synthmorph_live --demo {} [--preset NAME] [--palette NAME] [--part N] [--card TITLE] [--set ID=VALUE]... [--part-colours] [--menu] [--mod] [--fx] [--wide-engine] [--screenshot PNG] [--after SECONDS]\n\
          Device and port names can be partial (case-insensitive).",
         synthmorph::demo::PHRASES.join("|")
     );
@@ -66,6 +67,15 @@ fn parse_args() -> Args {
             "--card" => demo.get_or_insert_with(Default::default).card = Some(val()),
             "--screenshot" => demo.get_or_insert_with(Default::default).screenshot = Some(val().into()),
             "--after" => demo.get_or_insert_with(Default::default).after = val().parse().unwrap_or_else(|_| usage()),
+            "--part-colours" => demo.get_or_insert_with(Default::default).part_colours = true,
+            "--menu" => demo.get_or_insert_with(Default::default).menu = true,
+            "--wide-engine" => demo.get_or_insert_with(Default::default).wide_engine = true,
+            "--mod" => demo.get_or_insert_with(Default::default).mod_view = true,
+            "--fx" => demo.get_or_insert_with(Default::default).fx_view = true,
+            "--set" => {
+                let set = demo_mode::parse_set(&val()).unwrap_or_else(|| usage());
+                demo.get_or_insert_with(Default::default).sets.push(set);
+            }
             _ => usage(),
         }
     }
@@ -137,11 +147,31 @@ impl App {
                 None => eprintln!("no preset named '{name}'"),
             }
         }
+        // the phrase's tempo, as a host would give it
+        self.shared.values[specs::index(specs::P::Global(specs::Gp::Tempo))].set(synthmorph::demo::tempo(&script.phrase));
+        for (id, v) in &script.sets {
+            match specs().iter().position(|s| s.id == id) {
+                Some(i) => self.shared.values[i].set(v.clamp(specs()[i].min, specs()[i].max)),
+                None => eprintln!("no parameter with id '{id}'"),
+            }
+        }
         if let Some(pal) = script.palette.as_deref().and_then(|n| ui::Palette::ALL.into_iter().find(|p| p.name().eq_ignore_ascii_case(n))) {
             self.gui.view.set_palette(pal);
         }
         if let Some(part) = script.part {
             self.gui.part = part;
+        }
+        self.gui.view.part_colours = script.part_colours;
+        self.gui.open_preset_menu = script.menu;
+        self.gui.page = if script.fx_view {
+            ui::Page::Fx
+        } else if script.mod_view {
+            ui::Page::Mod
+        } else {
+            ui::Page::Play
+        };
+        if script.wide_engine {
+            self.gui.engine_override = Some(&ui::WIDE_TEST_ENGINE);
         }
         let (tx, rx) = rtrb::RingBuffer::new(synthmorph::COLUMNS);
         self.rx = rx;
@@ -290,7 +320,7 @@ fn main() {
     let native = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([synthmorph::EDITOR_SIZE.0 as f32, synthmorph::EDITOR_SIZE.1 as f32 + 40.0])
-            .with_min_inner_size([1060.0, 660.0])
+            .with_min_inner_size([synthmorph::MIN_SIZE.0 as f32, synthmorph::MIN_SIZE.1 as f32 + 40.0])
             .with_title("Synthmorph")
             .with_icon(icon()),
         ..Default::default()

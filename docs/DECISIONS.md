@@ -53,3 +53,176 @@ Short records of choices another agent might otherwise re-open. Newest last. For
 - **What:** with one engine, the range is 0..1 and the extra value clamps to the last engine.
 - **Why:** a range of 0..0 breaks normalization (NaN) and nih-plug.
 - **Consequence:** none for users. The range grows as engines are added, and hosts store plain values.
+
+## D10. Controllers are per MIDI channel; MPE is a per-part switch
+- **What:** every part tracks bend, mod wheel, pressure and CC 74 per MIDI channel, and each voice follows its own channel. A per-part `mpe` switch (with `mpe_bend`, default 48 st) makes the part an MPE lower zone: it listens to every channel (the Channel setting is ignored), channel 1 is the master and reaches every note (bend on the part's Bend range), and channels 2–16 add their own per note (bend on MPE bend).
+- **Why:** the user chose this over "per channel, no switch" (no master channel, wrong bend range for MPE controllers) and "CLAP expressions only". Per-channel tracking is also right without MPE, for an omni part played from two keyboards.
+- **Consequence:** two part params per part (`mpe`, `mpe_bend`). Upper zone and MPE configuration messages (RPN 6) are not handled; add them as new options if a controller needs them.
+
+## D11. Glide works in every play mode
+- **What:** in Poly, each new voice glides from the last note played (Prophet-style). `Glide on: Legato` glides only while another key is held. In Mono and Legato the slide starts from the sounding voice, mid-glide included.
+- **Why:** the user chose it, so the Glide knob is never dead.
+- **Consequence:** glide time is constant whatever the interval (a straight line in note units over the set time).
+
+## D12. Mono retriggers like a steal; Legato and returns move the voice
+- **What:** in Mono a new note starts a fresh voice and the old one takes the 3 ms kill fade (the stealing path), so engines get `start` and their own envelopes restart. Releasing the newest key while older ones are down moves the voice back to the newest held key with no new attack. Legato moves the voice for overlapping notes too. A voice held only by the pedal still counts as "on" for Legato.
+- **Why:** it reuses the click-free stealing path, and it never calls `start` on a sounding voice (which would reset the phase and click).
+- **Consequence:** `Instrument::start` is only ever called for a fresh voice. Velocity is kept across legato moves.
+
+## D13. The Sine adds wheel, pressure and brightness to Tone (replaced in phase 4, see D26)
+- **What:** the Sine's Tone is `tone macro + wheel + pressure + brightness`, clamped to 0..1.
+- **Why:** the user chose to make expression audible now, and the tests can hear it (2nd-harmonic level by FFT).
+- **Consequence:** phase 4's matrix may replace this with routes. If it does, update `sine.rs` and the tests in `tests/play.rs` that use the Sine to hear controllers.
+- **Replaced (phase 4):** the user chose matrix routes over keeping the hard-wiring. The Sine's Tone is now only its macro (plus any routes). The matrix starts empty, so wheel, pressure and brightness do nothing until routed. `tests/play.rs` routes them to Tone in its `settings()`.
+
+## D14. Part cards are two knob rows tall
+- **What:** the Voice, Part and Master cards have two rows of knobs (`CARD_ROWS`). The row height includes room for the knob handle and value text (`KNOB_ROW_H = KNOB + 42`).
+- **Why:** the user chose two rows over a tabbed Voice card. Phase 1's controls did not fit one row next to an 8-macro engine.
+- **Also:** the Master card is one knob plus 28 px wide (`MASTER_W`), so its title fits; its knobs are centred.
+- **Consequence:** the spectrogram is about 70 px shorter (cards are 210 px tall instead of 138). A card never has more rows than `CARD_ROWS` (tested).
+
+## D15. Voices render at control rate; brightness is unipolar
+- **What:** the part renders each voice in pieces of 32 samples, updating glide and smoothed controllers between pieces. Brightness (CC 74, CLAP brightness) is read as 0..1 from 0, not centred.
+- **Why:** glide and expression need to move inside a block without per-sample virtual calls. A centred brightness would need a per-controller "rest" value that the MIDI stream does not give.
+- **Consequence:** about 16 render calls per voice per 512-sample block. A4 is read per piece and not smoothed: a tuning jump is a pitch jump, but the phase stays continuous, so it never clicks.
+
+## D16. A part preset (and Paste) carries the sound; the slot keeps its placement
+- **What:** part presets, "Load part preset" and "Paste part" carry the engine, macros, envelope, voices, mode, glide, velocity curve, transpose, bend, MPE, level and pan. The target part keeps its on/off, channel, key and velocity ranges, mute and solo (`Pp::is_placement`).
+- **Why:** the user chose it. Loading a bass into the low split keeps the split.
+- **Consequence:** a part preset file has no placement keys. A new part param must be classed in `Pp::is_placement`: sound by default.
+
+## D17. Mute and solo fade the output, like a desk
+- **What:** a muted or un-soloed part's output fades to silence over 10 ms, but its voices keep playing, so unmuting during a held chord brings it straight back. Solo is exclusive-additive: soloed parts add up; Cmd/Ctrl-click on S solos only that part. Mute wins over solo.
+- **Why:** the user chose desk behaviour over "a muted part stops taking notes".
+- **Consequence:** muted parts still cost CPU. The Parts card's peak meter reads the faded output, so it is empty while muted (the voice count still shows).
+
+## D18. Ranges test the key pressed; transpose applies at note-on
+- **What:** key ranges test the incoming key, before transpose (a split at C4 stays at C4 when the bass part is transposed down). Velocity ranges are in MIDI units (1..127). An inverted range (low above high) holds nothing. Transpose is added when the note starts: changing it doesn't move held notes.
+- **Why:** the user chose "the key you press", as samplers and workstations do. Applying transpose at note-on keeps note-offs, glide and the scale table simple.
+- **Consequence:** note-offs, the pedal and controllers are never range-filtered, so a note whose range changed while it was held still releases.
+
+## D19. A Range card, and 6 macros per Engine row
+- **What:** the bottom row is Engine, Voice, Part, Range (Key low, Key high / Vel low, Vel high), Master. Transpose takes the free slot in Voice row 2. The Engine card shows 6 macros per row (was 8).
+- **Why:** the user chose this over three knob rows, to keep the spectrogram's height.
+- **Consequence:** engines with 7–12 macros use 2 rows, 13–16 use 3 (the cards grow with them). The Parts card's level fader mirrors the Level knob; the knob stays the param's one home.
+
+## D20. Demo mode can set any parameter
+- **What:** `synthmorph_live --demo … --set ID=VALUE` (repeatable) sets a parameter after the preset loads.
+- **Why:** screenshots of states no factory preset has (mute and solo) without adding presets just for pictures.
+- **Consequence:** in zsh, pass each `--set` as its own word (a `$VAR` holding several flags is not split).
+
+## D21. Part colours on the spectrogram come from per-part FFTs
+- **What:** behind the spectrogram's **Parts** chip (off by default, saved with the project), each pixel takes the colour of the part loudest at that frequency, at the brightness the palette gives it. `Synth` keeps each part's mono output for the last block (`part_output`); while the chip is on, the analyzer runs 8 more FFTs and sends the loudest part per row (`Column::part`, `NO_PART` below −90 dB).
+- **Why:** the user chose it over a coloured strip of peak meters or tinting whole columns, which can't show a split. Measured: one FFT stream costs 0.15% of a core at 48 kHz, so the 8 more cost about 1.2%, only while the chip is on.
+- **Consequence:** `Part::render` writes its own contribution into an optional mono buffer. Blocks longer than `max_block` still play, but their part outputs are not kept (the coloured columns then read the tail as silence). The UI turns the analysis on through an atomic in `Meters`.
+
+## D22. The live app's minimum window fits a 16-macro engine
+- **What:** `MIN_SIZE` is 1160×680 for the UI (the live app adds 40 px for its footer). The old 1060×660 did not fit: an engine with 6 or more macros needs a 1156 px card row, and 13–16 macros left the spectrogram and Parts card about 160 px. The bottom cards never flex; the spectrogram and Parts card do.
+- **Why:** the user chose "raise the minimum" over fewer macros per row or a scrolling card row.
+- **Consequence:** `the_smallest_window_still_fits_everything` draws the UI headless at `MIN_SIZE`, with Sine and with `WIDE_TEST_ENGINE` (16 macros). A card row that grows needs a larger `MIN_SIZE`. The plugin editor stays 1200×760.
+
+## D23. The keyboard shows every part's keys, in its colour
+- **What:** `Meters` holds a 128-bit keys-down mask per part, written each block from the part's key stack: the keys pressed (before transpose) that passed the range, not notes held only by the pedal. A key lights in the selected part's colour when that part (or the UI) holds it, else the lowest part holding it.
+- **Why:** the user chose all parts over the selected part only, so a split shows its zones.
+- **Consequence:** the keyboard shows what the host or MIDI plays, too.
+
+## D24. Part actions live at the bottom of the preset menu
+- **What:** the preset menu lists the multi presets, then "Part N · Engine": **Load into part** (a collapsing list of factory and user part presets), **Save part…** and **Init part**. "Save as…" is now "Save multi…". The Parts card's right-click menu keeps its own copy, paste, load and save, plus Init part.
+- **Why:** the user chose one menu over a second pill in the header.
+- **Consequence:** **Init part** resets the sound to the defaults (Sine, its macro defaults) and keeps the placement, like loading a part preset (D16).
+
+## D25. Small UI behaviours
+- **Shift-click latches a key** on the on-screen keyboard: it holds until Shift-clicked again or Panic, which also forgets every note the UI holds. A plain click never releases a latched key.
+- **1–8 select a part** unless a text field has focus (the name dialog); they never play notes.
+- **The Engine card's title is the part and its engine** ("1 · Sine"). `card_rects` still calls it "Engine", so `--card Engine` works.
+- **Every knob has a tooltip:** fixed params from `specs::tip`, macros from `MacroSpec::blurb` (`.with_blurb`). A test fails on an empty one.
+- **`WIDE_TEST_ENGINE`** is a 16-macro `EngineInfo` that the UI can show instead of the part's engine (`Gui::engine_override`, `--wide-engine`), only for layout tests and screenshots. It is not an `EngineKind`, so it never touches ids or presets.
+
+## D26. How modulation works
+- **What:** each part has 2 mod envelopes (ADSR, per voice), 2 LFOs and an 8-slot matrix (`synth-core/src/modulation.rs`). Every route adds `source × amount` (amount −1..1) to its destination; several routes to one destination add up.
+- **Sources:** Velocity (after the curve, 0..1), Key (`(note − 60) / 60`, so C4 is 0 and the range is −1..1), Wheel, Pressure and Brightness (0..1, smoothed per voice), LFO 1 and 2 (−1..1), Env 1 and 2 (0..1), and Random (−1..1, drawn once per note). Brightness is a source too, since the controller exists from phase 1.
+- **Destinations and units:**
+  - a macro: its normalized value plus the sum, clamped to 0..1, so a macro never leaves its range (tested);
+  - Level: amplitude × (1 + sum), clamped 0..2;
+  - Pan: added to the part's pan per voice, clamped −1..1, equal-power;
+  - Pitch: 1 = **±12 semitones** (the user's choice), added to the note;
+  - Attack, Decay, Release: the amp envelope time × 2^(4 × sum), so 1 is ×16 and −1 is ÷16.
+- **Rate:** modulation is evaluated per voice every `CONTROL` (32) samples, like pitch and controllers. Level and pan gains ramp linearly across each piece, so they never click (tested). Macros and pitch step per piece; engines already ramp their timbre controls across a call.
+- **LFOs:** Sine, Triangle, Saw (up), Square and S&H (a new random value per cycle). **Voice** mode restarts the LFO at every note-on; **Global** mode runs one free LFO per part, whether or not anything plays. Rate is 0.01–50 Hz, or synced (D27).
+- **Ids:** the order of `Source::ALL`, the destination index (Off 0, macros 1–16, Level 17, Pan 18, Pitch 19, Attack 20, Decay 21, Release 22), `LfoShape` and `Sync` are stored by hosts and presets as choice values: append only.
+- **Params:** per part, `env{1,2}_{attack,decay,sustain,release}`, `lfo{1,2}_{shape,rate,sync,mode}` and `mod{1..8}_{src,dest,amt}` (40 params), in the host group "Part N/Mod". They are part of a part's sound, so they travel with part presets.
+- **Not done:** no "via" scaling (e.g. the wheel scaling an LFO's depth); routes can't target the mod envelopes or LFO rates; host params are never modulated (the plan's rule).
+
+## D27. Tempo: the host's, else the Tempo param
+- **What:** synced LFOs use the host transport's tempo when the host gives one, else the global **Tempo** param (20–300 BPM, default 120). The live app has no host, so it always uses the param (a drag field in the LFOs card title). `synthmorph::tempo(host, param)` picks one.
+- **Why:** the user chose host-first with a BPM fallback.
+- **Tempo is not part of a sound:** `presets::is_sound` excludes it. Loading a preset leaves the BPM alone, and a new BPM doesn't mark the preset as modified. It is still written to preset files, so the live app's last session keeps its BPM.
+- **Demos:** each demo phrase has a tempo (`demo::tempo`: bass and split 110, lead 150, otherwise 120). `render_demos` and demo mode use it, as a host would.
+- **Not done:** global LFOs don't lock their phase to the host's song position; they run free from when the plugin starts.
+
+## D28. A Play / Mod switch swaps the bottom cards
+- **What:** two chips above the bottom cards (`STRIP_H` 22 px) switch them between **Play** (Engine, Voice, Part, Range, Master) and **Mod** (Engine, Envelopes, LFOs, Matrix). The choice is saved with the UI state (`UiPersist.mod_view`).
+- **Why:** the user chose a switch over a taller window or a tab per card. The Engine card stays in both views, so the macros you route to stay in view.
+- **Master is not in the Mod view.** The question proposed that Engine and Master stay; at 1170 px there was no width left for Master next to the Matrix. Master and Tune are one click away in Play.
+- **Matrix:** a row per slot: source and destination pickers (destinations use the engine's macro names, unnamed macros read "M n") and a bipolar amount bar (drag; Shift for fine; double-click resets). The value reads in semitones for Pitch, in % otherwise, on the empty side of the bar. The card grows with the window up to `MATRIX_MAX_W`.
+- **Size:** `MIN_SIZE` is now 1170×700 (from 1160×680): the Mod cards and the switch strip need it. `the_mod_switch_swaps_the_part_cards_and_they_fit` checks both views at `EDITOR_SIZE` and `MIN_SIZE`.
+
+## D29. Analog: both filters, one Detune knob, no Drive
+- **What:** Analog's 16 macros, in stored order: Wave 1, Wave 2, PW, Detune, Mix, Sub, Noise, Filter, Cutoff, Reso, Env amt, Keytrack, F.Attack, F.Decay, F.Sustain, F.Release.
+- **Why:** the plan's controls came to 18. The user chose to keep both filters (a Filter choice: LP 12, BP, HP from the state-variable filter, and LP 24 from the ladder), to give osc 2 one continuous Detune knob (±24 semitones; Shift-drag for cents) instead of Semi and Fine, and to drop Drive.
+- **Filter details:**
+  - **Cutoff** is the −3 dB point with no resonance, for every type. The SVF is Butterworth there. The ladder's poles sit `POLE_SPREAD` (2.3×, in prewarped units) above the cutoff and come down to it as resonance rises, so the resonant peak lands near the knob's value.
+  - **Resonance** stops short of self-oscillation: SVF Q 50, ladder feedback 3.9. The ladder gives back some of the bass that resonance takes (input × (1 + 0.6 × feedback)).
+  - **Keytrack** is relative to C4: at 100% the cutoff moves an octave per octave, and C4 plays at the knob's cutoff.
+  - **Env amt** is in octaves (±8). The filter envelope is the engine's own (D6), with the same shape as the amp envelope.
+- **Antialiasing:** 2-point polyBLEP (and polyBLAMP for the triangle) without oversampling. A 3951 Hz saw at 48 kHz keeps its aliases below f0 at −70 dB, as measured. The plan asks for 60 dB.
+- **Denormals:** filter states are flushed to zero below 1e-20, tested on both filters. A timing test would be flaky in CI.
+- **Level:** one voice peaks around 0 dBFS, like the Sine. `dsp::soft_limit` bends anything above ±2 (only a screaming resonance gets there), so the output stays bounded.
+- **Macro times** (`MacroSpec::format` with unit "s") read in ms below a second, like the part's own envelope knobs.
+
+## D30. Factory presets never clip
+- **What:** `every_factory_preset_stays_below_0_dbfs_on_every_phrase` plays every factory preset on every demo phrase, un-normalized (the demos normalize, which would hide it), and fails above 0 dBFS.
+- **Consequence:** Wide Layer clipped on the split phrase (+0.5 dBFS). Its two parts are now at −8 dB (they were at the default −6 dB). The Analog pad and brass sit at −12 dB and the pluck at −9 dB for chords.
+
+## D31. Master FX: three sends into an ordered cascade
+- **What:** three master effects (Chorus, Delay, Reverb) and three sends per part, one per effect (`send_chorus`, `send_delay`, `send_reverb`, 0–100 %).
+- **Why:** the user chose 3 sends in an ordered cascade over two shared sends (A: chorus and delay, B: reverb). Three sends cost 24 params and let each part pick its effects.
+- **The cascade** (`FxRack::process`), in chain order:
+  - each effect hears its own sends plus the outputs of the effects before it in the chain;
+  - its output (× its Level) goes to the mix and on to the next effects;
+  - the dry signal never passes through an effect. The effects are wet only, and the parts stay in the mix at their own level.
+  - So with Chorus > Delay > Reverb, the reverb also hears the delay's echoes and the chorus. Reordering changes what feeds what (tested).
+- **Sends** are taken after the part's level, pan and mute, so a muted part stops feeding the effects. Each send ramps over 10 ms (`Smoother`), so moving one never clicks (tested).
+- **Level** is each effect's output gain. It also scales what the effect passes on down the chain.
+- **On/Off:** off ramps the effect's gain to 0 over 10 ms. Once an effect is silent (its gain at 0, or its input quiet for longer than its tail), it is skipped and its state is cleared once, and it outputs exact zeros. That is what makes a part with every send at 0 **bit-identical** to the same render with no effects (tested), and it saves the CPU of idle effects.
+- **Order:** a global choice param `fx_order`, an index into the 6 permutations (`FxOrder`, the names read "Chorus > Delay > Reverb"; append-only). The plan suggested Spectromorph's ChainOrder/ChainCell. A host param is already lock-free, saved with the project, carried by presets and automatable, so a ChainCell would add a second store for the same state. The UI's `<` and `>` move one effect a step (`FxOrder::moved`).
+- **Effects:**
+  - **Chorus:** one modulated delay per side, 7 ms + Depth × 8 ms, a sine LFO (Rate 0.05–5 Hz) with the right side a quarter cycle behind, so it widens the image.
+  - **Delay:** stereo, up to 4 s, Time in seconds or synced (Sync: Off, or the LFOs' divisions, D27 tempo). Feedback 0–95 %, a one-pole low-pass in the loop (Damp), and Ping-pong (the input enters on the left and each repeat crosses sides). A time change glides over 50 ms, like a tape delay, rather than jumping.
+  - **Reverb:** an FDN (the user's choice over a spectral reverb): pre-delay (up to 200 ms), 4 allpass diffusers, 8 delay lines (prime lengths scaled 0.35–1.25 by Size), a Hadamard mix, per-line gains set so the decay reaches −60 dB in Decay seconds (0.2–20 s), and a low-pass per line (Damp). RT60 is measured within 20 % at three sizes (tested).
+- **Tail:** `fx::tail_seconds` adds up the tails of the effects that are on and audible (the delay's from its feedback, the reverb's from its pre-delay, decay and longest line). Adding them is conservative but covers a cascade. The plugin returns `ProcessStatus::Tail` with that tail when some part that is on sends anything, else `Normal`.
+- **Not done:** Size changes the line lengths at once rather than gliding, which can be heard as a small jump while the reverb rings (not tested). The delay's Time knob is still shown, and ignored, while Sync is on.
+
+## D32. A third view: Play | Mod | FX
+- **What:** the switch above the bottom cards has three chips. **FX** shows Sends (the selected part's three sends), then the effect cards in chain order, then Master. Each effect card has `<` and `>` chips to move it in the chain and an On/Off chip. An effect that is off dims its accent.
+- **Why:** the user chose a third view over a larger Master card.
+- **Master is in Play and in FX**, but not in Mod (D28).
+- **Persistence:** `UiPersist` gains `fx_view` next to `mod_view` (older projects load as before). `fx_view` wins if both are set. In code, `Gui.page` is a `Page { Play, Mod, Fx }`.
+- **Size:** the FX cards fit 1170 px, so `MIN_SIZE` stays 1170×700. `the_fx_view_shows_the_sends_and_the_effects_in_chain_order_and_fits` checks it.
+
+## D33. Release 1.0: what shipped and how it is checked
+- **Version 1.0.0** in the workspace `Cargo.toml`, with `CHANGELOG.md`. The bundles carry it (`CFBundleShortVersionString`).
+- **Presets:** each engine already had 7, more than the plan's 3. Two multis were added to show what Sine-only Wide Layer and Split Bass + Keys can't:
+  - **Bass + Pad**, a split with a layer above it, mixing engines and effects;
+  - **Velocity Keys**, a velocity layer. It needs a phrase whose velocities differ, so the demo phrases gained `dynamics` (each chord soft, then hard). Phrases are not stored ids, so adding one is free.
+  - Tests check that each multi routes its notes to the right parts (`bass_and_pad_…`, `velocity_keys_…`). Wide Layer went from −8 to −9 dB per part, because its hard 4-note chords clipped by 0.4 dB on the new phrase (D30's test caught it).
+- **Icon:** the user chose "8 part stripes": eight bands in the part colours merge into one waveform. It is drawn as SVG by `scripts/icon_svg.py`, so it can be changed in code. `build-icon.sh` renders it with `rsvg-convert`. Spectromorph's raster `icon-source.png` is gone.
+- **Manual:** `docs/manual/manual.html` uses Spectromorph's styles and its page-numbering script.
+  - `scripts/manual_modules.py` generates the engine knob tables, the factory preset pages and the parameter list from `render_demos --manual-data`. The preset descriptions live in the script, and it stops when a preset has none, so the manual can't drift from the code.
+  - `scripts/build-manual-media.sh` takes the pictures in demo mode.
+  - There is no Markdown edition (Spectromorph's `MANUAL.md`): the README covers that ground.
+- **README controls:** checked, not generated. `crates/plugin/tests/readme.rs` fails when a parameter label or an engine knob name is missing from the Controls section. The table stays hand-written prose, which reads better than a generated list.
+- **Performance:** an `#[ignore]`d test (`synth-core/tests/perf.rs`, run with `--ignored --nocapture`) rather than a criterion bench: no new dependency, and the numbers are a table for the docs, not a regression gate. The effects are measured as the difference with and without sends, because comparing two whole-rack runs was noisier than their cost.
+- **Typed values:** clap-validator's `param-conversions` failed because only choices parsed typed text. `specs::parse` is now the inverse of `specs::format`: units, note names, pan "L50", glide "Off". Every value round-trips (tested), and the plugin uses it for every param.
+- **pluginval** 1.0.4 (notarized, Tracktion) was installed in /Applications with the user's OK.
+- **`render_demos`** refuses unknown flags: `--help` used to be taken as an output folder.

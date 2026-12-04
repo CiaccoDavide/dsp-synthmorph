@@ -4,13 +4,13 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 4] = ["chords", "bass", "lead", "arp"];
+pub const PHRASES: [&str; 6] = ["chords", "bass", "lead", "arp", "split", "dynamics"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
 
 fn note(out: &mut Vec<Timed>, start: f32, len: f32, note: u8, velocity: f32) {
-    out.push((start, Msg::NoteOn { channel: 0, note, velocity }));
+    out.push((start, Msg::note_on(0, note, velocity)));
     out.push((start + len, Msg::NoteOff { channel: 0, note }));
 }
 
@@ -59,10 +59,54 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                 }
             }
         }
+        // a bass line below C4 and chords from C4 up, together on one channel: for splits
+        "split" => {
+            let eighth = 60.0 / 110.0 / 2.0;
+            let bars: [(u8, [u8; 3]); 4] = [(33, [60, 64, 69]), (29, [60, 65, 69]), (36, [60, 64, 67]), (31, [62, 67, 71])];
+            for (b, (root, chord)) in bars.iter().enumerate() {
+                let start = b as f32 * 4.0 * eighth;
+                for (k, step) in [0u8, 0, 12, 0].into_iter().enumerate() {
+                    note(&mut out, start + k as f32 * eighth, eighth * 0.8, root + step, if k % 2 == 0 { 0.9 } else { 0.7 });
+                }
+                for (j, &n) in chord.iter().enumerate() {
+                    note(&mut out, start + 0.008 * j as f32, 4.0 * eighth - 0.08, n, 0.7);
+                }
+            }
+            // the final A minor, held
+            let end = 16.0 * eighth;
+            note(&mut out, end, 1.6, 33, 0.9);
+            for (j, n) in [60u8, 64, 69].into_iter().enumerate() {
+                note(&mut out, end + 0.008 * j as f32, 1.6, n, 0.7);
+            }
+        }
+        // each chord played softly, then hit hard: for velocity layers
+        "dynamics" => {
+            let chords: [[u8; 4]; 4] = [[57, 60, 64, 69], [53, 57, 60, 65], [48, 55, 60, 64], [52, 56, 59, 64]];
+            for (k, c) in chords.iter().enumerate() {
+                let t = 1.5 * k as f32;
+                let last = k == chords.len() - 1;
+                for (j, &n) in c.iter().enumerate() {
+                    note(&mut out, t + 0.008 * j as f32, 0.65, n, 0.45 - 0.05 * j as f32);
+                    note(&mut out, t + 0.75 + 0.004 * j as f32, if last { 1.4 } else { 0.5 }, n, 0.95 - 0.02 * j as f32);
+                }
+            }
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
     Some(out)
+}
+
+/// The phrase's tempo in BPM, which demo mode and `render_demos` hand the synth as a
+/// host would (synced LFOs follow it).
+pub fn tempo(name: &str) -> f32 {
+    match name {
+        "bass" | "split" => 110.0,
+        // eighths of 0.2 s
+        "lead" => 150.0,
+        // "chords": a chord every two beats; "arp": sixteenths
+        _ => 120.0,
+    }
 }
 
 /// The phrase's length, including a little tail room.
@@ -85,5 +129,27 @@ mod tests {
             assert!(length(&p) < 9.0, "{name} fits a 10 s demo");
         }
         assert!(phrase("kazoo").is_none());
+    }
+
+    #[test]
+    fn the_dynamics_phrase_plays_soft_and_hard_chords() {
+        let p = phrase("dynamics").expect("the dynamics phrase");
+        let vels: Vec<f32> = p.iter().filter_map(|e| if let Msg::NoteOn { velocity, .. } = e.1 { Some(velocity) } else { None }).collect();
+        // velocity layers split around MIDI 90 (0.71)
+        let soft = vels.iter().filter(|&&v| v * 127.0 < 80.0).count();
+        let hard = vels.iter().filter(|&&v| v * 127.0 > 100.0).count();
+        assert!(soft >= 12 && hard >= 12, "soft {soft}, hard {hard}");
+        assert_eq!(soft + hard, vels.len(), "nothing in between");
+    }
+
+    #[test]
+    fn every_phrase_has_a_tempo_that_fits_its_notes() {
+        // the bass line's eighths land on the tempo's eighths
+        let bass = phrase("bass").unwrap();
+        let eighth = 60.0 / tempo("bass") / 2.0;
+        assert!(bass.iter().filter(|e| matches!(e.1, Msg::NoteOn { .. })).all(|e| ((e.0 / eighth) - (e.0 / eighth).round()).abs() < 1e-3));
+        for p in PHRASES {
+            assert!((60.0..=200.0).contains(&tempo(p)), "{p}");
+        }
     }
 }

@@ -4,7 +4,7 @@
 //! from nih-plug's for log parameters, so values cross the seam as plain values.
 
 use crate::specs::{self, specs};
-use crate::ui::{self, Gui, Palette, ParamAccess};
+use crate::ui::{self, Gui, Page, Palette, ParamAccess};
 use crate::{Column, Meters, SynthParams, UiNotes, UiPersist};
 use nih_plug::prelude::*;
 use nih_plug_egui::create_egui_editor;
@@ -53,18 +53,26 @@ impl ParamAccess for PluginAccess<'_> {
     }
 }
 
-/// Bring the UI in line with state the host restored (preset name, palette, part).
+/// Bring the UI in line with state the host restored (preset name, palette, part, part colours).
 fn restore(gui: &mut Gui, ui: &UiPersist) {
     if let Some(pal) = Palette::ALL.into_iter().find(|p| p.name() == ui.palette) {
         gui.view.set_palette(pal);
     }
     gui.presets.current = ui.preset.as_deref().and_then(|n| gui.presets.find_by_name(n));
     gui.part = ui.part.min(synth_core::PARTS - 1);
+    gui.view.part_colours = ui.part_colours;
+    gui.page = if ui.fx_view {
+        Page::Fx
+    } else if ui.mod_view {
+        Page::Mod
+    } else {
+        Page::Play
+    };
 }
 
 /// What the UI wants saved with the project.
 fn persisted(gui: &Gui) -> UiPersist {
-    UiPersist { preset: gui.presets.selected().map(|p| p.name.clone()), palette: gui.view.palette().name().to_string(), part: gui.part }
+    UiPersist { preset: gui.presets.selected().map(|p| p.name.clone()), palette: gui.view.palette().name().to_string(), part: gui.part, part_colours: gui.view.part_colours, mod_view: gui.page == Page::Mod, fx_view: gui.page == Page::Fx }
 }
 
 pub fn create(params: Arc<SynthParams>, rx: Arc<Mutex<Option<rtrb::Consumer<Column>>>>, notes: UiNotes, meters: Arc<Meters>) -> Option<Box<dyn Editor>> {

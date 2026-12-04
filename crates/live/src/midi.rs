@@ -4,7 +4,7 @@
 use crate::shared::Shared;
 use midir::{MidiInput, MidiInputConnection};
 use std::sync::Arc;
-use synth_core::Msg;
+use synth_core::{Ctl, Expr, Msg};
 
 /// Open connections; dropping them closes the ports.
 pub struct Midi {
@@ -18,13 +18,17 @@ pub fn decode(bytes: &[u8]) -> Option<Msg> {
     let channel = status & 0x0f;
     let d = |i: usize| data.get(i).copied();
     match status & 0xf0 {
-        0x90 if d(1)? > 0 => Some(Msg::NoteOn { channel, note: d(0)?, velocity: d(1)? as f32 / 127.0 }),
+        0x90 if d(1)? > 0 => Some(Msg::note_on(channel, d(0)?, d(1)? as f32 / 127.0)),
         0x80 | 0x90 => Some(Msg::NoteOff { channel, note: d(0)? }),
+        0xa0 => Some(Msg::NoteExpr { channel, note: d(0)?, id: None, expr: Expr::Pressure, value: d(1)? as f32 / 127.0 }),
         0xb0 => match d(0)? {
+            1 => Some(Msg::Control { channel, ctl: Ctl::ModWheel, value: d(1)? as f32 / 127.0 }),
+            74 => Some(Msg::Control { channel, ctl: Ctl::Brightness, value: d(1)? as f32 / 127.0 }),
             64 => Some(Msg::Sustain { channel, on: d(1)? >= 64 }),
             120 | 123 => Some(Msg::AllNotesOff),
             _ => None,
         },
+        0xd0 => Some(Msg::Control { channel, ctl: Ctl::Pressure, value: d(0)? as f32 / 127.0 }),
         0xe0 => {
             let v = ((d(1)? as i32) << 7 | d(0)? as i32) - 8192;
             Some(Msg::PitchBend { channel, value: (v as f32 / 8192.0).clamp(-1.0, 1.0) })
@@ -67,7 +71,7 @@ mod tests {
 
     #[test]
     fn midi_bytes_become_rack_messages() {
-        assert_eq!(decode(&[0x91, 60, 127]), Some(Msg::NoteOn { channel: 1, note: 60, velocity: 1.0 }));
+        assert_eq!(decode(&[0x91, 60, 127]), Some(Msg::note_on(1, 60, 1.0)));
         assert_eq!(decode(&[0x90, 60, 0]), Some(Msg::NoteOff { channel: 0, note: 60 }), "velocity 0 is a note-off");
         assert_eq!(decode(&[0x80, 60, 64]), Some(Msg::NoteOff { channel: 0, note: 60 }));
         assert_eq!(decode(&[0xb0, 64, 127]), Some(Msg::Sustain { channel: 0, on: true }));
@@ -75,6 +79,10 @@ mod tests {
         assert_eq!(decode(&[0xe0, 0, 64]), Some(Msg::PitchBend { channel: 0, value: 0.0 }));
         assert_eq!(decode(&[0xe0, 127, 127]), Some(Msg::PitchBend { channel: 0, value: 8191.0 / 8192.0 }));
         assert_eq!(decode(&[0xe0, 0, 0]), Some(Msg::PitchBend { channel: 0, value: -1.0 }));
+        assert_eq!(decode(&[0xb2, 1, 127]), Some(Msg::Control { channel: 2, ctl: Ctl::ModWheel, value: 1.0 }));
+        assert_eq!(decode(&[0xb0, 74, 0]), Some(Msg::Control { channel: 0, ctl: Ctl::Brightness, value: 0.0 }));
+        assert_eq!(decode(&[0xd3, 127]), Some(Msg::Control { channel: 3, ctl: Ctl::Pressure, value: 1.0 }));
+        assert_eq!(decode(&[0xa0, 60, 127]), Some(Msg::NoteExpr { channel: 0, note: 60, id: None, expr: Expr::Pressure, value: 1.0 }));
         assert_eq!(decode(&[0xf8]), None, "clock is ignored");
         assert_eq!(decode(&[0x90, 60]), None, "short messages are ignored");
     }

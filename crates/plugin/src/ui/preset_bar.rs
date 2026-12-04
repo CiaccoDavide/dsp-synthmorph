@@ -1,10 +1,12 @@
-//! The preset bar in the header: previous / next arrows, the preset menu
-//! (factory and user presets, rename, delete, open folder) and Save.
+//! The preset bar in the header: previous / next arrows, the preset menu and Save.
+//! The menu lists the multi presets (factory and user: rename, delete, open folder,
+//! Save multi), then the selected part's actions: Load into part (part presets),
+//! Save part and Init part.
 
 use super::layout::{ParamAccess, CARD_RADIUS};
 use super::theme::{self, alpha};
 use super::Gui;
-use crate::presets::{Preset, Slot};
+use crate::presets::{self, Preset, Slot};
 use crate::specs::{self, specs};
 use nih_plug_egui::egui::{self, pos2, vec2, Color32, CornerRadius, Rect, Sense, Stroke, StrokeKind};
 
@@ -12,10 +14,12 @@ const PILL_W: f32 = 236.0;
 const PILL_H: f32 = 26.0;
 const MENU_W: f32 = 262.0;
 
-/// A preset being named, for Save as or Rename.
+/// A preset being named, for Save as, Rename or Save part.
 pub struct Naming {
     /// `Some(i)`: renaming user preset `i`. `None`: saving the current sound.
     pub rename: Option<usize>,
+    /// `Some(n)`: saving part `n`'s sound as a part preset.
+    pub part: Option<usize>,
     pub text: String,
     focused: bool,
 }
@@ -29,9 +33,10 @@ pub fn capture(acc: &impl ParamAccess) -> Preset {
     p
 }
 
-/// Set every parameter from `p`, as one gesture per parameter (so hosts record it).
+/// Set every parameter of the sound from `p`, as one gesture per parameter (so hosts
+/// record it). The tempo stays as it is (`presets::is_sound`).
 pub fn apply(acc: &impl ParamAccess, p: &Preset) {
-    for (i, s) in specs().iter().enumerate() {
+    for (i, s) in specs().iter().enumerate().filter(|(i, _)| presets::is_sound(*i)) {
         acc.begin(i);
         acc.set_norm(i, specs::to_norm(s, p.values[i]));
         acc.end(i);
@@ -47,7 +52,14 @@ fn load(acc: &impl ParamAccess, gui: &mut Gui, slot: Slot) {
 
 fn start_naming(gui: &mut Gui, rename: Option<usize>, text: String) {
     gui.presets.error = None;
-    gui.naming = Some(Naming { rename, text, focused: false });
+    gui.naming = Some(Naming { rename, part: None, text, focused: false });
+}
+
+/// Ask for a name, then save part `part`'s sound as a part preset.
+pub fn start_part_naming(gui: &mut Gui, part: usize) {
+    gui.presets.error = None;
+    let base = gui.presets.selected().map_or("My".to_string(), |p| p.name.clone());
+    gui.naming = Some(Naming { rename: None, part: Some(part), text: format!("{base} part {}", part + 1), focused: false });
 }
 
 pub fn show(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
@@ -68,6 +80,9 @@ pub fn show(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
     // the pill showing the current preset; it opens the menu
     let (rect, resp) = ui.allocate_exact_size(vec2(PILL_W, PILL_H), Sense::click());
     let popup_id = ui.make_persistent_id("preset-menu");
+    if std::mem::take(&mut gui.open_preset_menu) {
+        ui.memory_mut(|m| m.open_popup(popup_id));
+    }
     let open = ui.memory(|m| m.is_popup_open(popup_id));
     {
         let p = ui.painter();
@@ -126,7 +141,7 @@ pub fn show(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
     .stroke(Stroke::new(1.0_f32, if overwrite { alpha(theme::AMBER, 0.6) } else { theme::CARD_BORDER }));
     let hint = match (&selected, overwrite) {
         (Some(p), true) => format!("Overwrite '{}'", p.name),
-        _ => "Save the current sound as a new preset".into(),
+        _ => "Save every part as a new multi preset".into(),
     };
     if ui.add(save).on_hover_text(hint).clicked() {
         match (&selected, overwrite) {
@@ -189,7 +204,7 @@ fn menu(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui, sound: &Preset
     ui.separator();
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 4.0;
-        if menu_button(ui, "Save as…").clicked() {
+        if menu_button(ui, "Save multi…").on_hover_text("Save every part as a new multi preset").clicked() {
             let base = gui.presets.selected().map_or("My preset".to_string(), |p| format!("{} copy", p.name));
             start_naming(gui, None, base);
             ui.memory_mut(|m| m.close_popup());
@@ -209,6 +224,61 @@ fn menu(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui, sound: &Preset
     if let Some(e) = &gui.presets.error {
         ui.label(egui::RichText::new(e).size(10.0).color(theme::ROSE));
     }
+    part_section(ui, acc, gui);
+}
+
+/// The selected part's actions, at the bottom of the preset menu.
+fn part_section(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
+    let part = gui.part;
+    let accent = theme::part_accent(part);
+    ui.add_space(8.0);
+    ui.separator();
+    let engine = super::layout::engine_info(acc, gui).name;
+    ui.horizontal(|ui| {
+        let (r, _) = ui.allocate_exact_size(vec2(10.0, 14.0), Sense::hover());
+        ui.painter().circle_filled(r.center(), 3.0, accent);
+        ui.label(theme::spaced(&format!("Part {} · {engine}", part + 1), 8.5, theme::DIM, 2.0));
+    });
+    let mut pick = None;
+    egui::CollapsingHeader::new(egui::RichText::new(format!("Load into part {}", part + 1)).size(11.5).color(theme::TEXT))
+        .id_salt("load-into-part")
+        .show(ui, |ui| {
+            egui::ScrollArea::vertical().id_salt("part-presets").max_height(180.0).show(ui, |ui| {
+                section(ui, "Factory parts");
+                for p in &gui.presets.factory_parts {
+                    if row(ui, &p.name, false, None).0 {
+                        pick = Some(p.clone());
+                    }
+                }
+                section(ui, "User parts");
+                if gui.presets.user_parts.is_empty() {
+                    ui.label(egui::RichText::new("   Nothing saved yet").size(10.5).color(theme::DIM));
+                }
+                for p in &gui.presets.user_parts {
+                    if row(ui, &p.name, false, None).0 {
+                        pick = Some(p.clone());
+                    }
+                }
+            });
+        })
+        .header_response
+        .on_hover_text("Load a part preset's sound: this part's channel, ranges, mute and solo stay");
+    if let Some(p) = pick {
+        super::parts::paste_part(acc, part, &p);
+        ui.memory_mut(|m| m.close_popup());
+    }
+    ui.add_space(4.0);
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 4.0;
+        if menu_button(ui, "Save part…").on_hover_text("Save this part's sound as a part preset").clicked() {
+            start_part_naming(gui, part);
+            ui.memory_mut(|m| m.close_popup());
+        }
+        if menu_button(ui, "Init part").on_hover_text("Back to a plain sound: channel, ranges, mute and solo stay").clicked() {
+            super::parts::init_part(acc, part);
+            ui.memory_mut(|m| m.close_popup());
+        }
+    });
 }
 
 fn open_folder(dir: &std::path::Path) {
@@ -313,7 +383,11 @@ pub fn naming_dialog(ctx: &egui::Context, acc: &impl ParamAccess, gui: &mut Gui)
     let Some(naming) = &mut gui.naming else { return };
     let mut done = false;
     let mut submit = false;
-    let title = if naming.rename.is_some() { "Rename preset" } else { "Save preset" };
+    let title = match (naming.rename, naming.part) {
+        (Some(_), _) => "Rename preset".to_string(),
+        (None, Some(n)) => format!("Save part {}", n + 1),
+        (None, None) => "Save preset".to_string(),
+    };
     egui::Window::new("preset-naming")
         .title_bar(false)
         .resizable(false)
@@ -327,7 +401,7 @@ pub fn naming_dialog(ctx: &egui::Context, acc: &impl ParamAccess, gui: &mut Gui)
                 .inner_margin(egui::Margin::same(14)),
         )
         .show(ctx, |ui| {
-            ui.label(theme::spaced(title, 10.0, theme::TEXT, 2.5));
+            ui.label(theme::spaced(&title, 10.0, theme::TEXT, 2.5));
             ui.add_space(6.0);
             let edit = ui.add(egui::TextEdit::singleline(&mut naming.text).desired_width(260.0).hint_text("Preset name"));
             if !naming.focused {
@@ -338,7 +412,11 @@ pub fn naming_dialog(ctx: &egui::Context, acc: &impl ParamAccess, gui: &mut Gui)
                 .rename
                 .and_then(|i| gui.presets.user.get(i))
                 .is_some_and(|p| crate::presets::file_stem(&p.name).eq_ignore_ascii_case(&crate::presets::file_stem(&naming.text)));
-            if gui.presets.name_taken(&naming.text) && !same_as_source {
+            let taken = match naming.part {
+                Some(_) => gui.presets.part_name_taken(&naming.text),
+                None => gui.presets.name_taken(&naming.text),
+            };
+            if taken && !same_as_source {
                 let msg = if naming.rename.is_some() { "That name is taken" } else { "Replaces the preset with this name" };
                 ui.label(egui::RichText::new(msg).size(10.0).color(theme::AMBER));
             }
@@ -366,9 +444,13 @@ pub fn naming_dialog(ctx: &egui::Context, acc: &impl ParamAccess, gui: &mut Gui)
         });
     if submit {
         let text = naming.text.clone();
-        let result = match naming.rename {
-            Some(i) => gui.presets.rename(i, &text),
-            None => {
+        let result = match (naming.rename, naming.part) {
+            (Some(i), _) => gui.presets.rename(i, &text),
+            (None, Some(n)) => {
+                let sound = super::parts::copy_part(acc, n);
+                gui.presets.save_part(&text, &sound)
+            }
+            (None, None) => {
                 let sound = capture(acc);
                 gui.presets.save(&text, &sound)
             }

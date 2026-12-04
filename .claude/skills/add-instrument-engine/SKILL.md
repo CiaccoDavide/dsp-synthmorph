@@ -5,16 +5,17 @@ description: Add a new Synthmorph instrument engine (a synth-core Instrument wit
 
 # Add an instrument engine
 
-The minimal model is `crates/synth-core/src/engines/sine.rs`. The API is in `crates/synth-core/src/engine.rs`, and the rules are in `docs/BLUEPRINT.md` and `docs/DECISIONS.md` (D3–D6).
+The minimal model is `crates/synth-core/src/engines/sine.rs`; the full reference is `engines/analog.rs` (per-voice state in a `Voice` struct, its own filter envelope, macros ramped across each call through a `Ramp`) with its tests in `tests/analog.rs`. Reuse the building blocks in `crates/synth-core/src/dsp/` (polyBLEP oscillators, the SVF and ladder filters, `flush`, `soft_limit`) before writing new ones. The API is in `crates/synth-core/src/engine.rs`, and the rules are in `docs/BLUEPRINT.md` and `docs/DECISIONS.md` (D3–D6).
 
 ## Steps
 
 1. **Read the spec** (`docs/instruments/<id>.md`). List its macros: id, name, range, default, unit and scale. At most 16. Leave out anything the part already does: amp ADSR, velocity → loudness, level, pan and bend. Ask about anything that is unclear.
 2. **Write the module:** `crates/synth-core/src/engines/<id>.rs`.
-   - A `pub static INFO: EngineInfo` with a stable `id`, a short `name` (it fits a chip), a one-line `blurb` and `macros: &[MacroSpec::new(..)]`.
+   - A `pub static INFO: EngineInfo` with a stable `id`, a short `name` (it fits a chip), a one-line `blurb` and `macros: &[MacroSpec::new(..).with_blurb("…")]`. Every macro needs a blurb: it is the knob's tooltip (`every_knob_has_a_tooltip`).
    - A struct holding **per-voice state in `Vec`s sized `SLOTS` in `reset`**. `reset` may allocate. Nothing else may.
    - `start(voice, ctx)` resets that voice's state.
    - `render(voice, ctx, l, r)` **writes** (doesn't add) one voice before the amp envelope. Map macros with `INFO.macros[i].map(ctx.macros[i])`. It must handle any length from 1 to `max_block`.
+   - `ctx.macros` (a `[f32; MACROS]`, by value) already holds the matrix's modulation, and `ctx.note` the Pitch modulation. They can move every call (32 samples), so ramp any timbre control across the call. Don't read controllers (`mod_wheel`, `pressure`, `brightness`) for timbre: the player routes them in the matrix (D26).
    - `release(voice)` is only needed if the engine reacts to key-up.
    - Keep the output around ±1 peak for one voice at full velocity, like the Sine.
 3. **Register it** in `crates/synth-core/src/engines/mod.rs`:
@@ -38,5 +39,6 @@ The minimal model is `crates/synth-core/src/engines/sine.rs`. The API is in `cra
 ## Pitfalls
 - Phase must be in cycles, wrapped with `ph -= ph.floor()`. Don't accumulate radians in f32 for long notes.
 - Anything with feedback (filters, FM) must stay finite at maximum settings. Test it.
+- The demos normalize their level, so they hide clipping: `every_factory_preset_stays_below_0_dbfs_on_every_phrase` catches it. Lower a chord preset's part Level rather than the engine's output.
 - Don't size anything from `ctx.sample_rate` inside `render`. Size it in `reset`.
 - A voice slot is reused for unrelated notes. `start` must clear everything that matters.

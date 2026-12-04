@@ -1,10 +1,12 @@
+<img src="assets/icon/icon-256.png" alt="Synthmorph icon" width="128">
+
 # Synthmorph
 
 A multi-timbral software synthesizer. Eight parts, each on its own MIDI channel with its own instrument engine, mixed to stereo, with the live spectrogram of what you play as the centre of the window.
 
 It runs as a **CLAP / VST3 instrument**, a **standalone app**, and a **live app** for any output device, MIDI keyboard or your computer keyboard.
 
-> **Status: skeleton.** The engine, voices, parts, UI, presets and tools work, with one placeholder instrument (Sine). Real instruments are added one spec at a time. See [Roadmap](#roadmap).
+**Version 1.0.0.** Two engines (Analog and Sine), modulation, effects and 17 factory presets. More instruments are added one spec at a time (see [Roadmap](#roadmap)). Read the [manual (PDF)](docs/Synthmorph-Manual.pdf) and the [changelog](CHANGELOG.md).
 
 ![Synthmorph](docs/media/screenshot.png)
 
@@ -18,46 +20,98 @@ Every sample is a MIDI phrase played through the real engine with a factory pres
 | **Soft Organ** | chords | [<img src="docs/media/organ-chords.png" width="420">](docs/media/organ-chords.mp3) |
 | **Sine Pluck** | arp | [<img src="docs/media/pluck-arp.png" width="420">](docs/media/pluck-arp.mp3) |
 | **Wide Layer** | lead | [<img src="docs/media/layer-lead.png" width="420">](docs/media/layer-lead.mp3) |
+| **Glide Lead** | lead | [<img src="docs/media/glide-lead.png" width="420">](docs/media/glide-lead.mp3) |
+| **Split Bass + Keys** | split | [<img src="docs/media/split-bass-keys.png" width="420">](docs/media/split-bass-keys.mp3) |
+| **Wobble Bass** | bass | [<img src="docs/media/wobble-bass.png" width="420">](docs/media/wobble-bass.mp3) |
+| **Analog Bass** | bass | [<img src="docs/media/analog-bass.png" width="420">](docs/media/analog-bass.mp3) |
+| **Saw Lead** | lead | [<img src="docs/media/saw-lead.png" width="420">](docs/media/saw-lead.mp3) |
+| **Warm Pad** | chords | [<img src="docs/media/warm-pad.png" width="420">](docs/media/warm-pad.mp3) |
+| **Synth Brass** | chords | [<img src="docs/media/synth-brass.png" width="420">](docs/media/synth-brass.mp3) |
+| **Square Pluck** | arp | [<img src="docs/media/square-pluck.png" width="420">](docs/media/square-pluck.mp3) |
+| **Echo Pluck** | arp | [<img src="docs/media/echo-pluck.png" width="420">](docs/media/echo-pluck.mp3) |
+| **Space Pad** | chords | [<img src="docs/media/space-pad.png" width="420">](docs/media/space-pad.mp3) |
+| **Chorus Keys** | chords | [<img src="docs/media/chorus-keys.png" width="420">](docs/media/chorus-keys.mp3) |
+| **Bass + Pad** (split and layer) | split | [<img src="docs/media/bass-pad.png" width="420">](docs/media/bass-pad.mp3) |
+| **Velocity Keys** (velocity layer) | dynamics | [<img src="docs/media/velocity-keys.png" width="420">](docs/media/velocity-keys.mp3) |
 
 ## Features
 
 - **8 parts.**
   - Each part has a MIDI channel (or omni), an engine, up to 32 voices, an amp envelope, level, pan and a bend range.
-  - Layer parts on one channel or spread them across channels.
+  - Each part plays Poly, Mono or Legato, with glide and a velocity curve.
+  - Layer parts on one channel or spread them across channels. Split the keyboard with key ranges, layer by velocity, and transpose each part.
+  - The Parts card is a mixer: mute, solo and a level fader on every row.
+  - Copy and paste parts, and save or load single-part presets (right-click a part).
 - **Engines.** One instrument per part, chosen from a list that grows. Each engine names up to 16 macro knobs.
+  - **Analog:** two band-limited oscillators (saw, square with pulse width, triangle), a sub an octave down and noise, into a resonant filter (12 dB low-pass, band-pass or high-pass, or a 24 dB ladder low-pass) with its own envelope and key tracking.
+  - **Sine:** a sine with a touch of harmonics, the simplest engine.
 - **Clean voices.**
   - Sample-accurate notes.
   - Click-free voice stealing.
   - Sustain pedal.
-  - Smoothed level and pan.
-- **The spectrogram.** A live log-frequency spectrogram of the output in three palettes (Magma, Aurora, Ember), with a hover readout.
-- **Presets.** Factory and user presets (JSON in `~/Library/Application Support/Synthmorph/Presets`).
-- **Play without a keyboard.** On-screen keys, plus the computer keys A W S E D F T G Y H U J K, with Z and X for octaves.
+  - Smoothed level, pan, bend and controllers.
+- **Expressive.** Mod wheel, channel and poly aftertouch, CC 74, CLAP/VST3 note expressions (per-note tuning, pressure, brightness), and MPE per part. Concert pitch from A4 = 415 to 466 Hz.
+- **Modulation.** Each part has 2 mod envelopes, 2 LFOs (sine, triangle, saw, square, sample & hold; free in Hz or synced to the tempo; per note or free-running) and an 8-slot matrix. Route velocity, key, wheel, pressure, brightness, the LFOs, the envelopes or a random value per note to any macro, level, pan, pitch (±12 semitones) or the amp envelope's times.
+- **Effects.** A master chorus, a stereo delay (free or synced to the tempo, with feedback, damping and ping-pong) and a reverb (size, decay, damping, pre-delay). Each part has a send to each effect. Put the effects in any order: each one also hears the effects before it, so a reverb after the delay reverberates its echoes.
+- **The spectrogram.** A live log-frequency spectrogram of the output in three palettes (Magma, Aurora, Ember), with a hover readout. The **Parts** chip colours it by part: each frequency takes the colour of the part loudest there.
+- **Presets.** 17 factory presets, four of them multis with splits and layers. Factory and user multi presets (JSON in `~/Library/Application Support/Synthmorph/Presets`), and part presets loaded into the selected part.
+- **Play without a keyboard.** On-screen keys (Shift-click holds a note), plus the computer keys A W S E D F T G Y H U J K, with Z and X for octaves and 1–8 to pick a part. Notes from MIDI or the host light up on the keys in their part's colour.
+- **Tooltips** on every knob say what it does.
 
 ## Getting started
 
 ```sh
 cargo run --release -p synthmorph_live            # play (default output, every MIDI input)
-cargo xtask bundle synthmorph --release           # build target/bundled/Synthmorph.{clap,vst3,app}
-scripts/install-macos.sh                          # install the plugins (after bundle-universal)
+cargo xtask bundle-universal synthmorph --release # build target/bundled/Synthmorph.{clap,vst3,app}, arm64 + x86_64
+scripts/install-macos.sh                          # install the plugins into ~/Library/Audio/Plug-Ins
 ```
 
 ## Controls
 
 | Card | Controls |
 |---|---|
-| **Parts** | The power dot, engine, channel, peak meter and active voices for each part. Click a row to edit that part. |
-| **Engine** | The engine choice and its macros. Sine has Tone (adds the 2nd and 3rd harmonics) and Fine (±50 cents). |
-| **Voice** | Attack, Decay, Sustain, Release, Voices (polyphony), Bend (pitch-bend range in semitones). |
-| **Part** | Level (dB), Pan, Channel (Omni or 1–16). |
-| **Master** | The output level. |
-| Header | Preset menu with previous/next and Save; **Panic** silences everything. |
+| **Parts** | For each part: the power dot (**On**), engine, channel, **M**ute (Mute), **S**olo (Solo) (Cmd/Ctrl-click solos only that part), a level fader with the peak meter inside, and active voices. Click a row to edit that part; right-click it to copy, paste, load a part preset or save one. Part presets and paste bring the sound and keep the part's channel, ranges, mute and solo. |
+| **Engine** | Titled with the part and its engine ("1 · Sine"). The engine choice and its macros, six to a row. Sine has Tone (adds the 2nd and 3rd harmonics) and Fine (±50 cents). Route the mod wheel, pressure or brightness to Tone in the Matrix to play it. Analog has Wave 1 and Wave 2 (Saw, Square, Triangle), PW (the squares' pulse width), Detune (oscillator 2, ±24 semitones; Shift-drag for cents), Mix (oscillator 1 to 2), Sub, Noise, Filter (LP 12, BP, HP, LP 24), Cutoff (at C4), Reso, Env amt (±8 octaves), Keytrack, and the filter envelope's F.Attack, F.Decay, F.Sustain and F.Release. |
+| **Voice** | Attack, Decay, Sustain, Release, Voices (polyphony), Transpose (±24 semitones). Mode (Poly, Mono: the newest key plays and releasing it returns to the one still held, Legato: overlapping notes don't restart the envelope). Glide (Off to 10 s; Poly glides from the last note played). Glide on (Always, or Legato: only while another key is held). Velocity (Soft, Linear, Hard). |
+| **Part** | Level (dB), Pan, Channel (Omni or 1–16). Bend (pitch-bend range in semitones). MPE (On: channel 1 is the master for every note, channels 2–16 play one note each) and MPE bend (their bend range). |
+| **Range** | Key low and Key high (the keys the part plays, before transpose), Vel low and Vel high (the velocities, 1–127). Two parts with ranges side by side make a split; overlapping key ranges make a layer. |
+| **Master** | The output level, and Tune (the frequency of A4). In the Play and FX views. |
+| **Play / Mod / FX** | The three chips above the cards. **Mod** swaps Voice, Part, Range and Master for the three Mod cards; the Engine card stays. **FX** shows the sends and the effects. |
+| **Envelopes** (Mod) | Two mod envelopes, rows 1 and 2: Attack, Decay, Sustain, Release. Each note gets its own. |
+| **LFOs** (Mod) | Two LFOs, rows 1 and 2: Shape, Rate (Hz), Sync (Off, or 4 bars to 1/32 with triplets and dotted), Mode (Voice: restarts on each note; Global: one LFO for the part, running free). The BPM in the title (**Tempo**) is the tempo for synced LFOs and the delay when the host gives none (drag it; double-click resets). |
+| **Sends** (FX) | How much of the selected part goes to the Chorus, the Delay and the Reverb. At 0 % the part stays dry. |
+| **Chorus** (FX) | Rate (Hz), Depth, Level. |
+| **Delay** (FX) | Time (when Sync is Off), Sync (4 bars to 1/32, triplets and dotted), Feedback, Damp (darker repeats), Ping-pong (repeats cross from side to side), Level. |
+| **Reverb** (FX) | Size, Decay (the time to fall 60 dB), Damp (highs die first), Pre-delay, Level. |
+| Effect titles (FX) | **<** and **>** move the effect earlier or later in the chain (the **Order** parameter); the cards read left to right in chain order. **On** / **Off** switches it (it fades out). |
+| **Matrix** (Mod) | Eight routes: a **Source**, a destination (**Dest**) and an **Amount** from −100 % to +100 % (drag the bar; Shift for fine; double-click resets). Pitch amounts read in semitones. Routes to one destination add up, and a macro never leaves its range. |
+| Header | Preset menu with previous/next and Save. The menu lists the multi presets (Save multi, Open folder, Rescan), then the selected part's actions: **Load into part** (part presets), **Save part** and **Init part** (a plain sound; the part's channel, ranges, mute and solo stay). **Panic** silences everything and lets go of held keys. |
+| Keyboard | Click to play, Shift-click to hold a note until you Shift-click it again. Keys held on any part light up in that part's colour. Computer keys: A–K play, Z / X change octave, 1–8 select a part. |
 
-MIDI: notes, pitch bend, sustain (CC 64), and all notes off (CC 120 and 123).
+The Mod view, with Wobble Bass (a synced LFO on Tone, an envelope dropping the pitch into each note, velocity on Tone):
+
+<img src="docs/media/mod-view.png" width="840">
+
+The FX view, with Echo Pluck (a dotted-eighth ping-pong delay first, then the reverb; the chorus is off):
+
+<img src="docs/media/fx-view.png" width="840">
+
+MIDI: notes, pitch bend, mod wheel (CC 1), brightness (CC 74), channel and poly aftertouch, sustain (CC 64), and all notes off (CC 120 and 123). Bend and controllers follow each note's own channel. In a plugin host, per-note tuning, pressure and brightness expressions reach the note they name.
+
+## Performance
+
+Microseconds of CPU per 512-sample block at 48 kHz, on one core of an Apple M2 Pro (median of 1000 blocks; real time is 10 667 µs):
+
+| Engine | 1 voice | 8 voices | 8 parts × 16 voices |
+|---|---|---|---|
+| Sine | 16 | 68 | 974 (9 % of real time) |
+| Analog | 28 | 162 | 2532 (24 % of real time) |
+
+The three effects add about 32 µs per block while they play. Measure it with `cargo test --release -p synth-core --test perf -- --ignored --nocapture`.
 
 ## How it works
 
-Each part sends its notes to a voice allocator, then to a per-voice amp envelope, then to its engine, and finally to level and pan. The parts are summed and scaled by the master level. The UI draws a spectrogram of the output computed on the audio thread, and talks to the engine only through atomics and lock-free rings. The details are in [docs/BLUEPRINT.md](docs/BLUEPRINT.md).
+Each part sends its notes to a voice allocator, then to its engine, then to a per-voice amp envelope, and finally to level and pan. Every 32 samples each voice's mod matrix moves its macros, pitch, level, pan and envelope times. The parts are summed; each part's sends feed the master effects, which run in their chain order and add to the mix; then the master level scales it. The UI draws a spectrogram of the output computed on the audio thread, and talks to the engine only through atomics and lock-free rings. The details are in [docs/BLUEPRINT.md](docs/BLUEPRINT.md).
 
 ## Development
 
@@ -65,7 +119,10 @@ Each part sends its notes to a voice allocator, then to a per-voice amp envelope
 cargo test --workspace --release
 cargo test -p synth-core --test no_alloc          # the audio thread never allocates
 cargo clippy --workspace --all-targets --release
-cargo run --release -p synthmorph_demos           # README samples
+cargo run --release -p synthmorph_demos           # README samples (-- --gallery: every preset x phrase)
+scripts/build-manual-media.sh && scripts/build-manual.sh   # the manual's pictures, then docs/Synthmorph-Manual.pdf
+scripts/build-icon.sh                             # assets/icon from scripts/icon_svg.py
+scripts/validate.sh                               # clap-validator + pluginval
 cargo run --release -p synthmorph_live -- --demo chords --preset "Wide Layer" --screenshot /tmp/s.png --after 3
 ```
 
@@ -78,19 +135,21 @@ crates/synth-core   DSP: voices, envelopes, engines, parts, the rack
 crates/plugin       parameters, presets, demo phrases, the shared UI, CLAP/VST3 + standalone
 crates/live         the live app (audio out, MIDI in, demo mode)
 crates/demos        offline renderer for samples and the gallery
-docs/               blueprint, decisions, phased plans, agent prompts, instrument specs
+docs/               blueprint, decisions, phased plans, the manual, agent prompts, instrument specs
+assets/icon/        the icon (SVG drawn by scripts/icon_svg.py, PNGs, .icns)
+scripts/            install, validate, build the icon and the manual
 .claude/skills/     task recipes for agents
 ```
 
 ## Roadmap
 
-1. The voice layer: mono, legato and glide; mod wheel and aftertouch; MPE; tuning.
-2. The rack: splits, layers, mute and solo, part presets.
-3. The UI: colour per part, multi presets, hotkeys.
-4. Modulation: envelopes, LFOs and a matrix per part.
-5. The first real engine: Analog.
-6. Master effects: chorus, delay and reverb, with sends.
-7. Release: presets, manual, validation.
+1. ~~The voice layer: mono, legato and glide; mod wheel and aftertouch; MPE; tuning.~~ Done.
+2. ~~The rack: splits, layers, mute and solo, part presets.~~ Done.
+3. ~~The UI: colour per part, multi and part presets in the header, hotkeys.~~ Done.
+4. ~~Modulation: envelopes, LFOs and a matrix per part.~~ Done.
+5. ~~The first real engine: Analog.~~ Done.
+6. ~~Master effects: chorus, delay and reverb, with sends.~~ Done.
+7. ~~Release: presets, manual, validation.~~ Done (1.0.0).
 
 Then the instruments, from the specs in [docs/instruments](docs/instruments/README.md).
 

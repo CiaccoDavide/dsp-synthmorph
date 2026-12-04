@@ -3,7 +3,10 @@
 //! ```text
 //! cargo run --release -p synthmorph_demos -- [OUT_DIR]   # the README samples (default: docs/media)
 //! cargo run --release -p synthmorph_demos -- --gallery   # every preset × every phrase, + docs/SAMPLES.md
+//! cargo run --release -p synthmorph_demos -- --manual-data PATH   # params, engines, presets as JSON
 //! ```
+//!
+//! `--manual-data` writes what the manual's generated tables need (scripts/manual_modules.py).
 //!
 //! Every sample is one of the MIDI phrases in `synthmorph::demo` played through the
 //! real engine with a factory preset, exactly as the plugin would render it.
@@ -42,6 +45,19 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "organ-chords", preset: "Soft Organ", phrase: "chords" },
     Sample { stem: "pluck-arp", preset: "Sine Pluck", phrase: "arp" },
     Sample { stem: "layer-lead", preset: "Wide Layer", phrase: "lead" },
+    Sample { stem: "glide-lead", preset: "Glide Lead", phrase: "lead" },
+    Sample { stem: "split-bass-keys", preset: "Split Bass + Keys", phrase: "split" },
+    Sample { stem: "wobble-bass", preset: "Wobble Bass", phrase: "bass" },
+    Sample { stem: "analog-bass", preset: "Analog Bass", phrase: "bass" },
+    Sample { stem: "saw-lead", preset: "Saw Lead", phrase: "lead" },
+    Sample { stem: "warm-pad", preset: "Warm Pad", phrase: "chords" },
+    Sample { stem: "synth-brass", preset: "Synth Brass", phrase: "chords" },
+    Sample { stem: "square-pluck", preset: "Square Pluck", phrase: "arp" },
+    Sample { stem: "echo-pluck", preset: "Echo Pluck", phrase: "arp" },
+    Sample { stem: "space-pad", preset: "Space Pad", phrase: "chords" },
+    Sample { stem: "chorus-keys", preset: "Chorus Keys", phrase: "chords" },
+    Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
+    Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];
 
 /// Play `phrase` through a fresh engine with `preset`, offline. Returns (left, right).
@@ -49,7 +65,9 @@ fn render(preset: &Preset, phrase: &str) -> (Vec<f32>, Vec<f32>) {
     let events = demo::phrase(phrase).expect("known phrase");
     let n = (demo::length(&events) * SR) as usize;
     let mut engine = Engine::new(SR, BLOCK, None, Arc::new(Meters::default()), None);
-    let settings = preset.settings();
+    // the phrase's tempo, as a host would give it (synced LFOs follow it)
+    let mut settings = preset.settings();
+    settings.tempo = demo::tempo(phrase);
     let (mut l, mut r) = (vec![0.0f32; n], vec![0.0f32; n]);
     let mut block_events = Vec::with_capacity(MAX_EVENTS);
     let mut next = 0;
@@ -95,6 +113,57 @@ fn check_coverage(presets: &[Preset]) {
     }
 }
 
+/// What the manual's generated tables need, as JSON: every parameter (part params
+/// once, as part 1), every engine with its macros, and every factory preset with its
+/// sample and engines.
+fn manual_data(presets: &[Preset]) -> serde_json::Value {
+    use serde_json::json;
+    use synthmorph::specs::{self, Group, P};
+    let params: Vec<_> = specs::specs()
+        .iter()
+        .filter(|s| matches!(s.p, P::Global(_) | P::Part(0, _)))
+        .map(|s| {
+            let group = match s.group {
+                Group::Master => "Master",
+                Group::Fx => "FX",
+                Group::Part(_) => "Part",
+                Group::PartMod(_) => "Mod",
+            };
+            json!({
+                "id": s.id.replacen("p1_", "p{n}_", 1),
+                "label": s.label,
+                "group": group,
+                "min": specs::format(s, s.min),
+                "max": specs::format(s, s.max),
+                "default": specs::format(s, s.default),
+                "tip": specs::tip(s.p),
+            })
+        })
+        .collect();
+    let engines: Vec<_> = synth_core::EngineKind::ALL
+        .iter()
+        .map(|k| {
+            let info = k.info();
+            let macros: Vec<_> = info
+                .macros
+                .iter()
+                .map(|m| json!({ "id": m.id, "name": m.name, "min": m.format(m.min), "max": m.format(m.max), "default": m.format(m.default), "blurb": m.blurb }))
+                .collect();
+            json!({ "id": info.id, "name": info.name, "blurb": info.blurb, "macros": macros })
+        })
+        .collect();
+    let presets: Vec<_> = presets
+        .iter()
+        .map(|p| {
+            let s = p.settings();
+            let engines: Vec<&str> = s.parts.iter().filter(|x| x.on).map(|x| x.engine.info().name).collect();
+            let sample = SAMPLES.iter().find(|x| x.preset == p.name).expect("every preset has a sample");
+            json!({ "name": p.name, "engines": engines, "stem": sample.stem, "phrase": sample.phrase })
+        })
+        .collect();
+    json!({ "version": env!("CARGO_PKG_VERSION"), "params": params, "engines": engines, "presets": presets })
+}
+
 /// Every factory preset on every phrase, and docs/SAMPLES.md listing them.
 fn gallery(presets: &[Preset]) {
     let out = PathBuf::from("docs/media/gallery");
@@ -123,9 +192,22 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let presets = factory();
     check_coverage(&presets);
-    if args.first().map(String::as_str) == Some("--gallery") {
-        gallery(&presets);
-        return;
+    match args.first().map(String::as_str) {
+        Some("--gallery") => {
+            gallery(&presets);
+            return;
+        }
+        Some("--manual-data") => {
+            let path = args.get(1).expect("--manual-data PATH");
+            std::fs::write(path, manual_data(&presets).to_string()).expect("write manual data");
+            println!("{path}");
+            return;
+        }
+        Some(flag) if flag.starts_with('-') => {
+            eprintln!("usage: render_demos [OUT_DIR] | --gallery | --manual-data PATH");
+            std::process::exit(2);
+        }
+        _ => {}
     }
     let out = PathBuf::from(args.first().cloned().unwrap_or_else(|| "docs/media".into()));
     std::fs::create_dir_all(&out).expect("create output dir");

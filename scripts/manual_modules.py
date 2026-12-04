@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Fill the generated parts of docs/manual/manual.html from the code, so the manual
+can't drift from it. The data comes from `render_demos --manual-data` (every
+parameter, every engine and its macros, every factory preset and its sample):
+
+- <!-- BEGIN:engine:ID --> ... <!-- END:engine:ID -->  the engine's macro table;
+- <!-- BEGIN:presets --> ... <!-- END:presets -->      the factory preset pages;
+- <!-- BEGIN:params --> ... <!-- END:params -->        the parameter list pages;
+- <span data-version>X</span>                           the version.
+
+The preset descriptions live here (DESCRIPTIONS). A factory preset without one, or a
+description for a preset that no longer exists, stops the build.
+
+    python3 scripts/manual_modules.py
+"""
+import html
+import json
+import re
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+HTML = ROOT / "docs/manual/manual.html"
+PRESETS_PER_PAGE = 9
+# the first page also holds the introduction
+PARAMS_FIRST_PAGE, PARAMS_PER_PAGE = 25, 26
+
+# what each factory preset is, in a player's words
+DESCRIPTIONS = {
+    "Init": "The starting point: part 1 on the Sine engine, every effect at its default, no sends.",
+    "Soft Organ": "A sine with its 2nd and 3rd harmonics and a slow swell. Sustains while you hold.",
+    "Sine Pluck": "Short and percussive: the note dies away even while you hold it.",
+    "Wide Layer": "Two Sine parts on the same keys, detuned ±7 cents and panned apart. A layer.",
+    "Glide Lead": "One voice that slides into every note (Mono, 80 ms glide).",
+    "Split Bass + Keys": "A mono bass below C4 and soft keys from C4 up, on one channel. A split.",
+    "Wobble Bass": "A mono bass whose tone wobbles in sixteenths (a synced LFO) and drops into each note; harder notes are brighter.",
+    "Analog Bass": "A saw over a square an octave down, plus the sub, through a ladder filter that snaps shut after each note.",
+    "Saw Lead": "Two detuned saws, legato with a short glide and a light vibrato.",
+    "Warm Pad": "Slow detuned saws through a soft low-pass that opens with the swell and drifts; the notes spread across the stereo field by key.",
+    "Synth Brass": "The filter swells open on each chord; harder notes are brighter.",
+    "Square Pluck": "A narrow square and a triangle an octave up, plucked by the filter envelope.",
+    "Echo Pluck": "A pluck through a dotted-eighth ping-pong delay that feeds the reverb.",
+    "Space Pad": "Slow detuned saws, widened by the chorus, in a long dark hall.",
+    "Chorus Keys": "Soft sine keys through the chorus, in a small room.",
+    "Bass + Pad": "A split with a layer: an Analog bass below C4; above it a chorused saw pad and a sine bell an octave up.",
+    "Velocity Keys": "A velocity layer: soft notes play sine keys, notes at velocity 90 and up an Analog brass stab.",
+}
+
+GROUPS = {"Master": "Master", "FX": "Effects", "Part": "Part", "Mod": "Mod"}
+
+
+def data():
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "manual.json"
+        subprocess.run(["cargo", "run", "--release", "-q", "-p", "synthmorph_demos", "--", "--manual-data", str(path)],
+                       cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+        return json.loads(path.read_text())
+
+
+def esc(s):
+    return html.escape(s, quote=False)
+
+
+def page(title, chapter_tab, body):
+    return (f'<section class="page odd">\n'
+            f'  <div class="rh"><span><b>Synthmorph</b> Owner\'s Manual</span><span>{title}</span></div>\n'
+            f'  {chapter_tab}\n{body}\n  <div class="pn">0</div>\n</section>\n')
+
+
+def engine_table(e):
+    rows = "\n".join(
+        f'    <tr><td class="n">{esc(m["name"])}</td><td class="r">{esc(m["min"])} – {esc(m["max"])}<br>({esc(m["default"])})</td>'
+        f'<td>{esc(m["blurb"])}</td></tr>' for m in e["macros"])
+    return ('  <table class="macros">\n    <tr><th>Knob</th><th>Range (default)</th><th>What it does</th></tr>\n'
+            f'{rows}\n  </table>')
+
+
+def presets_pages(presets):
+    names = {p["name"] for p in presets}
+    missing = names - DESCRIPTIONS.keys()
+    stale = DESCRIPTIONS.keys() - names
+    if missing or stale:
+        raise SystemExit(f"preset descriptions: missing {sorted(missing)}, stale {sorted(stale)}")
+    out = []
+    for start in range(0, len(presets), PRESETS_PER_PAGE):
+        chunk = presets[start:start + PRESETS_PER_PAGE]
+        rows = []
+        for p in chunk:
+            engines = " + ".join(p["engines"])
+            parts = len(p["engines"])
+            kind = f'{parts} parts · {engines}' if parts > 1 else engines
+            rows.append(
+                f'    <tr><td class="n">{esc(p["name"])}<div class="chain">{esc(kind)}</div></td>'
+                f'<td><div class="desc">{esc(DESCRIPTIONS[p["name"]])}</div><div class="small">Sample: the {esc(p["phrase"])} phrase</div></td>'
+                f'<td><img src="../media/{p["stem"]}.png" alt=""></td></tr>')
+        cont = "" if start == 0 else " (continued)"
+        body = (f'  <h2 class="bar">Factory presets{cont}</h2>\n'
+                f'  <table class="pre">\n    <tr><th>Preset</th><th>Sound</th><th>Spectrogram</th></tr>\n'
+                + "\n".join(rows) + "\n  </table>")
+        out.append(page("6 · Presets", '<div class="tab t6">Presets</div>', body))
+    return "".join(out)
+
+
+def params_pages(params):
+    rows = []
+    for p in params:
+        pid = p["id"]
+        # one row stands for each family of repeated mod params
+        if re.search(r"_env2_|_lfo2_|_mod[2-8]_", pid):
+            continue
+        pid = pid.replace("_env1_", "_env{1,2}_").replace("_lfo1_", "_lfo{1,2}_").replace("_mod1_", "_mod{1..8}_")
+        rng = p["min"] if p["min"] == p["max"] else f'{p["min"]} – {p["max"]}'
+        if pid == "fx_order":
+            rng = "6 orders"
+        rows.append((GROUPS[p["group"]], pid, p["label"], rng, p["default"], p["tip"]))
+    out = []
+    starts = [0] + list(range(PARAMS_FIRST_PAGE, len(rows), PARAMS_PER_PAGE))
+    for start, end in zip(starts, starts[1:] + [len(rows)]):
+        chunk = rows[start:end]
+        trs = "\n".join(
+            f'    <tr><td class="g">{g}</td><td class="r">{esc(i)}</td><td class="n">{esc(l)}</td>'
+            f'<td class="r">{esc(r)}</td><td class="r">{esc(d)}</td><td class="t">{esc(t)}</td></tr>'
+            for g, i, l, r, d, t in chunk)
+        cont = "" if start == 0 else " (continued)"
+        body = (f'  <h2 class="bar">Parameter list{cont}</h2>\n'
+                + ('  <p class="small">Every parameter a host can automate, by id. Part parameters exist once per part: '
+                   '<code>p{n}</code> is <code>p1</code> to <code>p8</code>. The 16 engine knobs of each part are '
+                   '<code>p{n}_m1</code> to <code>p{n}_m16</code>; what they do depends on the engine (chapter 3).</p>\n'
+                   if start == 0 else "")
+                + '  <table class="params">\n    <colgroup><col style="width:17mm"><col style="width:37mm"><col style="width:17mm">'
+                  '<col style="width:24mm"><col style="width:22mm"><col></colgroup>\n    <tr><th>Group</th><th>Id</th><th>Name</th><th>Range</th><th>Default</th><th>What it does</th></tr>\n'
+                + trs + "\n  </table>")
+        out.append(page("Appendix", '<div class="tab t8">Appendix</div>', body))
+    return "".join(out)
+
+
+def splice(text, name, content):
+    pat = re.compile(rf"(<!-- BEGIN:{re.escape(name)} -->\n).*?(<!-- END:{re.escape(name)} -->)", re.S)
+    if not pat.search(text):
+        raise SystemExit(f"no <!-- BEGIN:{name} --> block in the manual")
+    return pat.sub(lambda m: m.group(1) + content + "\n" + m.group(2), text)
+
+
+def main():
+    d = data()
+    text = HTML.read_text()
+    for e in d["engines"]:
+        text = splice(text, f'engine:{e["id"]}', engine_table(e))
+    text = splice(text, "presets", presets_pages(d["presets"]))
+    text = splice(text, "params", params_pages(d["params"]))
+    text = re.sub(r"<span data-version>[^<]*</span>", f'<span data-version>{d["version"]}</span>', text)
+    HTML.write_text(text)
+    print(f'filled {len(d["engines"])} engines, {len(d["presets"])} presets, {len(d["params"])} params')
+
+
+if __name__ == "__main__":
+    main()

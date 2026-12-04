@@ -5,7 +5,7 @@ members = ["crates/synth-core", "crates/plugin", "crates/live", "crates/demos", 
 [workspace.package]
 edition = "2021"
 license = "MIT"
-version = "0.1.0"
+version = "1.0.0"
 
 [workspace.dependencies]
 nih_plug = { git = "https://github.com/robbert-vdh/nih-plug.git", rev = "de421011f41a6d10fc8c7a6084e4f4dee0143683" }

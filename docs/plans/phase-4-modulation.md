@@ -1,4 +1,4 @@
-# Phase 4: shared modulation
+# Phase 4: shared modulation (done)
 
 **Goal:** every part has its own modulation sources and a small matrix, which every engine gets for free.
 

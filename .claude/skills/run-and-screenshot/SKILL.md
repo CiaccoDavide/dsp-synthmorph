@@ -24,8 +24,13 @@ cargo build --release -p synthmorph_live
 ./target/release/synthmorph_live --demo arp --preset "Sine Pluck" --card Engine --screenshot /tmp/engine.png --after 3
 ```
 - `--demo`: one of `chords`, `bass`, `lead` or `arp` (`crates/plugin/src/demo.rs`).
-- `--card TITLE` crops to one card: `Spectrogram`, `Parts`, `Engine`, `Voice`, `Part`, `Master` or `Keyboard` (titles from `gui.card_rects()`).
+- `--card TITLE` crops to one card: `Spectrogram`, `Parts`, `Engine`, `Voice`, `Part`, `Range`, `Master` or `Keyboard` (titles from `gui.card_rects()`). In the Mod view: `Envelopes`, `LFOs` or `Matrix`. In the FX view: `Sends`, `Chorus`, `Delay`, `Reverb` or `Master`.
+- `--mod` shows the Mod view (Envelopes, LFOs, Matrix) instead of Play. Fill matrix slots with `--set p1_mod1_src=6 --set p1_mod1_dest=1 --set p1_mod1_amt=0.6` (source and destination by index, D26). Demo mode sets the Tempo param to the phrase's tempo.
+- `--fx` shows the FX view (Sends, the effects in chain order, Master). Set the order with `--set fx_order=N` (0–5, `FxOrder::NAMES`) and switch an effect with `--set delay_on=0`. Echo Pluck, Space Pad and Chorus Keys use the effects.
 - `--part N` selects the part shown in the bottom cards (1-based).
+- `--part-colours` turns the spectrogram's Parts chip on; `--menu` opens the preset menu; `--wide-engine` shows a 16-macro test engine on the Engine card (a layout check: it never plays).
+- The live app's minimum window is `MIN_SIZE` plus its footer; the headless test `the_smallest_window_still_fits_everything` checks it with 16 macros.
+- `--set ID=VALUE` (repeatable) sets a parameter by id, as a plain value, after the preset loads: `--set p3_mute=1 --set p2_solo=1`. In zsh, write each flag out; a variable holding several is not split.
 - Screenshots are at the display's pixel density (2× on Retina).
 
 ## Check what you see
@@ -34,6 +39,7 @@ Read the PNG with the Read tool. Look for:
 - **clipped labels and values** under knobs;
 - **the spectrogram:** the phrase is visible (not black) and the palette matches;
 - **the Parts card:** voices and meters on the parts the preset uses;
+- **the keyboard:** keys the phrase holds lit in each part's colour;
 - **the accents:** the selected part's colour on its cards.
 
 To compare several shots, use one contact sheet. **The output path goes last**, or `montage` overwrites an input:

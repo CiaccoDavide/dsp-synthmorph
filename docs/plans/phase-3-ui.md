@@ -1,4 +1,4 @@
-# Phase 3: the UI
+# Phase 3: the UI (done)
 
 **Goal:** the UI is complete and pleasant for a multitimbral synth, still in Spectromorph's look.
 

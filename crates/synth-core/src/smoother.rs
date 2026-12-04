@@ -40,6 +40,19 @@ impl Smoother {
         self.current
     }
 
+    /// Skip `n` samples ahead (control-rate use) and return the value there.
+    #[inline]
+    pub fn advance(&mut self, n: u32) -> f32 {
+        if self.left > n {
+            self.left -= n;
+            self.current += self.step * n as f32;
+        } else if self.left > 0 {
+            self.left = 0;
+            self.current = self.target;
+        }
+        self.current
+    }
+
     pub fn value(&self) -> f32 {
         self.current
     }
