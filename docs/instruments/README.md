@@ -10,9 +10,85 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 
 ## The engines
 
-| Engine | Spec | Status |
-|---|---|---|
-| Sine | (placeholder, no spec) | in the skeleton |
-| Analog | `docs/plans/phase-5-analog-engine.md` | planned (phase 5) |
+| Engine | Id | Kind | Spec | Plan | Status |
+|---|---|---|---|---|---|
+| Sine | `sine` | placeholder | (none) | (none) | in the skeleton |
+| Analog | `analog` | reference | (in the plan) | `docs/plans/phase-5-analog-engine.md` | done (phase 5), `engines/analog.rs` |
+| Opal | `fm` | classic: four-operator FM | `fm.md` | `docs/plans/engine-fm.md` | spec drafted |
+| Squelch | `acid` | classic: acid bassline | `acid.md` | `docs/plans/engine-acid.md` | spec drafted |
+| Drawbar | `organ` | classic: tonewheel organ | `organ.md` | `docs/plans/engine-organ.md` | spec drafted |
+| Tine | `epiano` | classic: electric piano | `epiano.md` | `docs/plans/engine-epiano.md` | spec drafted |
+| Strand | `pluck` | classic: plucked string | `pluck.md` | `docs/plans/engine-pluck.md` | spec drafted |
+| Kit | `drums` | classic: analog drum machine | `drums.md` | `docs/plans/engine-drums.md` | spec drafted |
+| Prism | `prism` | new: additive with a moving comb | `prism.md` | `docs/plans/engine-prism.md` | spec drafted |
+| Glyph | `glyph` | new: draws pictures on the spectrogram | `glyph.md` | `docs/plans/engine-glyph.md` | spec drafted |
+| Swarm | `swarm` | new: flocking oscillators | `swarm.md` | `docs/plans/engine-swarm.md` | spec drafted |
+| Hollow | `hollow` | new: modal objects that morph material | `hollow.md` | `docs/plans/engine-hollow.md` | spec drafted |
+| Orbit | `orbit` | new: a chaotic attractor locked to the note | `orbit.md` | `docs/plans/engine-orbit.md` | spec drafted |
+| Chorale | `chorale` | new: a formant voice that sings words | `chorale.md` | `docs/plans/engine-chorale.md` | spec drafted |
+| Velvet | `strings` | classic: string machine | `strings.md` | `docs/plans/engine-strings.md` | spec drafted |
+| Scan | `wavetable` | classic: wavetable scanning | `wavetable.md` | `docs/plans/engine-wavetable.md` | spec drafted |
+| Kink | `pd` | classic: phase distortion | `pd.md` | `docs/plans/engine-pd.md` | spec drafted |
+| Compass | `vector` | classic: vector synthesis | `vector.md` | `docs/plans/engine-vector.md` | spec drafted |
+| Hammer | `piano` | classic: acoustic piano model | `piano.md` | `docs/plans/engine-piano.md` | spec drafted |
+| Snap | `clav` | classic: clavinet | `clav.md` | `docs/plans/engine-clav.md` | spec drafted |
+| Quill | `harpsi` | classic: harpsichord | `harpsi.md` | `docs/plans/engine-harpsi.md` | spec drafted |
+| Vibe | `vibes` | classic: vibraphone and glockenspiel | `vibes.md` | `docs/plans/engine-vibes.md` | spec drafted |
+| Breath | `wind` | classic: waveguide flute and clarinet | `wind.md` | `docs/plans/engine-wind.md` | spec drafted |
+| Bow | `bowed` | classic: bowed string waveguide | `bowed.md` | `docs/plans/engine-bowed.md` | spec drafted |
+| Fold | `west` | classic: west-coast complex oscillator | `west.md` | `docs/plans/engine-west.md` | spec drafted |
+| Rip | `sync` | classic: hard-sync lead | `sync.md` | `docs/plans/engine-sync.md` | spec drafted |
+| Grain | `granular` | classic: granular | `granular.md` | `docs/plans/engine-granular.md` | spec drafted |
+| Pixel | `chip` | classic: 8-bit sound chip | `chip.md` | `docs/plans/engine-chip.md` | spec drafted |
+| Lexi | `speech` | classic: LPC speech | `speech.md` | `docs/plans/engine-speech.md` | spec drafted |
+| Ether | `theremin` | classic: theremin and ondes | `theremin.md` | `docs/plans/engine-theremin.md` | spec drafted |
+| Jawari | `sitar` | classic: sitar with buzzing bridge | `sitar.md` | `docs/plans/engine-sitar.md` | spec drafted |
+| Bellows | `reed` | classic: accordion, harmonica, harmonium | `reed.md` | `docs/plans/engine-reed.md` | spec drafted |
+| Undertow | `undertow` | new: pitched breaking waves | `undertow.md` | `docs/plans/engine-undertow.md` | spec drafted |
+| Fern | `fern` | new: fractal waveforms | `fern.md` | `docs/plans/engine-fern.md` | spec drafted |
+| Ratchet | `ratchet` | new: pitch becomes rhythm | `ratchet.md` | `docs/plans/engine-ratchet.md` | spec drafted |
+| Bounce | `bounce` | new: bouncing-ball physics | `bounce.md` | `docs/plans/engine-bounce.md` | spec drafted |
+| Life | `life` | new: a cellular automaton as a spectrum | `life.md` | `docs/plans/engine-life.md` | spec drafted |
+| Mesh | `mesh` | new: a 2-D mass-spring membrane | `mesh.md` | `docs/plans/engine-mesh.md` | spec drafted |
+| Sympathy | `sympathy` | new: held notes ring each other | `sympathy.md` | `docs/plans/engine-sympathy.md` | spec drafted |
+| Squall | `squall` | new: pitched weather | `squall.md` | `docs/plans/engine-squall.md` | spec drafted |
+| Rust | `rust` | new: a decaying tape loop | `rust.md` | `docs/plans/engine-rust.md` | spec drafted |
+| Huddle | `huddle` | new: oscillators that synchronise | `huddle.md` | `docs/plans/engine-huddle.md` | spec drafted |
+| Shard | `shard` | new: micro-montage glitch | `shard.md` | `docs/plans/engine-shard.md` | spec drafted |
+| Drip | `drip` | new: water drops and bubbles | `drip.md` | `docs/plans/engine-drip.md` | spec drafted |
+| Haze | `haze` | new: tone to noise | `haze.md` | `docs/plans/engine-haze.md` | spec drafted |
+| Spiral | `spiral` | new: number-theory spectra | `spiral.md` | `docs/plans/engine-spiral.md` | spec drafted |
+| Helix | `helix` | new: a rotating stereo field | `helix.md` | `docs/plans/engine-helix.md` | spec drafted |
+| Bloom | `bloom` | new: guitar-amp feedback | `bloom.md` | `docs/plans/engine-bloom.md` | spec drafted |
+| Just | `just` | new: adaptive just intonation | `just.md` | `docs/plans/engine-just.md` | spec drafted |
+| Cicada | `cicada` | new: insect song | `cicada.md` | `docs/plans/engine-cicada.md` | spec drafted |
 
-Add a row for each new spec.
+Add a row for each new spec. The "classic" engines follow well-known synthesis designs, and their specs name the instruments they're in the spirit of. Their names, presets and UI are Synthmorph's own.
+
+### Before building them
+- **The ids are not reserved.** An engine gets its `EngineKind` slot (append-only) when it is built, in build order, not in this table's order.
+- **Each spec ends with open questions:** answer them before or during its build. The new-instrument prompt tells the agent to ask.
+- **Decisions several plans share** (the user decides; record each in `docs/DECISIONS.md` the first time):
+  - **Voices that end on their own.** An engine can't yet tell the part a voice has finished. Kit, Fold, Bounce, Undertow, Hammer and Ether would use an `Instrument::finished(voice)` hook; until it exists, their presets rely on a long part release.
+  - **Cross-voice engines and render order.** Sympathy, Just, Ratchet and Glyph read other voices' state. The part renders each voice through the whole chunk before the next voice, so they must not depend on slot order. Each plan says how it avoids that (lagged snapshots, an engine clock) and tests it with the voices rendered in both orders.
+  - **Large built-in tables.** Scan (wavetables) and Grain (source tables) build megabytes of tables in `reset`. Every part holds every engine, so their plans propose building them once per process and sharing them read-only.
+  - **An inverse FFT in synth-core.** Scan needs one, and synth-core has no dependencies yet. Either promote `realfft` or write a small one.
+- **Shared building blocks.** The first engine that needs one creates it in `crates/synth-core/src/dsp/`:
+  - `string.rs`: a string delay line (Strand, Snap, Quill, Jawari, Bow, Bloom);
+  - `partials.rs`: a bank of partials (Prism, Glyph, Spiral, Fern, Life);
+  - `wavetable.rs`: mipmapped wavetables (Scan, Compass);
+  - `halfband.rs`: 2× oversampling (Fold, and any engine that needs it).
+- **New demo phrases:** `acid`, `comp`, `beat`, `spell`, `hits`, `drone`, `pedal`, `funk`, `breaths`, `bowing`, `steps`, `count`, `swoop`, `meend`, `swell`, `rub`, `solo`, `riff` and `cadence`. Each is described in the spec that needs it, and the first engine to need a shared phrase (`drone`, `hits`, `beat`, `solo`) adds it.
+
+### A suggested order
+1. **Opal and Strand:** small, self-contained and well understood. They check the engine API on new ground (phase modulation, delay lines).
+2. **Prism, then Glyph:** Glyph reuses Prism's oscillator bank. Both show off the spectrogram.
+3. **Drawbar, Squelch and Chorale.**
+4. **Tine**, and **Kit** after the one-shot decision.
+5. **Hollow, Swarm and Orbit:** the most experimental, judged by ear as much as by tests.
+6. **The second batch:** the classic designs first. Several reuse earlier engines' building blocks:
+   - **Strand:** its delay line serves Snap, Quill, Jawari, Bow, Breath and Bloom.
+   - **Prism:** its oscillator bank serves Spiral, Haze, Life and Fern.
+   - **Hollow:** its modes serve Vibe, Hammer and Mesh.
+   - **Chorale:** its formant filters serve Lexi.
+   Then the new ideas, one at a time.
