@@ -30,9 +30,8 @@ A clean oscillator per voice (sine to saw), but the chord tunes itself. When you
 - **Retune:** each voice's offset approaches its target as a one-pole with time constant Retune, per render call, ramped across the call. A new note starts at its target, so attacks are always in tune; only held notes glide.
 - **Cross-voice state** (one engine owns all of the part's voices):
   - **The chord** is a snapshot: the keys of the held slots (`round(ctx.note)` at `start`), and the reference and each slot's target computed from them. Each voice reads only the snapshot and its own offset, never another voice's live state.
-  - **The snapshot is rebuilt only between render chunks:** in `start` and in `release`, which the part calls on events, between chunks. Every voice reads the same snapshot through a chunk, so the order in which voices render can't change the result.
-  - **Stolen voices get no `release`.** So the engine keeps a sample clock: each slot's start time plus the samples it has rendered, and the clock is the largest of these. A slot that has fallen more than one block behind the clock has stopped sounding: it's a ghost, and is left out of the chord.
-  - **Ghosts are dropped at the next rebuild.** Besides `start` and `release`, the engine also rebuilds the snapshot every 1024 samples of its clock. The rebuild takes effect from a fixed clock time, and a voice switches to it at the first piece that starts at or after that time. Pieces start at the same offsets for every voice, so every voice switches at the same sample, whatever the order.
+  - **The snapshot is rebuilt in `begin_chunk` (D35),** once per chunk before any voice renders. Every voice reads the same snapshot through the chunk, so the order in which voices render can't change the result.
+  - **Stolen voices get no `release`,** but `begin_chunk` receives the part's busy flags: a slot that is held but no longer busy has been stolen, and is left out of the chord from that chunk on.
 - **Pedal:** a note held by the pedal is still in the chord (the part calls `release` only at pedal-up).
 - **Mono and Legato:** there's one voice, so nothing to tune against. Lowest and Root leave it at equal temperament. Key retunes it from its own `round(ctx.note)`, read in `render`, so legato moves (no `start`, D12) retune too.
 - **Tuning tables:** the part's scale table is applied before the engine (in `ctx.note`). Just assumes the incoming notes are equal-tempered.
@@ -56,7 +55,7 @@ A clean oscillator per voice (sine to saw), but the chord tunes itself. When you
 
 ## Polyphony and CPU
 - **Typical use:** 4 to 8 voices.
-- **Budget:** one oscillator and one SVF per voice. The snapshot rebuild is O(SLOTS × 12) at most every 1024 samples and on events. 16 voices under 2 % of one M2 core.
+- **Budget:** one oscillator and one SVF per voice. The snapshot rebuild is O(SLOTS × 12) once per chunk. 16 voices under 2 % of one M2 core.
 
 ## Presets to ship (4–6)
 | Name | Description | Demo phrase |
@@ -83,14 +82,14 @@ All pitches measured by FFT on the sine Timbre over 1 s, after a 1 s settle, unl
 - **Retune:** Retune 0.5 s. Hold A3 alone (equal temperament), then add F3 below (Lowest). A becomes F's major third: its offset is −8.65 ±1 ct (63 %) at 0.5 s after F starts, and −13.69 ±1 ct at 3 s.
 - **New notes start in tune:** Retune 2 s, C4 and G4 held, then E4: E's pitch in its first 50 ms is −13.69 ±2 ct.
 - **No drift:** 10 rounds of `cadence` (Lowest and Root): the last C chord's three pitches match the first's ±0.1 ct.
-- **Render order doesn't matter** (a unit test with the engine alone): a 4-note chord rendered chunk by chunk with voices in ascending slot order, and again in descending order, gives sample-identical output per voice, across a rebuild.
-- **Ghosts are dropped:** Voices 2, play C4 and E4, then G4 (which steals C4). Within 100 ms of the steal fading, the chord is E–G: G sits a just minor third above E (+15.64 ±1 ct), not a fifth above C (+1.96).
+- **Render order doesn't matter** (a unit test with the engine alone): a 4-note chord rendered chunk by chunk (`begin_chunk`, then the voices) in ascending slot order, and again in descending order, gives sample-identical output per voice, across a chord change.
+- **Stolen voices are dropped:** Voices 2, play C4 and E4, then G4 (which steals C4). From the first chunk after the steal, the chord is E–G: G sits a just minor third above E (+15.64 ±1 ct), not a fifth above C (+1.96).
 - **Mono:** Mono mode, Lowest: every note at equal temperament ±0.5 ct. Key C: a legato move from C4 to E4 lands at −13.69 ±1 ct.
 - **No clicks:** the retune glides of the `cadence` phrase, rendered with Retune 0.005 s, have no step above the click threshold.
 - **Determinism:** two renders of the same phrase are sample-identical.
 - **Stability:** every macro at 0 and at 1 stays finite and under 0 dBFS for 10 s.
 
 ## Open questions
-- Should released notes that are still sounding stay in the chord until they fade? It would keep a ringing tail in tune with the next chord, but the engine can't tell when a release ends (only the sample-clock guess).
+- Should released notes that are still sounding stay in the chord until they fade? It would keep a ringing tail in tune with the next chord, and `begin_chunk`'s busy flags would tell the engine when the release ends.
 - Should Root's scoring take a "last root" bonus, so a chord that could be read two ways (Am7 or C6) keeps the root it had?
 - With a non-equal scale table on the part, should Just turn itself off, or tune from the scale's pitches?

@@ -3,7 +3,7 @@
 **Goal:** a granular engine that reads pitched, windowed grains from 8 built-in procedural sources, with size, density, position, scan, spray, jitter and window shape. Spec: `docs/instruments/granular.md`.
 
 ## Before this plan
-- **Shared tables:** the sources (about 2 MB) are built once per process in a `static OnceLock` on the first `reset`, and each instance keeps a `&'static` to them. No engine does this yet. Confirm with the user, then add a decision to `docs/DECISIONS.md` ("engines may share read-only tables built in `reset` through a `OnceLock`"). The audio thread only reads the reference: no lock, no allocation.
+- **Shared tables:** the sources (about 2 MB) are built once per process in a `static OnceLock` on the first `reset`, and each instance keeps a `&'static` to them. This is D36. The audio thread only reads the reference: no lock, no allocation.
 
 ## Scope
 - **Source tables** in `engines/granular_tables.rs`: 8 sources, 2^15 frames at a fixed 48 kHz table rate, base pitch C2, each with 7 octave mip levels built by additive synthesis with a partial limit per level (Air: noise filtered per level). A build cost under 0.5 s in release.
@@ -20,7 +20,6 @@
 - `engines/granular.rs`, `engines/granular_tables.rs`, `engines/mod.rs` (append `EngineKind::Granular`), `tests/granular.rs`.
 - Presets (5), `SAMPLES` and the docs: `docs/instruments/README.md` (a row and status), `docs/BLUEPRINT.md` (engine list), `README.md`, and `scripts/manual_modules.py` (`DESCRIPTIONS`) with a `<!-- BEGIN:engine:granular -->` block.
 - `demo.rs` gains `drone` if Swarm, Hollow or Orbit hasn't added it yet (two notes a fifth apart, 6 s each).
-- `docs/DECISIONS.md`: the shared-tables decision.
 
 ## Tests (write each before its code)
 - The spec's tests:

@@ -9,7 +9,7 @@
 - **The combs:** 1 to 3 per channel (Voicing: Root; Root + Octave; Root + Fifth; Root + 3rd + 5th). Fractional delay with linear interpolation. Feedback is Pitch × h, capped at 0.995. The loop one-pole uses the same cutoff. Drag lowers the comb pitch by Drag × the backwash envelope. The note and Pitch are ramped across each render call.
 - **Foam:** a Bernoulli impulse stream (probability per sample from Foam × the foam envelope), through a 3 kHz high-pass, panned randomly within Width.
 - **Backwash:** noise through a band-pass that falls from 2 kHz to 500 Hz over the phase.
-- **Release:** if φ is before the backwash, move it to the backwash's start (h is already smoothed, so this doesn't step) and stop new waves.
+- **Release:** if φ is before the backwash, move it to the backwash's start (h is already smoothed, so this doesn't step) and stop new waves. Report `finished` (D34) once a released voice is below −90 dB; add the hook if no earlier engine has (see `engine-drums.md`).
 - **Stagger:** the first wave's phase offset, Stagger × hash(note) × 0.5.
 - **Output:** a 10 Hz DC blocker, then `soft_limit`.
 - **14 macros,** as in the spec.

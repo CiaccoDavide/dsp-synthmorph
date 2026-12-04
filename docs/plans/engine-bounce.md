@@ -3,7 +3,7 @@
 **Goal:** an engine where each note drops up to 8 balls onto a tuned 6-mode surface. Impact times and speeds follow bouncing-ball physics (restitution, gravity, height), and every impact rings the surface. Spec: `docs/instruments/bounce.md`.
 
 ## Before this plan
-- **Ending voices:** a bounce ends on its own, but the engine can't free its slot. This is the same question as Kit's one-shots (`docs/plans/engine-drums.md`). If Kit has already added `Instrument::finished`, implement it here: `true` once every ball rests and the resonators are below −96 dB. If not, don't add it here: presets use Sustain 1 and a Release that covers the bounce. Ask the user if unsure.
+- **Ending voices (D34):** the engine reports `finished` once every ball rests and the resonators are below −96 dB. Add the hook if no earlier engine has (see `engine-drums.md`).
 
 ## Scope
 - **Per-ball state** in `Vec`s sized `SLOTS × 8`: the next impact time (in samples, f64 or a split integer + fraction so long bounces don't drift), the speed of the next impact, its bounciness and height after Scatter, the pan, and a rolling flag with its rumble time.
@@ -19,7 +19,7 @@
 ## Files
 - `engines/bounce.rs` (+ `engines/bounce_surfaces.rs` for the tables), `engines/mod.rs` (append `EngineKind::Bounce`), `tests/bounce.rs`.
 - Presets (5), `SAMPLES`, `hits` if not yet added (Hollow's phrase: a few spaced hits at low notes), and the docs.
-- If `Instrument::finished` exists by then: implement it, and test that the slot frees after the bounce.
+- Implement `finished`, and test that the slot frees after the bounce, even with the key still held.
 
 ## Tests (write each before its code)
 - The spec's tests:

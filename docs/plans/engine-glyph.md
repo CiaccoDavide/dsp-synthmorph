@@ -6,7 +6,7 @@
 - **Glyph data** in `engines/glyph_data.rs`: about 50 `const` glyphs, 16 rows × up to 32 columns at 1–2 bits per pixel. A tiny bitmap font for A–Z and 0–9, a shapes bank, and 16 words. Design the font by hand (original pixels, not copied from a commercial font). Under 4 KB.
 - **16 recursive sine oscillators per voice,** one per row, at `note + row × Row step`.
 - **Column reading** at Speed, with amplitude cross-fades over Smear. Normalise by the column's lit count, and Tilt by row.
-- **Modes:** Fixed, Spell and Key. Spell uses an engine-wide letter counter, advanced in `start`. It goes back to the first letter when a note starts while no other key of the part is held (a new phrase). The engine counts held keys in `start` and `release`, as Drawbar does for its percussion, so it needs no clock.
+- **Modes:** Fixed, Spell and Key. Spell uses an engine-wide letter counter, advanced in `start`. It goes back to the first letter when a note starts while no other key of the part is held (a new phrase). The engine counts held keys in `start` and `release`, as Drawbar does for its percussion, so it needs no clock. A stolen voice gets no `release`; if that leaves the count high, use `begin_chunk`'s busy flags (D35) to correct it.
 - **Loop or Once,** and Shimmer (per-row detune, seeded per note).
 - **New phrase `spell`:** legato, each note overlapping the next, so the word doesn't restart. Its test checks the overlaps.
 - **10 macros,** as in the spec.

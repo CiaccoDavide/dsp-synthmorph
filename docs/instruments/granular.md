@@ -12,7 +12,7 @@ Granular synthesis in the classic sense (Xenakis, Roads, Truax): many short, win
 - **Must never sound like:** a comb-filtered, phasey mess on a plain held note (overlapping grains must line up), clicks at grain edges, or aliasing on high notes from reading a bright source fast.
 
 ## How it works
-- **Sources:** 8 procedurally generated tables, each 2^15 frames at a fixed table rate of 48 kHz (about 0.68 s), built once per process in `reset` into a shared static (`OnceLock`), so 8 parts don't each hold a copy.
+- **Sources:** 8 procedurally generated tables, each 2^15 frames at a fixed table rate of 48 kHz (about 0.68 s), built once per process in `reset` into a shared static (`OnceLock`, D36), so 8 parts don't each hold a copy.
   1. **Morph:** a harmonic tone that goes from a pure sine (start) to a full saw (end).
   2. **Choir:** harmonic partials shaped by formants, walking a, e, i, o, u along the table.
   3. **Bells:** four struck inharmonic chords (ratios such as 1, 2.76, 5.40, 8.93), each decaying before the next.

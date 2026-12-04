@@ -23,10 +23,9 @@ Each note is a stream of short, pitched ticks. The tick rate is the note's frequ
   - **Click:** a 2-sample raised-cosine impulse, placed at the tick's fractional position, so audio-rate ticks don't jitter.
   - **Noise:** a 1 ms burst of seeded noise.
   - **Chirp:** an impulse, and the resonator's pitch starts 2 octaves high and falls to its target over 8 ms (a small kick-drum drop).
-- **Shared downbeat (Lock):** with Lock on Shared, every voice counts its ticks from one engine-wide origin, so streams line up and their polyrhythm repeats predictably. The origin resets when a note starts with no other key of the part held. It works without a clock:
-  - each voice keeps the number of samples it has rendered since the origin;
-  - `start` is only called at event times, when every sounding voice has rendered up to the same sample (the part renders each voice over the whole block, and the synth splits blocks at events, D7);
-  - so a new voice copies the count from any voice still held and starts its phase from there.
+- **Shared downbeat (Lock):** with Lock on Shared, every voice counts its ticks from one engine-wide origin, so streams line up and their polyrhythm repeats predictably. The origin resets when a note starts with no other key of the part held.
+  - **The clock (D35):** `begin_chunk(len, busy)` advances an engine-wide sample clock by each chunk's length. The origin is a time on that clock, and a voice's phase comes from the clock minus the origin, so it doesn't depend on which voices render first.
+  - **Held keys:** counted in `start` and `release`. The busy flags drop stolen slots, which get no `release`.
   - Free mode starts each stream on its own note-on (its first tick is the note-on sample).
 - **Output:** the resonator through a one-pole low-pass (Tone). Width pans ticks alternately left and right by step. Then `soft_limit`.
 - **Determinism:** Humanize and noise are seeded from the slot and the note.

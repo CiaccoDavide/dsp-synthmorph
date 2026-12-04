@@ -3,7 +3,7 @@
 **Goal:** a vector synth: four band-limited sources at the corners of a diamond, blended by an X/Y position that can travel a path during the note. Spec: `docs/instruments/vector.md`.
 
 ## Before this plan
-- **The table builder:** Compass reuses `dsp/wavetable.rs` from Scan (`docs/plans/engine-wavetable.md`). If Scan is not built yet, this plan builds the builder first, following that plan's "Before this plan" choices (inverse FFT, shared tables), and Scan reuses it later. Either way, there is one builder and one sharing rule.
+- **The table builder:** Compass reuses `dsp/wavetable.rs` from Scan (`docs/plans/engine-wavetable.md`). If Scan is not built yet, this plan builds the builder first, with `realfft` (D37) and the shared `OnceLock` tables (D36), and Scan reuses it later. Either way, there is one builder and one sharing rule.
 
 ## Scope
 - **The wave set:** 12 single-cycle waves (Sine … Bright) as one table of mipmapped frames, built with `dsp/wavetable.rs` in the first `reset` and shared. Noise is not a table: xorshift white noise through a 2-pole low-pass at 8 × f0.

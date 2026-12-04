@@ -66,7 +66,7 @@ The acoustic piano, grand or upright, built from its physics rather than from sa
 ## Polyphony and CPU
 - **Typical use:** 16 to 32 voices; pedalled playing uses all 32.
 - **Budget:** the most expensive classic engine. Up to 72 rotators per voice in the 3-string range (40 + 2 × 12 + 8), fewer at the top. Aim for 32 voices under 15 % of one M2 core at 48 kHz. The −90 dB cut-off and the 12-partial limit on extra strings are what make that possible.
-- **Constraint:** the engine can't tell the part a voice has finished (see Kit). Undamped top notes and long pedalled tails hold their slot for the part's 3 s release; the part steals the oldest when all 32 are busy.
+- **Voice lifetime:** undamped top notes and long pedalled tails report `finished` once below −90 dB (D34), so they free their slot early. The part still steals the oldest when all 32 are busy.
 
 ## Presets to ship (4–6)
 | Name | Description | Demo phrase |
@@ -99,5 +99,4 @@ The acoustic piano, grand or upright, built from its physics rather than from sa
 - **Real pedal resonance** (every undamped string ringing while the pedal is down, even for notes not played) needs the engine to know the pedal. `VoiceCtx` has no pedal state. Add `sustain: bool` to `VoiceCtx` (an API change, a new decision), or keep the per-note shimmer described here?
 - **Half-pedalling** (CC 64 between 0 and 127): the part treats the pedal as on or off. Same question as Tine.
 - **A re-struck key:** the part steals a voice still sounding on the same key (a 3 ms kill fade) and starts a new one, so the old ring is cut. A real hammer re-strikes strings that are still moving, adding to their energy. Is the cut audible enough to need an engine hook (for example, carrying the old partials' state into the new voice in `start`)? Listen to repeated notes under the pedal.
-- Should the engine free undamped voices early once they fall below −90 dB? That's the same "engine says finished" question raised for Kit.
 - Add an una corda (soft pedal, CC 67)? The part has no CC 67 today.

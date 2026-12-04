@@ -3,7 +3,7 @@
 **Goal:** a theremin and ondes-style lead engine: five tones, a fixed formant, a hand-like pitch response with scoop, a delayed wide vibrato and four resonant speakers. Spec: `docs/instruments/theremin.md`.
 
 ## Before this plan
-- **Speaker tails** have the same limit as Kit's one-shots: the part's amp release ends them. Ship with option A (long part release in Gong and Palm presets). If the user has chosen Kit's option B (`Instrument::finished`), Ether can use it later; don't change the API in this plan.
+- **Speaker tails (D34):** on `release` the engine fades its dry tone itself (over the Gong and Palm presets' short dry time) while the speaker keeps ringing. Presets use a long part release, so the part doesn't cut the ring, and the engine reports `finished` once the speaker is below −90 dB, so the voice frees early. Add the hook if no earlier engine has (see `engine-drums.md`).
 
 ## Scope
 - **Tones:** Theremin (a sine through an asymmetric curve, plus Warmth saturation), Sine, Hollow and Bowed (`dsp::blep`), Nasal (polyBLEP saw into a `dsp::Svf` band-pass at 3 × f0). Octave and Air mixed in.

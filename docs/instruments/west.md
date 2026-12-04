@@ -50,7 +50,7 @@ The west-coast way of making sound, in the spirit of the Buchla complex oscillat
 
 ## Per-voice behaviour
 - **Note start:** both oscillator phases reset to 0 (a repeatable strike), the vactrol starts from its current charge on a fresh voice (0), and the ping fires. Since the gate opens from closed, the start never clicks.
-- **Note release:** in Hold, `release` starts the vactrol's discharge. In Ping, `release` does nothing: the gate closes on its own. The part's amp envelope must not cut the ping, so presets use attack 0, sustain 1 and a release of at least 2 × Decay (an engine can't tell the part it has finished; see open questions).
+- **Note release:** in Hold, `release` starts the vactrol's discharge. In Ping, `release` does nothing: the gate closes on its own. The part's amp envelope must not cut the ping, so presets use attack 0 and sustain 1. Once the gate has closed, the engine reports the voice finished (D34) and the part frees it.
 - **Legato moves (D12):** no new ping. The oscillators glide; the gate goes on closing (Ping) or stays open (Hold). Mono presets in Hold mode make a slurred, west-coast lead.
 - **Velocity:** besides loudness, Vel → strike opens the gate further on hard notes, which makes them brighter as well as louder (in Both and Filter modes).
 - **Pitch:** follows the keyboard; the modulator follows at its ratio.
@@ -84,6 +84,5 @@ The west-coast way of making sound, in the spirit of the Buchla complex oscillat
 - **Clean start:** 16 fast repeats on one note: no step above the standard click threshold.
 
 ## Open questions
-- **One-shots:** in Ping mode a voice keeps its slot until the part's release ends, though the gate closed long ago. Kit raised the same question (an `Instrument::finished` call). Decide once for both.
 - Should the modulator have its own free-running pitch (a fixed-frequency mode, not tracking the key)? It would take one more macro.
 - Is 2× oversampling enough at Fold 1 above note 100, or is a 4× option worth the CPU?

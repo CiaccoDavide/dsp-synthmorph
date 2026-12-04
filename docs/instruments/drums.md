@@ -63,7 +63,7 @@ Other keys map to the nearest drum, so a keyboard player always hears something.
 
 ## Per-voice behaviour
 - **Note start:** the drum is chosen once, from the key (`ctx.note` rounded at `start`, before pitch bend). Its oscillator phases are reset for a punchy, repeatable attack, and its envelopes start.
-- **Note release:** ignored: drums are one-shots. The voice ends when its decay is under −90 dB. The engine writes silence and the part's long release then frees it. (Open question: can an engine tell the part it's finished?)
+- **Note release:** ignored: drums are one-shots. The voice ends when its decay is under −90 dB: the engine then reports it finished (D34) and the part frees the slot. Presets use sustain 1 and an ordinary release.
 - **Velocity:** loudness (from the part), plus brightness and punch (Vel → tone).
 - **Pitch:** fixed per drum. Pitch bend moves the tuned drums (kick, snare, toms) by the bend only, not the key. The Pitch mod destination works the same way.
 
@@ -97,6 +97,5 @@ Other keys map to the nearest drum, so a keyboard player always hears something.
 - **One-shots:** releasing the key 10 ms after the start doesn't shorten the kick.
 
 ## Open questions
-- Should the engine be able to tell the part a voice is finished, so one-shots free their slot without a long part release? That would be an engine-API change (a new decision).
 - Is the fixed GM map enough, or should keys be assignable (a per-drum key macro)?
 - Should each drum have its own output level, or is the per-drum velocity enough? There's no room left for 10 level macros.

@@ -226,3 +226,25 @@ Short records of choices another agent might otherwise re-open. Newest last. For
 - **Typed values:** clap-validator's `param-conversions` failed because only choices parsed typed text. `specs::parse` is now the inverse of `specs::format`: units, note names, pan "L50", glide "Off". Every value round-trips (tested), and the plugin uses it for every param.
 - **pluginval** 1.0.4 (notarized, Tracktion) was installed in /Applications with the user's OK.
 - **`render_demos`** refuses unknown flags: `--help` used to be taken as an output folder.
+
+## D34. Engines can end their own voices: `Instrument::finished(voice)`
+- **What:** an optional trait method, `fn finished(&self, voice: usize) -> bool`, with a default of `false`. `Part::render_chunk` frees a voice when its amp envelope is idle **or** its engine says it has finished.
+- **Contract:** an engine returns `true` only once that voice's output is already silent (below −90 dB), so freeing it never clicks. Freeing a voice whose key is still held must leave no stale key in the allocator: a later note-off for it does nothing.
+- **Why:** one-shot sounds (drums, pinged gates, bouncing balls, undamped piano notes, resonant speakers) end on their own. Without the hook they hold a voice until a long part release ends, and fast rolls steal early. The user chose this over the part detecting silence (which could cut quiet tails) and over long preset releases.
+- **Consequence:** used by Kit, Fold, Bounce, Undertow, Hammer and Ether. Their presets use ordinary releases. The hook is implemented with the first of them to be built, with the held-key test and a BLUEPRINT update.
+
+## D35. Cross-voice engines snapshot in `Instrument::begin_chunk(len, busy)`
+- **What:** an optional trait method, `fn begin_chunk(&mut self, len: usize, busy: &[bool; SLOTS])`, a no-op by default. `Part::render_chunk` calls it once per chunk, on each engine kind with busy voices, before the per-voice loop. `busy` is the allocator's view of which slots will render this chunk (built on the stack). `EngineBank` gains an accessor for it.
+- **Contract:** an engine that shares state between voices (held notes, partials a voice publishes) freezes it into a snapshot in `begin_chunk`. During the chunk, voices read only the snapshot and write only their own state; the next `begin_chunk` gathers what they wrote. So voices hear each other one chunk late, whatever their order. `busy` tells the engine which slots still sound, so stolen voices (which get no `release`) drop out at once, and `len` lets it keep its own sample clock.
+- **Why:** the part renders each voice through the whole chunk before the next voice, so reading another voice's live state depends on slot order. The user chose one shared hook over each engine inventing its own lag ring or clock, and over interleaving the part's render loop.
+- **Consequence:** used by Sympathy, Just and Ratchet (Glyph's Spell counter stays held-key based). Each such engine has a test that renders its voices in ascending and descending order and gets identical output. The hook is implemented with the first of them to be built.
+
+## D36. Large generated tables are built once per process and shared
+- **What:** engines that need big generated tables (wavetables, grain sources) build them in a `static OnceLock` on the first `reset` and read them as `&'static` slices afterwards.
+- **Why:** every part preallocates every engine (D5), so per-part copies of about 6 MB would cost about 50 MB. Building in `reset` keeps the audio thread allocation-free.
+- **Consequence:** Scan (and Compass, through the shared `dsp/wavetable.rs`) and Grain. The first `reset` takes a short, one-time pause, off the audio thread.
+
+## D37. synth-core depends on `realfft`, for table building only
+- **What:** `realfft` moves from synth-core's `[dev-dependencies]` to `[dependencies]`. It may be used only in table builders that run in `reset` or a `OnceLock` init, never in `render`.
+- **Why:** band-limited wavetables need an inverse FFT. `realfft` is pure Rust and already used across the workspace (analyzer, tests). The user preferred it to a hand-written FFT or slow additive building.
+- **Consequence:** done with Scan, the first engine that needs it.

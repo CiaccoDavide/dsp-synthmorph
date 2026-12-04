@@ -52,7 +52,7 @@ It's for solo leads, eerie lines and slow melodies over pads. It's monophonic at
 ## Per-voice behaviour
 - **Note start:** the tone's phase resets to 0. The hand starts Scoop cents below the note, the vibrato restarts at depth 0 with its delay, and the speaker's resonators keep their state if the slot was in use (a new note into a ringing Palm stays smooth).
 - **Legato moves (D12):** no `start`, so no scoop and no vibrato restart: the hand carries the pitch to the new note, overshoot included. This is the theremin's main gesture; presets use Legato with a short part glide.
-- **Note release:** nothing in the engine. The speaker's ring is cut by the part's amp release, so Gong and Palm presets use a long part release (see open questions).
+- **Note release:** with a resonant speaker (Gong, Palm), the engine fades the dry tone itself and lets the speaker ring. Those presets use a long part release, and the engine reports the voice finished (D34) once the speaker is quiet. Otherwise nothing changes in the engine.
 - **Velocity:** loudness only. Theremins have no velocity; presets use a soft velocity curve. Pressure → Level and Wheel → Vibrato are good preset routes.
 - **Pitch:** follows the keyboard through the hand response. The formant and the speaker's resonances don't follow it.
 
@@ -85,6 +85,5 @@ It's for solo leads, eerie lines and slow melodies over pads. It's monophonic at
 - **Stability:** every Wave × Speaker at mix 1, Warmth 1 and Octave 1 over 10 s stays finite and below 0 dBFS.
 
 ## Open questions
-- The speakers' ring is cut by the part's amp release, as with Kit's one-shots. Long releases work, but they also stretch the dry tone. Would an engine-side "tail" (the voice keeps sounding until the speaker is quiet) be worth an engine-API change?
 - Should the ondes' ribbon and its finger "intensity key" be modelled (a separate volume key), or is Pressure → Level enough?
 - Is Palm better as a part-wide resonator (all voices into one string set)? With per-voice combs, two voices don't share sympathetic strings.

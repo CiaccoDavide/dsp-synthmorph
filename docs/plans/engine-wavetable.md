@@ -3,15 +3,8 @@
 **Goal:** a wavetable engine scanning six procedural, mipmapped banks of 32 waves, with two oscillators and a ladder filter. Spec: `docs/instruments/wavetable.md`.
 
 ## Before this plan
-Two choices for the user (the spec's open questions). Record both answers in `docs/DECISIONS.md`.
-- **The inverse FFT:** synth-core has no dependencies.
-  - Option A: promote `realfft` (already a dev-dependency) to a normal dependency, called only from `reset`.
-  - Option B: write a small radix-2 inverse transform in `dsp/fft.rs`.
-  - A is less code; B keeps synth-core dependency-free.
-- **Table sharing:**
-  - Option A: one process-wide, read-only table set in a `OnceLock`, built by the first `reset` and shared by every part (about 4 MB once).
-  - Option B: each engine instance builds its own, smaller set.
-  - A is recommended. The audio thread only reads a pointer held since `reset`.
+- **The inverse FFT (D37):** move `realfft` from synth-core's `[dev-dependencies]` to `[dependencies]`. Use it only in the table builder, which runs in `reset` or the `OnceLock` init, never in `render`.
+- **Table sharing (D36):** one process-wide, read-only table set in a `static OnceLock`, built by the first `reset` and shared by every part (about 4 MB once). The audio thread only reads a `&'static` held since `reset`.
 
 ## Scope
 - **The table builder, in `dsp/wavetable.rs`** (so Compass, `vector`, can reuse it):
@@ -24,7 +17,7 @@ Two choices for the user (the spec's open questions). Record both answers in `do
 - **11 macros,** exactly as in the spec.
 
 ## Files
-- `crates/synth-core/src/dsp/wavetable.rs` (and `dsp/fft.rs` if option B), `dsp/mod.rs`.
+- `crates/synth-core/src/dsp/wavetable.rs`, `dsp/mod.rs`, and `crates/synth-core/Cargo.toml` (`realfft` as a dependency, D37).
 - `crates/synth-core/src/engines/wavetable.rs`, plus `engines/mod.rs` (append `EngineKind::Wavetable`, and add it to `ALL`, `info()` and `EngineBank`).
 - `crates/synth-core/tests/wavetable.rs`.
 - `crates/plugin/src/demo.rs` (`drone`, if no engine has added it yet), `presets.rs` and `crates/demos/src/main.rs` (`SAMPLES`): 5 presets.

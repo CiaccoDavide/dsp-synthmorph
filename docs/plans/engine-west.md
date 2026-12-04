@@ -3,7 +3,7 @@
 **Goal:** a west-coast engine: a complex oscillator (modulator into carrier by FM, AM and fold modulation), an antialiased wavefolder, and a vactrol low-pass gate that pings on note start. Spec: `docs/instruments/west.md`.
 
 ## Before this plan
-- **One-shots:** Ping mode is a one-shot that relies on a long part release. Kit (`drums`) asks for an `Instrument::finished` call to free such voices early. If the user has decided on it, use it here (a voice is finished when the vactrol is below −80 dB in Ping mode). If not, ship with long releases in the presets and leave the question open.
+- **One-shots (D34):** in Ping mode a voice reports `finished` once the vactrol is below −80 dB and the output below −90 dB. If no earlier engine has added the hook, add it here (see `engine-drums.md` for what it needs).
 
 ## Scope
 - **Oscillators:** the modulator (sine, or `dsp::blep` triangle, saw and square) at the ratio choice × Mod fine, and the sine-to-triangle carrier. Phases in cycles, reset in `start`.
@@ -18,7 +18,7 @@
 ## Files
 - `engines/west.rs`, a small halfband decimator in `dsp/halfband.rs` (the first engine to oversample; others can reuse it), `engines/mod.rs` (append `EngineKind::West`), `tests/west.rs`.
 - `demo.rs` (`steps`, with its tempo in `demo::tempo`), presets (5), `SAMPLES` and the docs.
-- If `Instrument::finished` exists by then: implement it for Ping mode.
+- Implement `finished` for Ping mode, and test that the slot frees after the ping.
 
 ## Tests (write each before its code)
 - The spec's tests:

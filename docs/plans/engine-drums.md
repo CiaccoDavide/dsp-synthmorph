@@ -3,7 +3,7 @@
 **Goal:** an analog-style drum machine engine: one drum per key (GM map), each with its own internal envelopes, plus the open-hat choke. Spec: `docs/instruments/drums.md`.
 
 ## Before this plan
-- **One-shots:** drums ignore key-up, so the part's amp envelope must not cut them. Option A is presets with sustain 1 and a 2 s release (no API change). Option B is a way for an engine to say a voice is finished, so its slot is freed early: an `Instrument::finished(voice) -> bool` with a default `false`, polled by the part. Ask the user. B is cleaner for drum rolls with 16+ voices, but changes the engine API (a new decision, a BLUEPRINT update).
+- **One-shots (D34):** drums ignore key-up. This engine implements the `Instrument::finished(voice) -> bool` hook if no earlier engine has: a default `false` on the trait, checked by `Part::render_chunk` next to `env.is_idle()`. Kit returns `true` once a voice's drum is below −90 dB. Test that a finished voice whose key is still held leaves no stale key in the allocator (a later note-off does nothing). Update BLUEPRINT's engine API.
 
 ## Scope
 - **The key → drum map,** chosen once in `start` from the rounded note. Pitch bend shifts the tuned drums only.
@@ -19,7 +19,7 @@
 ## Files
 - `engines/drums.rs`, `engines/mod.rs` (append `EngineKind::Drums`), `tests/drums.rs`.
 - `demo.rs` (`beat`), presets (4), `SAMPLES` and the docs.
-- If option B is chosen: `engine.rs` (the trait), `part.rs` (the poll), DECISIONS and BLUEPRINT.
+- `engine.rs` (the `finished` trait method) and `part.rs` (the check), if this is the first engine to use D34; BLUEPRINT.
 
 ## Tests (write each before its code)
 - The spec's tests:

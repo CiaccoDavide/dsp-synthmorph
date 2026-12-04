@@ -68,11 +68,11 @@ Add a row for each new spec. The "classic" engines follow well-known synthesis d
 ### Before building them
 - **The ids are not reserved.** An engine gets its `EngineKind` slot (append-only) when it is built, in build order, not in this table's order.
 - **Each spec ends with open questions:** answer them before or during its build. The new-instrument prompt tells the agent to ask.
-- **Decisions several plans share** (the user decides; record each in `docs/DECISIONS.md` the first time):
-  - **Voices that end on their own.** An engine can't yet tell the part a voice has finished. Kit, Fold, Bounce, Undertow, Hammer and Ether would use an `Instrument::finished(voice)` hook; until it exists, their presets rely on a long part release.
-  - **Cross-voice engines and render order.** Sympathy, Just, Ratchet and Glyph read other voices' state. The part renders each voice through the whole chunk before the next voice, so they must not depend on slot order. Each plan says how it avoids that (lagged snapshots, an engine clock) and tests it with the voices rendered in both orders.
-  - **Large built-in tables.** Scan (wavetables) and Grain (source tables) build megabytes of tables in `reset`. Every part holds every engine, so their plans propose building them once per process and sharing them read-only.
-  - **An inverse FFT in synth-core.** Scan needs one, and synth-core has no dependencies yet. Either promote `realfft` or write a small one.
+- **Decided** (in `docs/DECISIONS.md`). The first engine that needs a hook implements it, with its tests and a BLUEPRINT update; later engines reuse it.
+  - **D34, voices that end on their own:** `Instrument::finished(voice)`, used by Kit, Fold, Bounce, Undertow, Hammer and Ether.
+  - **D35, cross-voice engines:** `Instrument::begin_chunk(len, busy)` snapshots shared state once per chunk, so voice order never matters, and its busy flags show stolen voices. Used by Sympathy, Just and Ratchet, and by Drawbar and Glyph for their held-key counts.
+  - **D36, large tables:** built once per process in a `static OnceLock` and shared read-only (Scan, Compass, Grain).
+  - **D37, inverse FFT:** synth-core depends on `realfft`, for table building only (Scan).
 - **Shared building blocks.** The first engine that needs one creates it in `crates/synth-core/src/dsp/`:
   - `string.rs`: a string delay line (Strand, Snap, Quill, Jawari, Bow, Bloom);
   - `partials.rs`: a bank of partials (Prism, Glyph, Spiral, Fern, Life);

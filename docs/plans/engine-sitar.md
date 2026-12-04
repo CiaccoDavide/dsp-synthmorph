@@ -4,7 +4,7 @@
 
 ## Before this plan
 - **Strand (`pluck`) first,** if possible: Jawari reuses its loop structure, pluck shaping and body filters. Move what's shared into `dsp/` (for example `dsp/string.rs`) rather than copying it. If Strand isn't built, write the string here and leave the sharing to Strand's plan.
-- **Long tails:** the taraf rings past key-up only as long as the part's release (option A of Kit's one-shot question). Ship with long-release presets.
+- **Long tails (D34):** the taraf rings past key-up only as long as the part's release, so drone presets use a long release. The engine reports `finished` once the taraf is below −90 dB, so those voices free early. Add the hook if no earlier engine has (see `engine-drums.md`).
 
 ## Scope
 - **Main string:** a delay loop with 4-point Lagrange fractional delay, a one-pole loss filter (Damping), and a loop gain from Sustain recomputed as the length changes. Key-up switches to the Mute T60.

@@ -52,7 +52,7 @@ Each held note is a sea that sings at the note's pitch. Waves roll in one after 
 
 ## Per-voice behaviour
 - **Note start:** the wave phase starts at Start at, plus the voice's stagger offset. The comb lines are cleared (a voice slot may have played another note). The first wave's variance is drawn here.
-- **Note release:** if the wave is before its backwash, it moves to the backwash's start, with h smoothed over 50 ms, and no new wave starts. So a released note ends with a receding hiss. Presets set the part's Release to at least a quarter of the Wave period so the backwash is heard.
+- **Note release:** if the wave is before its backwash, it moves to the backwash's start, with h smoothed over 50 ms, and no new wave starts. So a released note ends with a receding hiss. Presets set the part's Release to at least a quarter of the Wave period so the backwash is heard. Once the backwash is below −90 dB, the engine reports the voice finished (D34).
 - **Velocity:** loudness only (from the part). Presets route Velocity to Crest bright or Foam in the matrix.
 - **Pitch:** the combs follow `ctx.note` per render call, ramped across the call. Glide and bend move the pitch inside the surf. Legato moves a voice without restarting its wave (D12).
 

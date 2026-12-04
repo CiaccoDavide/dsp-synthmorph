@@ -3,11 +3,11 @@
 **Goal:** an engine where each note emits pitched ticks at the note's frequency divided by 2^Divide, with Euclidean accents, so held chords become polyrhythms and high rates fuse into tones. Spec: `docs/instruments/ratchet.md`.
 
 ## Before this plan
-- **Check the timing assumption** behind the shared downbeat: at every `start`, all sounding voices have rendered up to the same sample. It holds today: `Part::render` renders each busy voice over the whole block, and `Synth::process` splits blocks at events (D7). Pin it with a test in `tests/ratchet.rs` (two notes, the second at an odd sample offset inside a block). If the part's render loop ever changes, this test must catch it.
+- **The shared downbeat uses `begin_chunk` (D35)** for its engine clock and the busy flags. If no earlier engine has added the hook, add it here (see `engine-sympathy.md`) and update BLUEPRINT's engine API. Test it: two notes, the second at an odd sample offset inside a block, tick in step.
 
 ## Scope
-- **Per-voice state** in `Vec`s sized `SLOTS`: the tick phase, the step counter, samples since the origin, the resonator (two-pole, state and current frequency), the chirp time, the noise seed, the Tone one-pole, and the sample the voice last rendered up to.
-- **Engine-wide state:** a held-slot mask (`u64`), the lowest held note, and the shared origin. Update them in `start` and `release`. In `start`, clear the bit for the restarted slot and drop any slot whose last render doesn't reach the current sample.
+- **Per-voice state** in `Vec`s sized `SLOTS`: the tick phase, the step counter, samples since the origin, the resonator (two-pole, state and current frequency), the chirp time, the noise seed and the Tone one-pole.
+- **Engine-wide state:** the sample clock (advanced in `begin_chunk`), a held-slot mask (`u64`), the lowest held note and the shared origin. Update the mask in `start` and `release`, and clear any slot that `begin_chunk`'s busy flags mark as stopped.
 - **Rate:** r = f0 / 2^Divide, with Snap toward a `const` ratio list (p / q, with p and q up to 8) of the lowest held note's rate, blended in log2. Ramp the rate across each render call. The phase stays continuous when the rate changes.
 - **Ticks:** at each phase wrap, compute the fractional offset. Step accents use the Bresenham form of the Euclidean pattern with Rotate. Apply Swing to odd steps and Humanize (seeded) to time and level.
 - **Grains:** a 2-sample raised-cosine impulse sampled at the fractional offset (Click), a 1 ms seeded noise burst (Noise), or an impulse plus an 8 ms exponential resonator-pitch fall from +24 st (Chirp). Resonator decay from Ring. Its pitch is clamped below 0.45 × the sample rate.

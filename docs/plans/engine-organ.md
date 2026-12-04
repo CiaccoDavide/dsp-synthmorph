@@ -4,7 +4,7 @@
 
 ## Scope
 - **Nine sine partials per voice** at the drawbar ratios, with a `const` tonewheel cents table and foldback of partials above about 6 kHz. Drawbar levels are −3 dB per step; 0 is silent.
-- **Percussion** (2nd or 3rd, Fast or Slow, a −3 dB drawbar drop when on). Single-trigger through an engine-wide count of held keys (incremented in `start`, decremented in `release`). Guard the count against a voice stolen without a release; check how the part reports steals.
+- **Percussion** (2nd or 3rd, Fast or Slow, a −3 dB drawbar drop when on). Single-trigger through an engine-wide count of held keys (incremented in `start`, decremented in `release`). A stolen voice gets no `release`, so correct the count from `begin_chunk`'s busy flags (D35); add the hook if no earlier engine has (see `engine-sympathy.md`).
 - **Key click:** a short filtered noise burst, scaled by Click.
 - **Scanner vibrato/chorus:** a per-voice modulated delay line (≤ 2 ms), with V1–V3 and C1–C3. The buffers are sized in `reset` from the sample rate.
 - **Leakage and drive** (an asymmetric soft clip).

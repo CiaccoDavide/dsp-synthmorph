@@ -48,6 +48,7 @@ Each note drops one or more balls onto a small tuned object. Each impact rings t
 ## Per-voice behaviour
 - **Note start:** the resonators are cleared and every ball's schedule is set up from Height, Gravity, Bounciness and Scatter. The first impact of every ball is on the note-on sample, except that with Scatter above 0 balls 2 and up wait for a seeded 0–50 ms, so they don't flam into one hit.
 - **Note release:** with Catch, no new impact is scheduled and the resonators ring out. With Keep bouncing, nothing changes.
+- **Voice end:** once every ball rests and the resonators are quiet, the engine reports the voice finished (D34), even if the key is still down.
 - **Ending:** the engine can't tell the part a voice is done. After the balls rest the voice renders silence until the part's amp envelope ends. Presets use Sustain 1 and a Release long enough for the bounce, and the player lifts the key (see the plan).
 - **Velocity:** loudness only (from the part). Presets route Velocity to Height, so harder notes bounce longer as well as louder.
 - **Pitch:** the modes follow `ctx.note` per render call (ramped), so bend and glide retune the ringing surface. Height, Gravity and Bounciness are read at each impact, so modulating them reshapes the bounces still to come.
@@ -81,5 +82,4 @@ Each note drops one or more balls onto a small tuned object. Each impact rings t
 - **Determinism:** the same phrase renders identically twice.
 
 ## Open questions
-- If Kit adds a way for an engine to say a voice is finished (`Instrument::finished`), Bounce should use it once the balls rest and the surface is quiet. Until then the voice holds its slot until the key is up and the amp envelope ends.
 - Should the surface tilt, so balls drift and bounce in pitch (Doppler-like) as they roll away? It would cost a macro.

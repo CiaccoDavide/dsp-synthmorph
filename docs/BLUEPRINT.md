@@ -104,6 +104,7 @@ host transport tempo (else the Tempo param) ─> Settings.tempo
   }
   ```
   - `VoiceCtx` gives the note (fractional: glide, bend, note tuning, scale, A4 and Pitch modulation applied, so `note_hz(note)` is the frequency), the velocity (after the curve), `mod_wheel`, `pressure` and `brightness` (0..1, smoothed), the part's 16 normalized macros **after modulation** (`[f32; MACROS]` by value, clamped 0..1) and the sample rate. It has no lifetime.
+  - **Two optional hooks are decided but not yet built:** `finished(voice)` lets an engine end a silent voice (D34), and `begin_chunk(len, busy)` gives cross-voice engines a per-chunk snapshot point (D35). Each lands with the first engine that needs it.
   - **The part owns the amp envelope, velocity, level, pan, bend, glide, play mode and tuning.** An engine only makes the raw voice signal.
   - The part calls `render` in pieces of at most `part::CONTROL` (32) samples, so pitch and controllers move at control rate. An engine reading a timbre control per call should ramp it across the call (the Sine does) so it never steps.
   - Each engine declares up to 16 `MacroSpec`s: id, name, (min, max, default), unit, scale (Linear, Log, Int or Choice) and a `blurb` (`.with_blurb`, the knob's tooltip). `map` and `unmap` convert between normalized and real values.

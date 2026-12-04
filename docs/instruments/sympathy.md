@@ -22,22 +22,13 @@ Every note is a bank of tuned resonators, like a string with its harmonics. Note
   - **Strike:** a raised-cosine mallet pulse whose width is set by Hardness;
   - **Bow:** continuous low-passed noise while the key is held.
   Velocity raises Hardness by up to +0.3, so hard notes are brighter.
-- **Each voice publishes its state:** after each control piece it writes a snapshot to engine-wide state:
-  - its f0;
-  - a 10 ms envelope follower of each resonator's amplitude;
-  - a timestamp in the engine's own sample clock.
+- **Each voice publishes its state:** after each render call it writes its f0 and a 10 ms envelope follower of each resonator's amplitude into its own slot of engine-wide state.
 - **Sympathetic drive:** for each of its resonators k, a voice looks at the other voices' snapshots. It picks the one partial (other voice u, partial j) with the largest A × w, where:
   - A is the amplitude of that partial;
   - w = exp(−(Δcents / Reach)²), and Δcents is the distance between the two partials.
   A per-resonator phasor runs at that partial's frequency, f_uj. The resonator is driven with Coupling × 0.9 × A × w × sin(phasor).
   The resonator answers at f_uj and rings at its own f_vk, so near-misses beat at |f_uj − f_vk|. That beating is the buzz.
-- **The lag, and why order doesn't matter:**
-  - **The problem:** the part renders voice by voice through a whole chunk (up to `max_block` samples), not piece by piece. Reading another voice's newest values would depend on slot order.
-  - **The fix:** every voice reads the others **as they were `LAG` samples ago**, where `LAG` is `max_block` rounded up to 32.
-  - **The history:** each slot keeps a ring of snapshots (`LAG / 32 + 2` entries) with timestamps. A reader takes, from each other slot, the newest snapshot with `t ≤ now − LAG`.
-  - **Order-free:** that snapshot was written in an earlier chunk, so the result is the same whether the other slot renders before or after the reader in this chunk.
-  - **Ended voices:** a snapshot older than `now − LAG − 32` counts as silent, so a voice that ended stops coupling within one piece.
-  - **The clock:** each slot counts its own samples from a start time. `start` sets that start time to the largest clock of any slot (all live voices sit at the same chunk end between chunks).
+- **Why order doesn't matter (D35):** the part renders voice by voice through a whole chunk, so reading another voice's newest values would depend on slot order. Instead, in `begin_chunk` the engine copies every busy slot's published state into a snapshot; during the chunk, voices read only the snapshot. Voices hear each other one chunk late (about 10 ms at a 512-sample block), whatever their order. Slots that `busy` marks as not sounding are left out of the snapshot, so an ended or stolen voice stops coupling at the next chunk.
 - **Buzz:** a one-sided soft bridge (jawari) on the voice's sum: `x − Buzz × soft_limit(max(0, x − 0.3))`. It turns beating into bright, rasping bursts.
 - **Output:**
   - partials go left and right by Width (odd ones a little left, even ones a little right);
@@ -62,7 +53,7 @@ Every note is a bank of tuned resonators, like a string with its harmonics. Note
 | 12 | width | Width | 0–1 | 0.5 | % | linear | spreads odd and even partials across the stereo field |
 
 ## Per-voice behaviour
-- **Note start:** the resonators are cleared, the exciter fires and the slot's clock is set. The bloom from other held notes arrives `LAG` samples later (about 10 ms at a 512-sample block).
+- **Note start:** the resonators are cleared, and the exciter fires. The bloom from other held notes arrives one chunk later (about 10 ms at a 512-sample block).
 - **Note release:** the Bow stops. Over 20 ms the resonators' decay ramps to Damper. With the sustain pedal down, release comes only when the pedal lifts, so the pedal works like a piano's: everything rings and couples.
 - **Velocity:** besides loudness, it raises Hardness (brighter attack).
 - **Pitch:** follows `ctx.note`, including glide and bend. The published f0 moves with it, so bending one note into tune with another makes their partials bloom.
@@ -71,7 +62,7 @@ Every note is a bank of tuned resonators, like a string with its harmonics. Note
 ## Polyphony and CPU
 - **Typical use:** 6 to 12 voices; the effect needs chords.
 - **Budget:** per voice, 16 resonators and 16 phasors per sample. The partner search is 16 × 16 × (live voices − 1) distance checks per piece, done in log-frequency with a cut-off once Δcents > 3 × Reach. 12 voices under 8 % of one M2 core.
-- **Memory:** the snapshot history is SLOTS × (LAG/32 + 2) × 17 floats, sized in `reset`.
+- **Memory:** the published state and the snapshot are SLOTS × 17 floats each, sized in `reset`.
 
 ## Presets to ship (4–6)
 | Name | Description | Demo phrase |
@@ -96,14 +87,13 @@ Every note is a bank of tuned resonators, like a string with its harmonics. Note
   - **Check:** the output's RMS envelope (5 ms windows, over 1 to 3 s) has a 15.6 Hz component (±2 Hz) at least 10 dB above the same measure for a fifth (60 and 67).
 - **Buzz:** on one note, Buzz 1 raises the energy above 4 kHz by at least 6 dB over Buzz 0.
 - **Order-free:**
-  - an engine-level unit test renders two voices through 20 chunks in the order (0, 1), and again in the order (1, 0), with the same clocks: the buffers are identical;
+  - an engine-level unit test calls `begin_chunk` and then renders two voices through 20 chunks in the order (0, 1), and again in the order (1, 0): the buffers are identical;
   - a part-level test plays the same chord twice, with the notes started in opposite orders (so they land in different slots): the partial levels at 1.5 s agree within 0.2 dB.
 - **Block size:** a fifth rendered with `max_block` 64 and 1024 has the 392 Hz level at 2 s within 0.5 dB.
-- **Ended voices stop coupling:** after a coupled note's voice ends, the other voice's drive from it is zero within `LAG + 32` samples (test hook on the drive sum).
+- **Ended voices stop coupling:** after a coupled note's voice ends (`busy` false), the other voice's drive from it is zero from the next chunk (test hook on the drive sum).
 - **Damper:** on a single note, after release, the T60 measured on the fundamental is Damper ±15 % (Damper 0.3 s and 2 s).
 - **Bounded:** 8 voices on the same note, Coupling 1, Reach 100, Decay 20 s, Bow, Buzz 1: 20 s with no NaN and the peak below 0 dBFS. The level at 15 to 20 s is not above the level at 5 to 10 s (no runaway).
 - **Determinism:** the same phrase renders identically twice.
 
 ## Open questions
-- **The lag at large host blocks:** `LAG` follows `max_block`, so at 4096-sample blocks the bloom arrives about 85 ms late. Is that acceptable, or should the part render in sub-chunks of at most 512 for this engine?
-- **A voice that ends during silence:** the engine clock stands still while nothing renders. A note started after a silence can read the last snapshot of a voice that has ended, for up to `LAG + 32` samples. The note is damped by then, so the effect is tiny; a "voice ended" callback would remove it.
+- **The lag at large host blocks:** voices hear each other one chunk late, so at 4096-sample blocks the bloom arrives about 85 ms late. Is that acceptable, or should the part render in sub-chunks of at most 512 samples?
