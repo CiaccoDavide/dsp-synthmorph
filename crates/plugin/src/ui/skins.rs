@@ -431,6 +431,20 @@ const COMPASS: Skin = Skin {
     live: None,
 };
 
+/// Hammer: a concert grand. Black lacquer, ivory legends, the gold of the iron frame
+/// on the values and arcs, and a thin line of red felt under the title.
+const HAMMER: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x1b1b1d), rgb(0x0a0a0b)),
+    border: rgb(0x3a3428),
+    title: rgb(0xf4eedf),
+    label: rgb(0xe4dcc8),
+    value: rgb(0xdcbc6a),
+    accent: rgb(0xc9a24a),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x202022), rim: rgb(0x6e5c38), pointer: rgb(0xf4eedf), track: rgb(0x2e2b26), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Stripe { color: rgb(0x9a2228), y: 27.0, h: 2.0 }],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -451,6 +465,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Wavetable => &SCAN,
         EngineKind::Pd => &KINK,
         EngineKind::Vector => &COMPASS,
+        EngineKind::Piano => &HAMMER,
     }
 }
 

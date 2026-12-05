@@ -238,6 +238,8 @@ pub struct Part {
     last_pitch: Option<f32>,
     bank: EngineBank,
     pedal: bool,
+    /// The soft pedal (CC 67).
+    soft: bool,
     level: Smoother,
     pan: Smoother,
     voice_l: Vec<f32>,
@@ -283,6 +285,7 @@ impl Part {
             last_pitch: None,
             bank: EngineBank::new(sample_rate, max_block),
             pedal: false,
+            soft: false,
             level: Smoother::new(0.0, SMOOTH_SECONDS, sample_rate),
             pan: Smoother::new(0.0, SMOOTH_SECONDS, sample_rate),
             voice_l: vec![0.0; max_block],
@@ -403,6 +406,7 @@ impl Part {
                     }
                 }
             }
+            Msg::SoftPedal { channel, on } if p.listens(channel) => self.soft = on,
             Msg::PitchBend { channel, value } if p.listens(channel) => {
                 self.channels[channel as usize & 15].bend = value.clamp(-1.0, 1.0);
             }
@@ -435,6 +439,7 @@ impl Part {
                 self.keys.clear();
                 self.mono = None;
                 self.pedal = false;
+                self.soft = false;
             }
             _ => {}
         }
@@ -583,6 +588,8 @@ impl Part {
             brightness,
             macros: m.macros(&p.macros),
             sample_rate: self.sample_rate,
+            sustain: self.pedal,
+            soft: self.soft,
         }
     }
 

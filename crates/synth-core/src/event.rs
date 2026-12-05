@@ -19,6 +19,8 @@ pub enum Msg {
     NoteExpr { channel: u8, note: u8, id: Option<i32>, expr: Expr, value: f32 },
     /// Release every voice in every part at once, with a short fade (panic).
     AllNotesOff,
+    /// Soft pedal, una corda (CC 67): engines read it in `VoiceCtx::soft` (D59).
+    SoftPedal { channel: u8, on: bool },
 }
 
 /// Channel-wide controllers.

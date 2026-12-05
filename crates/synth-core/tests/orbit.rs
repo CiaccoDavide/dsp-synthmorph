@@ -95,7 +95,7 @@ fn flatness(x: &[f32]) -> f32 {
 fn escapes(s: &Settings, note: u8, seconds: f32) -> (u32, f32, bool) {
     let mut macros = [0.0; MACROS];
     macros.copy_from_slice(&s.parts[0].macros);
-    let ctx = VoiceCtx { note: note as f32, key: note, velocity: 1.0, played_velocity: 1.0, clock: 0, mod_wheel: 0.0, pressure: 0.0, brightness: 0.0, macros, sample_rate: SR };
+    let ctx = VoiceCtx { note: note as f32, key: note, velocity: 1.0, played_velocity: 1.0, clock: 0, mod_wheel: 0.0, pressure: 0.0, brightness: 0.0, macros, sample_rate: SR, sustain: false, soft: false };
     let mut e = Orbit::default();
     e.reset(SR, 32);
     e.start(0, &ctx);

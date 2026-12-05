@@ -80,7 +80,7 @@ impl Direct {
     fn new(s: &Settings, note: f32) -> Self {
         let mut macros = [0.0; MACROS];
         macros.copy_from_slice(&s.parts[0].macros);
-        let ctx = VoiceCtx { note, key: note as u8, velocity: 0.8, played_velocity: 0.8, clock: 0, mod_wheel: 0.0, pressure: 0.0, brightness: 0.0, macros, sample_rate: SR };
+        let ctx = VoiceCtx { note, key: note as u8, velocity: 0.8, played_velocity: 0.8, clock: 0, mod_wheel: 0.0, pressure: 0.0, brightness: 0.0, macros, sample_rate: SR, sustain: false, soft: false };
         let mut engine = Scan::default();
         engine.reset(SR, 32);
         engine.start(0, &ctx);

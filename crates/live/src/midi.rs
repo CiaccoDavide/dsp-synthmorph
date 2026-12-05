@@ -25,6 +25,7 @@ pub fn decode(bytes: &[u8]) -> Option<Msg> {
             1 => Some(Msg::Control { channel, ctl: Ctl::ModWheel, value: d(1)? as f32 / 127.0 }),
             74 => Some(Msg::Control { channel, ctl: Ctl::Brightness, value: d(1)? as f32 / 127.0 }),
             64 => Some(Msg::Sustain { channel, on: d(1)? >= 64 }),
+            67 => Some(Msg::SoftPedal { channel, on: d(1)? >= 64 }),
             120 | 123 => Some(Msg::AllNotesOff),
             _ => None,
         },
@@ -75,6 +76,8 @@ mod tests {
         assert_eq!(decode(&[0x90, 60, 0]), Some(Msg::NoteOff { channel: 0, note: 60 }), "velocity 0 is a note-off");
         assert_eq!(decode(&[0x80, 60, 64]), Some(Msg::NoteOff { channel: 0, note: 60 }));
         assert_eq!(decode(&[0xb0, 64, 127]), Some(Msg::Sustain { channel: 0, on: true }));
+        assert_eq!(decode(&[0xb2, 67, 100]), Some(Msg::SoftPedal { channel: 2, on: true }));
+        assert_eq!(decode(&[0xb0, 67, 0]), Some(Msg::SoftPedal { channel: 0, on: false }));
         assert_eq!(decode(&[0xb0, 123, 0]), Some(Msg::AllNotesOff));
         assert_eq!(decode(&[0xe0, 0, 64]), Some(Msg::PitchBend { channel: 0, value: 0.0 }));
         assert_eq!(decode(&[0xe0, 127, 127]), Some(Msg::PitchBend { channel: 0, value: 8191.0 / 8192.0 }));

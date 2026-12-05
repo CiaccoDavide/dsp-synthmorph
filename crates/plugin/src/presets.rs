@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Pd, Prism, Sine, Strings, Swarm, Vector, Wavetable};
+    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Wavetable};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -899,7 +899,7 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Attack, 0.005)
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Release, 0.04)
-            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::Level, -10.0)
             .part(0, Pp::SendReverb, 0.2),
         // Drawbar: the 8′ alone with vibrato and no click: soft and pure
         Preset::init("Flute")
@@ -913,7 +913,7 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Attack, 0.02)
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Release, 0.08)
-            .part(0, Pp::Level, 0.0)
+            .part(0, Pp::Level, -1.0)
             .part(0, Pp::SendReverb, 0.3),
         // Drawbar: 838 000 000 in Mono, a left-hand bass line
         Preset::init("Gospel Bass")
@@ -1784,6 +1784,63 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::route(0, 2), 0.0083) // ±10 cents
             .part(0, Pp::Level, -7.0)
             .part(0, Pp::SendReverb, 0.25),
+        // Hammer: an acoustic piano. Piano 0 Grand, 1 Upright. The amp envelope holds at
+        // full and releases over 3 s: the engine's dampers end the notes.
+        Preset::init("Concert Grand")
+            .engine(0, Piano)
+            .macro_value(0, "resonance", 0.4)
+            .part(0, Pp::Voices, 32.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.3),
+        Preset::init("Bright Grand")
+            .engine(0, Piano)
+            .macro_value(0, "hardness", 0.75)
+            .macro_value(0, "tone", 16_000.0)
+            .macro_value(0, "board", 0.6)
+            .part(0, Pp::Voices, 32.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.25),
+        Preset::init("Upright")
+            .engine(0, Piano)
+            .macro_value(0, "model", 1.0)
+            .macro_value(0, "hardness", 0.45)
+            .macro_value(0, "tone", 6_000.0)
+            .macro_value(0, "decay", 0.7)
+            .part(0, Pp::Voices, 32.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.2),
+        Preset::init("Felt Piano")
+            .engine(0, Piano)
+            .macro_value(0, "hardness", 0.1)
+            .macro_value(0, "velbright", 0.3)
+            .macro_value(0, "tone", 2_500.0)
+            .macro_value(0, "resonance", 0.6)
+            .part(0, Pp::Voices, 32.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.35),
+        Preset::init("Honky Keys")
+            .engine(0, Piano)
+            .macro_value(0, "model", 1.0)
+            .macro_value(0, "unison", 14.0)
+            .macro_value(0, "stretch", 0.3)
+            .part(0, Pp::Voices, 32.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.15),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

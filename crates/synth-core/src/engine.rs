@@ -140,6 +140,10 @@ pub struct VoiceCtx {
     /// control rate: ramp a timbre control across a render call if it must not step.
     pub macros: [f32; MACROS],
     pub sample_rate: f32,
+    /// The part's sustain pedal (CC 64) is down (D39): Hammer's open strings ring along.
+    pub sustain: bool,
+    /// The part's soft pedal (CC 67) is down (D59): Hammer strikes fewer strings, softer.
+    pub soft: bool,
 }
 
 /// An instrument engine. One instance per part owns the state of all its voices

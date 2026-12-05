@@ -68,7 +68,7 @@ impl Flock {
     fn new(s: &Settings, note: u8) -> Self {
         let mut macros = [0.0; MACROS];
         macros.copy_from_slice(&s.parts[0].macros);
-        let ctx = VoiceCtx { note: note as f32, key: note, velocity: 0.8, played_velocity: 0.8, clock: 0, mod_wheel: 0.0, pressure: 0.0, brightness: 0.0, macros, sample_rate: SR };
+        let ctx = VoiceCtx { note: note as f32, key: note, velocity: 0.8, played_velocity: 0.8, clock: 0, mod_wheel: 0.0, pressure: 0.0, brightness: 0.0, macros, sample_rate: SR, sustain: false, soft: false };
         let mut engine = Swarm::default();
         engine.reset(SR, 32);
         engine.start(0, &ctx);

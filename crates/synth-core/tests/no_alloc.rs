@@ -43,6 +43,7 @@ fn processing_never_allocates() {
                     5 => Msg::Control { channel, ctl: [Ctl::ModWheel, Ctl::Pressure, Ctl::Brightness][k as usize % 3], value: x.abs() },
                     6 => Msg::NoteExpr { channel, note, id: None, expr: Expr::Pressure, value: x.abs() },
                     7 => Msg::NoteExpr { channel, note: 0, id: Some((block * 8 + k) as i32 - 9), expr: Expr::Tuning, value: x * 24.0 },
+                    _ if k % 2 == 0 => Msg::SoftPedal { channel: 0, on: block % 3 == 0 },
                     _ => Msg::Sustain { channel: 0, on: block % 2 == 0 },
                 };
                 events.push(Event::new(k * 50, msg));

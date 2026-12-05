@@ -4,7 +4,7 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 12] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone"];
+pub const PHRASES: [&str; 13] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -208,6 +208,27 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
             note(&mut out, 0.0, 6.0, 45, 0.75);
             note(&mut out, 0.5, 6.0, 52, 0.7);
         }
+        // a slow left-hand arpeggio under a melody, 2 s a chord (C, A minor, F, then a
+        // held C): the keys are let go early and the sustain pedal holds them, lifted and
+        // pressed again just after each new bass note, as a pianist changes the pedal
+        "pedal" => {
+            let chords: [[u8; 5]; 4] = [[36, 43, 48, 52, 55], [33, 40, 45, 48, 52], [29, 36, 41, 45, 48], [36, 43, 48, 52, 55]];
+            let melody: [[u8; 2]; 4] = [[76, 74], [72, 76], [77, 72], [72, 0]];
+            for (k, (c, mel)) in chords.iter().zip(melody).enumerate() {
+                let t = 2.0 * k as f32;
+                if k > 0 {
+                    out.push((t, Msg::Sustain { channel: 0, on: false }));
+                }
+                out.push((t + 0.08, Msg::Sustain { channel: 0, on: true }));
+                for (j, &n) in c.iter().enumerate() {
+                    note(&mut out, t + 0.28 * j as f32, 0.35, n, 0.55 + 0.05 * (j == 0) as u8 as f32);
+                }
+                for (j, &n) in mel.iter().enumerate().filter(|(_, n)| **n > 0) {
+                    note(&mut out, t + 0.6 + 0.8 * j as f32, 0.7, n, 0.7);
+                }
+            }
+            out.push((7.48, Msg::Sustain { channel: 0, on: false }));
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -264,6 +285,20 @@ mod tests {
         }
         let (lo, hi) = ons.iter().fold((1.0f32, 0.0f32), |(a, b), &(_, _, v)| (a.min(v), b.max(v)));
         assert!(hi - lo >= 0.4, "velocities from {lo} to {hi}");
+    }
+
+    #[test]
+    fn the_pedal_phrase_changes_the_pedal_at_each_chord_and_ends_with_it_up() {
+        let p = phrase("pedal").unwrap();
+        let pedals: Vec<(f32, bool)> = p.iter().filter_map(|e| if let Msg::Sustain { on, .. } = e.1 { Some((e.0, on)) } else { None }).collect();
+        assert!(pedals.len() >= 8, "{} pedal moves", pedals.len());
+        assert!(pedals.windows(2).all(|w| w[0].1 != w[1].1), "presses and lifts alternate: {pedals:?}");
+        assert!(pedals[0].1, "it starts with a press");
+        assert!(!pedals.last().unwrap().1, "it ends with the pedal up");
+        // every key is let go while the pedal still holds it (it rings on the pedal)
+        let offs: Vec<f32> = p.iter().filter(|e| matches!(e.1, Msg::NoteOff { .. })).map(|e| e.0).collect();
+        let held = |t: f32| pedals.iter().rev().find(|(u, _)| *u <= t).is_some_and(|(_, on)| *on);
+        assert!(offs.iter().filter(|&&t| held(t)).count() * 10 >= offs.len() * 9, "most keys end under the pedal");
     }
 
     #[test]

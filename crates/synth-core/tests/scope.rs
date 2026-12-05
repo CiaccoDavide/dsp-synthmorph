@@ -63,7 +63,7 @@ fn swarm_scope_is_its_flock() {
     let s = on_engine(EngineKind::Swarm);
     let mut macros = [0.0; MACROS];
     macros.copy_from_slice(&s.parts[0].macros);
-    let ctx = VoiceCtx { note: 57.0, key: 57, velocity: 0.8, played_velocity: 0.8, clock: 0, mod_wheel: 0.0, pressure: 0.0, brightness: 0.0, macros, sample_rate: SR };
+    let ctx = VoiceCtx { note: 57.0, key: 57, velocity: 0.8, played_velocity: 0.8, clock: 0, mod_wheel: 0.0, pressure: 0.0, brightness: 0.0, macros, sample_rate: SR, sustain: false, soft: false };
     let mut engine = Swarm::default();
     engine.reset(SR, 32);
     engine.start(0, &ctx);

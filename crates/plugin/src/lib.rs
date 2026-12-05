@@ -196,6 +196,7 @@ pub fn to_msg(event: &NoteEvent<()>) -> Option<(u32, Msg)> {
         NoteEvent::NoteOn { timing, voice_id, channel, note, velocity } => (timing, Msg::NoteOn { channel, note, velocity, id: voice_id }),
         NoteEvent::NoteOff { timing, channel, note, .. } => (timing, Msg::NoteOff { channel, note }),
         NoteEvent::MidiCC { timing, channel, cc: 64, value } => (timing, Msg::Sustain { channel, on: value >= 0.5 }),
+        NoteEvent::MidiCC { timing, channel, cc: 67, value } => (timing, Msg::SoftPedal { channel, on: value >= 0.5 }),
         NoteEvent::MidiCC { timing, cc: 120 | 123, .. } => (timing, Msg::AllNotesOff),
         NoteEvent::MidiCC { timing, channel, cc: 1, value } => ctl(timing, channel, Ctl::ModWheel, value),
         NoteEvent::MidiCC { timing, channel, cc: 74, value } => ctl(timing, channel, Ctl::Brightness, value),
@@ -341,6 +342,8 @@ mod tests {
         assert_eq!(to_msg(&on), Some((7, Msg::NoteOn { channel: 2, note: 60, velocity: 0.5, id: Some(42) })), "the host's note id is kept");
         let pedal = NoteEvent::MidiCC { timing: 0, channel: 0, cc: 64, value: 1.0 };
         assert_eq!(to_msg(&pedal), Some((0, Msg::Sustain { channel: 0, on: true })));
+        let soft = NoteEvent::MidiCC { timing: 0, channel: 1, cc: 67, value: 0.8 };
+        assert_eq!(to_msg(&soft), Some((0, Msg::SoftPedal { channel: 1, on: true })));
         let bend = NoteEvent::MidiPitchBend { timing: 3, channel: 1, value: 1.0 };
         assert_eq!(to_msg(&bend), Some((3, Msg::PitchBend { channel: 1, value: 1.0 })));
         let panic = NoteEvent::MidiCC { timing: 0, channel: 5, cc: 123, value: 0.0 };
