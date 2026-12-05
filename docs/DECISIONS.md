@@ -491,3 +491,14 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **4' alone plays at full level;** 4' level only sets the octave string against the 8's. At 0.6 the 4' register on its own fell below the −12 dB level floor.
   - **Quill's corner is 400 Hz to 18 kHz** (5.5 octaves), and Touch lowers Quill by Touch × (1 − velocity): with the spec-like 800 Hz to 18 kHz range, Touch 1 brightened velocity 1 over 0.3 by only 23 %.
   - **Test changes:** the 4' pitch test sets Spread 0 (the 4' sits −Spread/2 off by design); the Damper test uses a long part release and Bright decay 0, and finds silence in 10 ms frames (2 ms frames missed the peaks of a pulse-shaped wave).
+
+## D62. Vibe: a motor phase per note that spins down, metal bars only, and a louder tube
+- **What:** Vibe (`vibes`), modal metal bars (vibraphone and glockenspiel) with a tube resonator, a per-note motor tremolo and a damper. The user chose a **motor phase per note** (no shared-shaft option for now: one can be added if missed), to **leave wooden bars to Hollow**, and a motor that **spins down smoothly**: its speed glides with a 0.4 s time constant (also when turned up), and its depth fades to nothing below 0.5 Hz, so turning it off mid-chord never jumps. A new note starts with the motor already at its speed.
+- **Details:**
+  - **The tube is louder than "a little":** its level at Tube 1 is 1.8× the bar's fundamental. The spec moves the bar by only a third of Depth, so the tremolo's swing at full depth comes from the tube; at 1.3× it reached 10.7 dB, under the spec's 12.
+  - **The tube's damper is twice as quick as the bar's:** the tube is driven at its own pitch, so with the same decay the two compound (a t·e^(−at) tail) and a released note fell 60 dB 20 % late.
+  - **The mallet never touches the bar for longer than 0.7 of a period:** a 4 ms yarn pulse puts its first spectral null under a high note's fundamental, so note 96 came out 15 dB quieter than note 48. Stiffer, higher bars throw the mallet off sooner on the real instrument too.
+  - **The level rises 1 dB an octave up the keyboard** (from C4), and Glock plays 1.3× louder (no tube): together they keep every note between −11 and −5.5 dBFS without the soft limiter, which otherwise bent the upper modes when the tube was up.
+  - **The glockenspiel has no tube:** Tube does nothing on Glock.
+  - **"Depth" and "Spread" for the spec's "Motor depth" and "Motor spread":** the longer labels did not fit their knobs; the tooltips name the motor.
+  - **The centre strike:** antisymmetric modes (the 4× and 2.76× partials on Vibes, the 2nd and 4th modes on Glock) are weighted by cos(π/2 · Strike), the others lose up to 30 % (the fundamental is untouched).

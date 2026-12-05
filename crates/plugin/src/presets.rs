@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Wavetable};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Vibes, Wavetable};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -1966,6 +1966,68 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 0.3)
             .part(0, Pp::Level, -10.0)
             .part(0, Pp::SendChorus, 0.3)
+            .part(0, Pp::SendReverb, 0.2),
+        Preset::init("Ballad Vibes")
+            .engine(0, Vibes)
+            .macro_value(0, "mallet", 0.25)
+            .macro_value(0, "tube", 0.8)
+            .macro_value(0, "motor", 4.5)
+            .macro_value(0, "depth", 0.5)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.25),
+        Preset::init("Dry Vibes")
+            .engine(0, Vibes)
+            .macro_value(0, "mallet", 0.6)
+            .macro_value(0, "motor", 0.0)
+            .macro_value(0, "damper", 0.08)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.15),
+        Preset::init("Slow Motor")
+            .engine(0, Vibes)
+            .macro_value(0, "mallet", 0.3)
+            .macro_value(0, "tube", 0.8)
+            .macro_value(0, "motor", 1.5)
+            .macro_value(0, "depth", 0.8)
+            .macro_value(0, "mspread", 0.6)
+            .macro_value(0, "ring", 12.0)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.35),
+        Preset::init("Glockenspiel")
+            .engine(0, Vibes)
+            .macro_value(0, "bar", 1.0)
+            .macro_value(0, "mallet", 0.85)
+            .macro_value(0, "click", 0.4)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::Transpose, 12.0) // glockenspiel parts sound an octave up
+            .part(0, Pp::SendReverb, 0.2),
+        Preset::init("Celesta Box")
+            .engine(0, Vibes)
+            .macro_value(0, "bar", 1.0)
+            .macro_value(0, "mallet", 0.2)
+            .macro_value(0, "overtones", 0.2)
+            .macro_value(0, "ring", 1.5)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::Transpose, 12.0)
             .part(0, Pp::SendReverb, 0.2),
         Preset::init("Bass + Pad")
             .engine(0, Analog)

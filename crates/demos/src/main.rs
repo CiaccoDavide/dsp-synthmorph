@@ -149,6 +149,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "lute-stop", preset: "Lute Stop", phrase: "lead" },
     Sample { stem: "buff-pizzicato", preset: "Buff Pizzicato", phrase: "bass" },
     Sample { stem: "sixties-pop", preset: "Sixties Pop", phrase: "chords" },
+    Sample { stem: "ballad-vibes", preset: "Ballad Vibes", phrase: "chords" },
+    Sample { stem: "dry-vibes", preset: "Dry Vibes", phrase: "lead" },
+    Sample { stem: "slow-motor", preset: "Slow Motor", phrase: "chords" },
+    Sample { stem: "glockenspiel", preset: "Glockenspiel", phrase: "arp" },
+    Sample { stem: "celesta-box", preset: "Celesta Box", phrase: "arp" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

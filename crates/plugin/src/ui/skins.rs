@@ -485,6 +485,20 @@ const QUILL: Skin = Skin {
     live: None,
 };
 
+/// Vibe: a concert vibraphone. A dark frame, brushed-aluminium grain, champagne-gold
+/// caps like the anodised bars, and a row of round tube ends along the bottom.
+const VIBE: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x23262b), rgb(0x16181c)),
+    border: rgb(0x5b5e64),
+    title: rgb(0xf1ece1),
+    label: rgb(0xe3ddd0),
+    value: rgb(0xd6bf8a),
+    accent: rgb(0xd9b878),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0xc9ab6a), rim: rgb(0x8d8f94), pointer: rgb(0x1c1c1e), track: rgb(0x34373d), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grain(rgb(0x2c3036)), Ornament::Stripe { color: rgb(0x8d8f94), y: -10.0, h: 4.0 }],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -508,6 +522,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Piano => &HAMMER,
         EngineKind::Clav => &SNAP,
         EngineKind::Harpsi => &QUILL,
+        EngineKind::Vibes => &VIBE,
     }
 }
 
