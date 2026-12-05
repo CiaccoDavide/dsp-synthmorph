@@ -8,6 +8,7 @@
 use crate::engine::{EngineInfo, Instrument, MACROS};
 
 pub mod analog;
+pub mod fm;
 pub mod sine;
 
 /// The engines, in parameter order. Append only.
@@ -16,10 +17,11 @@ pub enum EngineKind {
     #[default]
     Sine,
     Analog,
+    Fm,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 2] = [EngineKind::Sine, EngineKind::Analog];
+    pub const ALL: [EngineKind; 3] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm];
 
     pub fn index(self) -> usize {
         self as usize
@@ -33,6 +35,7 @@ impl EngineKind {
         match self {
             EngineKind::Sine => &sine::INFO,
             EngineKind::Analog => &analog::INFO,
+            EngineKind::Fm => &fm::INFO,
         }
     }
 
@@ -54,11 +57,12 @@ impl EngineKind {
 pub struct EngineBank {
     sine: sine::Sine,
     analog: analog::Analog,
+    fm: fm::Fm,
 }
 
 impl EngineBank {
     pub fn new(sample_rate: f32, max_block: usize) -> Self {
-        let mut b = Self { sine: sine::Sine::default(), analog: analog::Analog::default() };
+        let mut b = Self { sine: sine::Sine::default(), analog: analog::Analog::default(), fm: fm::Fm::default() };
         b.reset(sample_rate, max_block);
         b
     }
@@ -73,6 +77,7 @@ impl EngineBank {
         match kind {
             EngineKind::Sine => &mut self.sine,
             EngineKind::Analog => &mut self.analog,
+            EngineKind::Fm => &mut self.fm,
         }
     }
 }

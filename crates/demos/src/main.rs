@@ -56,6 +56,12 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "echo-pluck", preset: "Echo Pluck", phrase: "arp" },
     Sample { stem: "space-pad", preset: "Space Pad", phrase: "chords" },
     Sample { stem: "chorus-keys", preset: "Chorus Keys", phrase: "chords" },
+    Sample { stem: "glass-ep", preset: "Glass EP", phrase: "dynamics" },
+    Sample { stem: "tubular-bell", preset: "Tubular Bell", phrase: "lead" },
+    Sample { stem: "fm-slap-bass", preset: "FM Slap Bass", phrase: "bass" },
+    Sample { stem: "marimba", preset: "Marimba", phrase: "arp" },
+    Sample { stem: "crystal-pad", preset: "Crystal Pad", phrase: "chords" },
+    Sample { stem: "metal-clang", preset: "Metal Clang", phrase: "arp" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

@@ -27,30 +27,35 @@ The classic 1980s digital FM sound, in the spirit of four-operator FM synths suc
 - **Phase:** phases are in cycles (f32), wrapped every sample. Phase modulation, not true FM, so pitch never drifts.
 
 ## Controls (macros, at most 16)
+Built as decided in D41 (the user's answers to this spec's open questions).
+
 | # | id | Name | Range | Default | Unit | Curve | What it does |
 |---|----|------|-------|---------|------|-------|--------------|
 | 1 | algo | Algorithm | 1–8 | 1 | | choice | which operators modulate which (see above) |
-| 2 | ratio1 | Ratio 1 | 0.5–16 | 1 | × | choice (0.5, 1, 2 … 16) | op 1 frequency as a multiple of the note |
+| 2 | ratio1 | Ratio 1 | 0.5–16 | 1 | × | choice | op 1 frequency as a multiple of the note |
 | 3 | ratio2 | Ratio 2 | 0.5–16 | 1 | × | choice | op 2 frequency |
 | 4 | ratio3 | Ratio 3 | 0.5–16 | 2 | × | choice | op 3 frequency |
-| 5 | ratio4 | Ratio 4 | 0.5–16 | 1 | × | choice | op 4 frequency |
+| 5 | ratio4 | Ratio 4 | 0.5–16 | 1 | × | choice | op 4 frequency (with Op 4 fixed: × 400 Hz) |
 | 6 | level2 | Level 2 | 0–1 | 0.5 | % | linear | op 2 output: index when it modulates, loudness when it's a carrier |
 | 7 | level3 | Level 3 | 0–1 | 0.5 | % | linear | op 3 output |
 | 8 | level4 | Level 4 | 0–1 | 0.3 | % | linear | op 4 output |
-| 9 | feedback | Feedback | 0–1 | 0 | % | linear | op 4 self-modulation: from sine to saw-like to noisy |
-| 10 | detune | Detune | −20–20 | 3 | ct | linear | detunes op 2 and op 4 against the note: chorus and beating |
-| 11 | mdecay | Mod decay | 0.01–10 | 0.6 | s | log | how fast the modulators fade after the attack |
-| 12 | msustain | Mod sustain | 0–1 | 0.3 | % | linear | the modulator level held while the key is down |
-| 13 | mrelease | Mod release | 0.01–5 | 0.3 | s | log | how fast the modulators fade after key-up |
-| 14 | veldepth | Vel → bright | 0–1 | 0.5 | % | linear | harder notes push the modulators higher (brighter) |
-| 15 | keyscale | Key scaling | 0–1 | 0.3 | % | linear | high notes get less modulation, so they don't get harsh |
+| 9 | feedback | Feedback | 0–1 | 0 | % | linear | op 4 self-modulation (up to 0.6 cycles): sine, saw-like, noisy |
+| 10 | fine2 | Fine 2 | −50–50 | 0 | ct | linear | op 2 fine tuning |
+| 11 | fine3 | Fine 3 | −50–50 | 0 | ct | linear | op 3 fine tuning |
+| 12 | fine4 | Fine 4 | −50–50 | 0 | ct | linear | op 4 fine tuning |
+| 13 | mdecay | M.Decay | 0.01–10 | 0.6 | s | log | how fast the modulators fade after the attack, and after key-up |
+| 14 | msustain | M.Sustain | 0–1 | 0.3 | % | linear | the modulator level held while the key is down |
+| 15 | cdecay | C.Decay | 0.05–30 | 30 (holds) | s | log | the carriers other than op 1 fade to −60 dB in this time |
+| 16 | fixed | Op 4 fixed | Off, On | Off | | choice | op 4 ignores the key and plays Ratio 4 × 400 Hz |
 
 **Ratio choice list:** 0.5, 1, 1.41, 2, 2.82, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16. The two irrational values give bell-like inharmonics.
+
+**Velocity and key scaling** are matrix routes in presets (Velocity → Level 4, Key → Level 2), not knobs.
 
 ## Per-voice behaviour
 - **Note start:** all four phases reset to 0 for a repeatable attack. The modulator envelope restarts from 0, with no click because attack is instantaneous on the index, not on the audio level.
 - **Note release:** `release` releases the modulator envelope (Mod release).
-- **Velocity:** besides loudness, Vel → bright scales every modulator level by `1 − depth + depth × velocity`.
+- **Velocity:** besides loudness, presets route Velocity to the modulator levels in the matrix (harder notes are brighter).
 - **Pitch:** follows the keyboard. There is no fixed-frequency mode at first (open question).
 
 ## Polyphony and CPU
@@ -76,6 +81,4 @@ The classic 1980s digital FM sound, in the spirit of four-operator FM synths suc
 - **Repeats:** 16 fast repeats of one note show no DC step at the start (max step under the standard click threshold).
 
 ## Open questions
-- Add a fixed-frequency mode for op 4 (for noise-like percussion)? It would take one more macro.
-- Do the ratios need a fine control each, or is the single Detune enough?
-- Should the carriers get their own decay to imitate per-operator envelopes, or is the part's ADSR enough?
+- None left: the three in the first draft were answered (D41).

@@ -43,6 +43,12 @@ DESCRIPTIONS = {
     "Echo Pluck": "A pluck through a dotted-eighth ping-pong delay that feeds the reverb.",
     "Space Pad": "Slow detuned saws, widened by the chorus, in a long dark hall.",
     "Chorus Keys": "Soft sine keys through the chorus, in a small room.",
+    "Glass EP": "The 1980s FM electric piano: a round body pair and a 14:1 tine pair. Harder notes ring the tine.",
+    "Tubular Bell": "An inharmonic 1 : 3.5 bell whose upper partial fades before the body (C.Decay).",
+    "FM Slap Bass": "A bright, slapped attack that drops to a round low end; Mono.",
+    "Marimba": "A 1 : 4 mallet: a short, woody tick over a quickly fading tone.",
+    "Crystal Pad": "Four slightly detuned sines side by side (algorithm 8), slow and wide, through chorus and reverb.",
+    "Metal Clang": "Operator 4 fixed at 1128 Hz over three carriers: the same metallic clang on every key.",
     "Bass + Pad": "A split with a layer: an Analog bass below C4; above it a chorused saw pad and a sine bell an octave up.",
     "Velocity Keys": "A velocity layer: soft notes play sine keys, notes at velocity 90 and up an Analog brass stab.",
 }

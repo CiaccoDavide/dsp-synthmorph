@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Analog, Sine};
+    use EngineKind::{Analog, Fm, Sine};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -496,6 +496,138 @@ pub fn factory() -> Vec<Preset> {
             .with(P::Global(Gp::ReverbLevel), 0.4),
         // a split with a layer: a mono Analog bass below C4; above it a chorused saw pad
         // and a sine bell an octave up, both on every key, in a room
+        // Opal (FM): the 1980s electric piano, a 1:1 body pair and a 14:1 tine pair
+        Preset::init("Glass EP")
+            .engine(0, Fm)
+            .macro_value(0, "algo", 4.0) // 5: two pairs
+            .macro_value(0, "ratio1", 1.0)
+            .macro_value(0, "ratio2", 1.0)
+            .macro_value(0, "ratio3", 1.0)
+            .macro_value(0, "ratio4", 16.0) // 14x: the tine
+            .macro_value(0, "level2", 0.22)
+            .macro_value(0, "level3", 0.55)
+            .macro_value(0, "level4", 0.3)
+            .macro_value(0, "fine2", 3.0)
+            .macro_value(0, "fine3", -4.0)
+            .macro_value(0, "mdecay", 0.9)
+            .macro_value(0, "msustain", 0.08)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Decay, 3.0)
+            .part(0, Pp::Sustain, 0.3)
+            .part(0, Pp::Release, 0.4)
+            .part(0, Pp::Level, -11.0)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 8.0) // -> Level 4: harder notes ring the tine
+            .part(0, Pp::route(0, 2), 0.35)
+            .part(0, Pp::route(1, 0), 1.0) // Velocity
+            .part(0, Pp::route(1, 1), 6.0) // -> Level 2
+            .part(0, Pp::route(1, 2), 0.2)
+            .part(0, Pp::SendChorus, 0.3),
+        // Opal: an inharmonic 1 : 3.5 bell whose upper partial fades first
+        Preset::init("Tubular Bell")
+            .engine(0, Fm)
+            .macro_value(0, "algo", 4.0)
+            .macro_value(0, "ratio1", 1.0)
+            .macro_value(0, "ratio2", 6.0) // 3.5x
+            .macro_value(0, "ratio3", 7.0) // 4x
+            .macro_value(0, "ratio4", 2.0) // 1.41x
+            .macro_value(0, "level2", 0.32)
+            .macro_value(0, "level3", 0.5)
+            .macro_value(0, "level4", 0.25)
+            .macro_value(0, "mdecay", 4.0)
+            .macro_value(0, "msustain", 0.0)
+            .macro_value(0, "cdecay", 1.5)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 6.0)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.35)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Opal: a bright pluck that drops to a round low end
+        Preset::init("FM Slap Bass")
+            .engine(0, Fm)
+            .macro_value(0, "algo", 2.0) // 3: (2 + (4 > 3)) > 1
+            .macro_value(0, "ratio1", 1.0)
+            .macro_value(0, "ratio2", 1.0)
+            .macro_value(0, "ratio3", 5.0) // 3x
+            .macro_value(0, "ratio4", 10.0) // 7x
+            .macro_value(0, "level2", 0.45)
+            .macro_value(0, "level3", 0.25)
+            .macro_value(0, "level4", 0.2)
+            .macro_value(0, "feedback", 0.2)
+            .macro_value(0, "mdecay", 0.15)
+            .macro_value(0, "msustain", 0.12)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 0.6)
+            .part(0, Pp::Sustain, 0.5)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 6.0) // -> Level 2: harder slaps are brighter
+            .part(0, Pp::route(0, 2), 0.3),
+        // Opal: a 1 : 4 mallet with a very short modulator decay
+        Preset::init("Marimba")
+            .engine(0, Fm)
+            .macro_value(0, "algo", 4.0)
+            .macro_value(0, "ratio1", 1.0)
+            .macro_value(0, "ratio2", 7.0) // 4x
+            .macro_value(0, "ratio3", 7.0) // 4x, heard briefly
+            .macro_value(0, "level2", 0.3)
+            .macro_value(0, "level3", 0.2)
+            .macro_value(0, "level4", 0.0)
+            .macro_value(0, "mdecay", 0.08)
+            .macro_value(0, "msustain", 0.0)
+            .macro_value(0, "cdecay", 0.15)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 0.9)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -6.0),
+        // Opal: four detuned sines side by side, slow and wide
+        Preset::init("Crystal Pad")
+            .engine(0, Fm)
+            .macro_value(0, "algo", 7.0) // 8: all carriers
+            .macro_value(0, "ratio1", 1.0)
+            .macro_value(0, "ratio2", 3.0) // 2x
+            .macro_value(0, "ratio3", 5.0) // 3x
+            .macro_value(0, "ratio4", 7.0) // 4x
+            .macro_value(0, "level2", 0.4)
+            .macro_value(0, "level3", 0.22)
+            .macro_value(0, "level4", 0.15)
+            .macro_value(0, "feedback", 0.15)
+            .macro_value(0, "fine2", 6.0)
+            .macro_value(0, "fine3", -5.0)
+            .macro_value(0, "fine4", 4.0)
+            .part(0, Pp::Attack, 0.8)
+            .part(0, Pp::Decay, 1.0)
+            .part(0, Pp::Sustain, 0.9)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -13.0)
+            .part(0, Pp::SendChorus, 0.5)
+            .part(0, Pp::SendReverb, 0.4)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Opal: op 4 fixed at 1128 Hz over three carriers: a metallic clang on every key
+        Preset::init("Metal Clang")
+            .engine(0, Fm)
+            .macro_value(0, "algo", 5.0) // 6: 4 > (1 + 2 + 3)
+            .macro_value(0, "ratio1", 1.0)
+            .macro_value(0, "ratio2", 2.0) // 1.41x
+            .macro_value(0, "ratio3", 4.0) // 2.82x
+            .macro_value(0, "ratio4", 4.0) // fixed: 2.82 x 400 Hz
+            .macro_value(0, "fixed", 1.0)
+            .macro_value(0, "level2", 0.4)
+            .macro_value(0, "level3", 0.3)
+            .macro_value(0, "level4", 0.45)
+            .macro_value(0, "feedback", 0.3)
+            .macro_value(0, "mdecay", 0.4)
+            .macro_value(0, "msustain", 0.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 1.2)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -8.0),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

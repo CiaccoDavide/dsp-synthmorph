@@ -26,6 +26,7 @@ shot parts         --demo split --preset "Bass + Pad" --card Parts
 shot spectrogram   --demo split --preset "Bass + Pad" --part-colours --card Spectrogram
 shot engine-sine   --demo chords --preset "Soft Organ" --card Engine
 shot engine-analog --demo lead --preset "Saw Lead" --card Engine
+shot engine-fm     --demo dynamics --preset "Glass EP" --card Engine
 shot voice         --demo lead --preset "Saw Lead" --card Voice
 shot part          --demo split --preset "Bass + Pad" --card Part
 shot range         --demo split --preset "Bass + Pad" --card Range

@@ -14,7 +14,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 |---|---|---|---|---|---|
 | Sine | `sine` | placeholder | (none) | (none) | in the skeleton |
 | Analog | `analog` | reference | (in the plan) | `docs/plans/phase-5-analog-engine.md` | done (phase 5), `engines/analog.rs` |
-| Opal | `fm` | classic: four-operator FM | `fm.md` | `docs/plans/engine-fm.md` | spec drafted |
+| Opal | `fm` | classic: four-operator FM | `fm.md` | `docs/plans/engine-fm.md` | done, `engines/fm.rs` |
 | Squelch | `acid` | classic: acid bassline | `acid.md` | `docs/plans/engine-acid.md` | spec drafted |
 | Drawbar | `organ` | classic: tonewheel organ | `organ.md` | `docs/plans/engine-organ.md` | spec drafted |
 | Tine | `epiano` | classic: electric piano | `epiano.md` | `docs/plans/engine-epiano.md` | spec drafted |

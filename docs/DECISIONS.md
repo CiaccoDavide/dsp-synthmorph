@@ -262,3 +262,13 @@ Short records of choices another agent might otherwise re-open. Newest last. For
 ## D40. The first engine that needs a demo phrase adds it
 - **What:** a phrase planned by one engine (such as `beat`, `drone`, `hits` or `solo`) is added by whichever engine needs it first, as its spec describes it, with its test in `demo.rs`. Later engines reuse it.
 - **Why:** engines are built in any order. The user chose this over adding phrases ahead of time and over stand-in phrases.
+
+## D41. Opal: 16 knobs, fine per operator, carrier decay, a fixed op 4
+- **What:** Opal's macros, in stored order: Algorithm, Ratio 1–4, Level 2–4, Feedback, Fine 2–4, M.Decay, M.Sustain, C.Decay, Op 4 fixed.
+- **Why:** the spec had 15 knobs (one Detune, Mod decay/sustain/release, Vel → bright, Key scaling). The user asked for fine tuning on each operator, a carrier decay and a fixed-frequency op 4, which came to 20. The user chose to keep Mod decay and sustain and drop Mod release (M.Decay also sets the release), Vel → bright and Key scaling: presets do those with matrix routes onto the levels (Velocity → Level 4 in Glass EP). Op 1 has no fine knob: it is the pitch reference.
+- **Details:**
+  - **Index:** a modulator at full level is 4π radians (2 cycles). Op 4's feedback tops out at 0.6 cycles: a sine at 0, saw-like near 0.25, noisy at the top. At 0.8 the tone broke into noise with energy below 20 Hz only 17 dB down.
+  - **Op 4 fixed** reads Ratio 4 as a multiple of 400 Hz (200 Hz to 6.4 kHz), with Fine 4 still applied.
+  - **C.Decay** reaches −60 dB in its time; the top of its range (30 s) holds. Op 1 never decays: the part's envelope shapes it.
+  - **Level:** the carriers' sum is normalised to at most 1, so algorithm 8 at full levels stays at the same peak as one carrier.
+  - **DC:** a two-pole 10 Hz high-pass on the output. One pole at 5 Hz left a detuned 1:1 pair's sub-audio wobble only 23 dB down; two at 10 Hz take it below −40 dB and cost about 1 dB at 27.5 Hz.

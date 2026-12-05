@@ -2,6 +2,10 @@
 
 All notable changes to Synthmorph. Parameter ids are append-only, so projects and presets saved by an earlier version load in a later one.
 
+## Unreleased
+
+- **Opal**, a four-operator FM engine: eight algorithms, feedback on operator 4, fine tuning on operators 2 to 4, one envelope for the modulators (M.Decay, M.Sustain), a decay for the carriers other than operator 1 (C.Decay), and a fixed-frequency mode for operator 4. Six presets: Glass EP, Tubular Bell, FM Slap Bass, Marimba, Crystal Pad and Metal Clang.
+
 ## 1.0.0 (2026-12-04)
 
 The first release.
