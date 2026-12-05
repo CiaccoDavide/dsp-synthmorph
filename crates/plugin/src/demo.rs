@@ -4,7 +4,7 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 14] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk"];
+pub const PHRASES: [&str; 15] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -258,6 +258,33 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                 }
             }
         }
+        // a wind player's line at 80 BPM: eight notes over two bars, mostly slurred
+        // (each key overlaps the next, so a mono part glides into it), two re-tongued
+        // (a short gap first) and a last note held for 2 s
+        "breaths" => {
+            // (beat, note, length in beats, re-tongued)
+            let line: [(f32, u8, f32, bool); 8] = [
+                (0.0, 74, 1.0, false),
+                (1.0, 76, 0.5, false),
+                (1.5, 78, 0.5, false),
+                (2.0, 79, 1.5, false),
+                (3.5, 78, 0.5, true),
+                (4.0, 76, 1.0, false),
+                (5.0, 74, 0.5, true),
+                (5.5, 71, 2.0 / 0.75, false),
+            ];
+            let beat = 60.0 / 80.0;
+            for (k, &(at, n, len, _)) in line.iter().enumerate() {
+                // a slurred key lets go just after the next one goes down; before a
+                // re-tongued note it lets go a little early
+                let end = match line.get(k + 1) {
+                    Some(&(_, _, _, true)) => len * beat - 0.08,
+                    Some(_) => len * beat + 0.03,
+                    None => len * beat,
+                };
+                note(&mut out, at * beat, end, n, 0.7 + 0.05 * (k % 3) as f32);
+            }
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -273,6 +300,7 @@ pub fn tempo(name: &str) -> f32 {
         "acid" => 130.0,
         "beat" => 110.0,
         "funk" => 100.0,
+        "breaths" => 80.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths
@@ -354,6 +382,24 @@ mod tests {
                 held -= 1;
             }
         }
+    }
+
+    #[test]
+    fn the_breaths_phrase_slurs_most_notes_tongues_two_and_holds_the_last() {
+        let p = phrase("breaths").unwrap();
+        let mut notes: Vec<(f32, f32)> = Vec::new();
+        for (i, e) in p.iter().enumerate() {
+            if let Msg::NoteOn { note, .. } = e.1 {
+                let end = p[i..].iter().find(|f| matches!(f.1, Msg::NoteOff { note: m, .. } if m == note)).unwrap().0;
+                notes.push((e.0, end));
+            }
+        }
+        assert_eq!(notes.len(), 8);
+        let slurred = notes.windows(2).filter(|w| w[0].1 > w[1].0).count();
+        let tongued = notes.windows(2).filter(|w| w[0].1 < w[1].0).count();
+        assert!(slurred >= 5 && tongued == 2, "{slurred} slurred, {tongued} tongued");
+        let last = notes.last().unwrap();
+        assert!(last.1 - last.0 >= 2.0, "the last note lasts {:.2} s", last.1 - last.0);
     }
 
     #[test]

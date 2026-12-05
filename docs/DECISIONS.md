@@ -502,3 +502,15 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **The glockenspiel has no tube:** Tube does nothing on Glock.
   - **"Depth" and "Spread" for the spec's "Motor depth" and "Motor spread":** the longer labels did not fit their knobs; the tooltips name the motor.
   - **The centre strike:** antisymmetric modes (the 4× and 2.76× partials on Vibes, the 2nd and 4th modes on Glock) are weighted by cos(π/2 · Strike), the others lose up to 30 % (the fundamental is untouched).
+
+## D63. Breath: pressure and the wheel through the matrix, no sax yet, and an overblow aimed at the next register
+- **What:** Breath (`wind`), waveguide winds: Flute, Clarinet and Pan pipe. The user chose that **pressure through the matrix is enough** (no separate breath-controller input: CC 2 can be routed later), to **leave vibrato to the wheel and the LFO** (no built-in vibrato), and to add **the saxophone's conical bore later**.
+- **Details:**
+  - **The jet needs a DC blocker inside the loop:** without it the flute settled on a fixed point and never spoke. The jet is a delay of the pipe's DC-free signal, gain −2.5, offset by 0.4 × Lip, clamped at the cubic's peak.
+  - **Overblow sets the jet to half a period of the next register:** the jet's delay is period × 0.5 / (1 + Overblow) on the flute and period × 0.5 / (1 + 2 × Overblow) on the stopped pan pipe. At Overblow 1 the octave (flute) or the third harmonic (pan pipe) is driven exactly as the fundamental was, so it lands in tune; on the way the pitch sags flat before it jumps, as on a real pipe. Shortening the jet by a fixed ratio landed the pan pipe 155 cents flat.
+  - **A measured jet lag:** the jet pulls the note sharp, so 0.7 sample (flute) and 1.0 − 0.0001 × Hz (pan pipe) is given back to the bore; the default breath plays within 5 cents from note 50 to 96.
+  - **The flute's 2nd harmonic comes from its mouth:** the bore alone gave h2 30 dB under h1. The output adds the jet's flow and a square term (3.6 × (0.3 + Lip) × loop² / breath), so h2 sits about 15 dB under h1; dividing by the breath keeps it from growing with the square of a hard blow (a lopsided wave the limiter turned into DC).
+  - **The clarinet's breath follows a square root:** its reed speaks in a narrow band of pressure, so Breath walks it on a √ curve at 0.9 × full pressure; at full pressure it choked.
+  - **The register vent fades out from 600 to 840 Hz:** above that the twelfth is too damped to take over, and the vent only choked the note.
+  - **The pan pipe and clarinet output the bore's end; the DC blocker comes before the limiter.**
+  - **The spec's Legato with a short glide:** the legato presets glide 30–50 ms on slurs only (Glide mode Legato).

@@ -32,6 +32,7 @@ pub mod swarm;
 pub mod vector;
 pub mod vibes;
 pub mod wavetable;
+pub mod wind;
 
 /// The engines, in parameter order. Append only.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -59,10 +60,11 @@ pub enum EngineKind {
     Clav,
     Harpsi,
     Vibes,
+    Wind,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 22] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes];
+    pub const ALL: [EngineKind; 23] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind];
 
     pub fn index(self) -> usize {
         self as usize
@@ -96,6 +98,7 @@ impl EngineKind {
             EngineKind::Clav => &clav::INFO,
             EngineKind::Harpsi => &harpsi::INFO,
             EngineKind::Vibes => &vibes::INFO,
+            EngineKind::Wind => &wind::INFO,
         }
     }
 
@@ -137,6 +140,7 @@ pub struct EngineBank {
     clav: clav::Snap,
     harpsi: harpsi::Quill,
     vibes: vibes::Vibe,
+    wind: wind::Breath,
 }
 
 impl EngineBank {
@@ -160,6 +164,7 @@ impl EngineBank {
             clav: clav::Snap::default(),
             harpsi: harpsi::Quill::default(),
             vibes: vibes::Vibe::default(),
+            wind: wind::Breath::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -195,6 +200,7 @@ impl EngineBank {
             EngineKind::Clav => &mut self.clav,
             EngineKind::Harpsi => &mut self.harpsi,
             EngineKind::Vibes => &mut self.vibes,
+            EngineKind::Wind => &mut self.wind,
         }
     }
 
@@ -223,6 +229,7 @@ impl EngineBank {
             EngineKind::Clav => &self.clav,
             EngineKind::Harpsi => &self.harpsi,
             EngineKind::Vibes => &self.vibes,
+            EngineKind::Wind => &self.wind,
         }
     }
 }

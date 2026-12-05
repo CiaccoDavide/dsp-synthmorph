@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Vibes, Wavetable};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Vibes, Wavetable, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -2029,6 +2029,103 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Level, -9.0)
             .part(0, Pp::Transpose, 12.0)
             .part(0, Pp::SendReverb, 0.2),
+        // Breath: blown waveguide flute, clarinet and pan pipe. The part's release
+        // outlasts Blow-off, so the breath, not the amp, ends each note.
+        Preset::init("Concert Flute")
+            .engine(0, Wind)
+            .macro_value(0, "breath", 0.65)
+            .macro_value(0, "air", 0.15)
+            .macro_value(0, "tongue", 0.35)
+            .macro_value(0, "lip", 0.4)
+            .macro_value(0, "bore", 0.55)
+            .part(0, Pp::Mode, 2.0) // Legato: slurred notes are not tongued again
+            .part(0, Pp::Glide, 0.03)
+            .part(0, Pp::GlideMode, 1.0) // only slurs glide
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::lfo(0, 1), 5.0)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 2.0) // -> Breath: a breath vibrato
+            .part(0, Pp::route(0, 2), 0.06)
+            .part(0, Pp::route(1, 0), 4.0) // Pressure
+            .part(0, Pp::route(1, 1), 2.0) // -> Breath
+            .part(0, Pp::route(1, 2), 0.3)
+            .part(0, Pp::SendReverb, 0.3),
+        Preset::init("Low Clarinet")
+            .engine(0, Wind)
+            .macro_value(0, "model", 1.0)
+            .macro_value(0, "breath", 0.7)
+            .macro_value(0, "blowin", 0.015)
+            .macro_value(0, "air", 0.1)
+            .macro_value(0, "lip", 0.4)
+            .macro_value(0, "bore", 0.4)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.03)
+            .part(0, Pp::GlideMode, 1.0) // only slurs glide
+            .part(0, Pp::Transpose, -12.0) // down in the woody low register
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::route(0, 0), 4.0) // Pressure
+            .part(0, Pp::route(0, 1), 2.0) // -> Breath
+            .part(0, Pp::route(0, 2), 0.3)
+            .part(0, Pp::SendReverb, 0.25),
+        Preset::init("Pan Pipes")
+            .engine(0, Wind)
+            .macro_value(0, "model", 2.0)
+            .macro_value(0, "air", 0.45)
+            .macro_value(0, "tongue", 0.6)
+            .macro_value(0, "lip", 0.6)
+            .macro_value(0, "bore", 0.6)
+            .part(0, Pp::Mode, 1.0) // Mono: every note is blown anew
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::SendReverb, 0.4),
+        Preset::init("Shakuhachi Air")
+            .engine(0, Wind)
+            .macro_value(0, "breath", 0.55)
+            .macro_value(0, "blowin", 0.15)
+            .macro_value(0, "blowoff", 0.2)
+            .macro_value(0, "air", 0.7)
+            .macro_value(0, "tongue", 0.1)
+            .macro_value(0, "lip", 0.8)
+            .macro_value(0, "bore", 0.3)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.05)
+            .part(0, Pp::GlideMode, 1.0) // only slurs glide
+            .part(0, Pp::Transpose, -12.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.35)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::lfo(0, 1), 4.5)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 2.0) // -> Breath
+            .part(0, Pp::route(0, 2), 0.08)
+            .part(0, Pp::route(1, 0), 3.0) // Wheel
+            .part(0, Pp::route(1, 1), 8.0) // -> Overblow: push up the wheel to jump the octave
+            .part(0, Pp::route(1, 2), 1.0)
+            .part(0, Pp::SendReverb, 0.45),
+        Preset::init("Breath Pad")
+            .engine(0, Wind)
+            .macro_value(0, "breath", 0.55)
+            .macro_value(0, "blowin", 0.6)
+            .macro_value(0, "blowoff", 0.6)
+            .macro_value(0, "air", 0.3)
+            .macro_value(0, "tongue", 0.0)
+            .macro_value(0, "bore", 0.35)
+            .part(0, Pp::Voices, 8.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.8)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendChorus, 0.6)
+            .part(0, Pp::SendReverb, 0.4),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

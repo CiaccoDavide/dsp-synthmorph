@@ -499,6 +499,20 @@ const VIBE: Skin = Skin {
     live: None,
 };
 
+/// Breath: a wooden wind instrument. Dark grenadilla grain, silver keywork caps with a
+/// pale ring like the pads, and a silver band.
+const BREATH: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x2a1d18), rgb(0x1a1210)),
+    border: rgb(0x6a5a50),
+    title: rgb(0xf2ebe4),
+    label: rgb(0xe6ddd4),
+    value: rgb(0xc8c4c0),
+    accent: rgb(0xd8dde2),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0xc9cdd2), rim: rgb(0x7d736c), pointer: rgb(0x221816), track: rgb(0x3a2a24), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grain(rgb(0x33241e)), Ornament::Stripe { color: rgb(0xb9bec4), y: 27.0, h: 2.0 }],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -523,6 +537,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Clav => &SNAP,
         EngineKind::Harpsi => &QUILL,
         EngineKind::Vibes => &VIBE,
+        EngineKind::Wind => &BREATH,
     }
 }
 

@@ -34,7 +34,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Snap | `clav` | classic: clavinet | `clav.md` | `docs/plans/engine-clav.md` | done, `engines/clav.rs` |
 | Quill | `harpsi` | classic: harpsichord | `harpsi.md` | `docs/plans/engine-harpsi.md` | done, `engines/harpsi.rs` |
 | Vibe | `vibes` | classic: vibraphone and glockenspiel | `vibes.md` | `docs/plans/engine-vibes.md` | done, `engines/vibes.rs` |
-| Breath | `wind` | classic: waveguide flute and clarinet | `wind.md` | `docs/plans/engine-wind.md` | spec drafted |
+| Breath | `wind` | classic: waveguide flute and clarinet | `wind.md` | `docs/plans/engine-wind.md` | done, `engines/wind.rs` |
 | Bow | `bowed` | classic: bowed string waveguide | `bowed.md` | `docs/plans/engine-bowed.md` | spec drafted |
 | Fold | `west` | classic: west-coast complex oscillator | `west.md` | `docs/plans/engine-west.md` | spec drafted |
 | Rip | `sync` | classic: hard-sync lead | `sync.md` | `docs/plans/engine-sync.md` | spec drafted |
@@ -111,3 +111,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Snap (`clav`)
 - Quill (`harpsi`)
 - Vibe (`vibes`)
+- Breath (`wind`)
