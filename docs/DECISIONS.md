@@ -282,3 +282,15 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Stiffness** is four first-order all-passes whose corner moves from 256 × f0 down to 4 × f0 (it stops at a quarter of the sample rate, so the top notes lose it). At full, a mid note's 10th partial is about 340 cents sharp.
   - **Detune** is read at note start: the second string runs only when it is above zero then (half the cost otherwise). The two strings are spread slightly left and right.
   - **Pitch bend:** when the delay length changes by a sample, the fractional all-pass is re-seeded so the output stays continuous. The engine outputs the all-pass's output, not the raw tap, which would skip a sample.
+
+## D43. Prism: 64 partials, velocity through the matrix, Freeze later
+- **What:** Prism has the spec's 13 knobs and at most 64 partials. Velocity brightens it only through a matrix route (Velocity → Tilt in Hollow Reed). A Freeze or resynthesis mode is a later idea with its own spec.
+- **Why:** the user chose all three (the spec's open questions). 128 partials would double the worst-case cost for low notes only; a built-in Vel → bright knob would duplicate the matrix (D26, D41).
+- **Details:**
+  - **Knob names** are shortened to fit the Engine card: Comb (Comb depth), Density, Shift, Fmt amt (Formant amount) and B.Decay (Bright decay). The ids are the spec's.
+  - **B.Decay** is the time the top partial takes to fall to the fundamental, at a steady rate in octaves (a straight line on the spectrogram). The spec's first idea, an exponential on the partial count, had half the partials gone after a tenth of the time. The top of the range (20 s) holds.
+  - **Level:** scaled by `1 / max(1.45 L2, 0.75 L1)` of the levels that hold still (tilt, odd/even, formant, partial count). Measured for partials starting at sine phase 0: a flat spectrum peaks at 0.73 L1, a saw-like one at 1.43 L2. The comb and B.Decay are left out, so they don't pump the level.
+  - **Comb:** notches are placed on log-frequency relative to 440 Hz (with no shift, one sits on A4), each `1 - depth × ((1 + cos θ) / 2)²`, so they stay put across the keyboard like a phaser.
+  - **Spread** leaves the fundamental centred; only partials 2 and up go left (odd) or right (even).
+  - **Drift** moves each partial along smooth random steps (cosine-interpolated, at Drift rate ± 30 % per partial), always within ± Drift cents.
+  - **Cost:** 16 voices at 32 partials are about 6 % of an M2 Pro core, at 64 about 11 %.

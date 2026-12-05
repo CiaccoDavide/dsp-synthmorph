@@ -3,6 +3,7 @@
 
 pub mod blep;
 pub mod ladder;
+pub mod partials;
 pub mod string;
 pub mod svf;
 

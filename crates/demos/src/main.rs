@@ -68,6 +68,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "koto", preset: "Koto", phrase: "lead" },
     Sample { stem: "muted-bass", preset: "Muted Bass", phrase: "bass" },
     Sample { stem: "kalimba", preset: "Kalimba", phrase: "arp" },
+    Sample { stem: "hollow-reed", preset: "Hollow Reed", phrase: "lead" },
+    Sample { stem: "glass-bells", preset: "Glass Bells", phrase: "arp" },
+    Sample { stem: "comb-sweep", preset: "Comb Sweep", phrase: "chords" },
+    Sample { stem: "shimmer-pad", preset: "Shimmer Pad", phrase: "chords" },
+    Sample { stem: "spectral-pluck", preset: "Spectral Pluck", phrase: "arp" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

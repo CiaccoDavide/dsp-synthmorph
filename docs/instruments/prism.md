@@ -18,7 +18,7 @@ An additive engine made for Synthmorph's spectrogram. Every control moves partia
   - **Odd/even:** balances odd against even partials (−1 odd only, 0 both, +1 even only).
   - **Comb:** a raised-cosine notch pattern over log-frequency. Comb depth sets how deep the notches are, Comb density how many per octave, and Comb shift moves them. Shift ramps continuously, so routing an LFO to it gives the phaser-like sweep.
   - **Formant:** one soft spectral peak at a fixed frequency (Formant Hz, width Formant Q). It stays put across the keyboard, so different notes get different colours, like a body.
-- **Brightness envelope:** a per-voice decay-only envelope lowers the number of audible partials over time (Bright decay), so plucks are possible.
+- **Brightness envelope:** the top partial falls at a steady rate in octaves and reaches the fundamental after B.Decay (D43), so plucks are possible.
 - **Drift:** each partial gets a slow, independent random pitch wobble (smoothed noise per partial, ±Drift cents). This makes pads shimmer.
 - **Efficiency:** amplitudes are computed per render call (32 samples) and ramped. Partials above Nyquist, or with an amplitude under −96 dB, are skipped. Sine generation uses a fast recursive oscillator per partial (`sin` and `cos` rotation), renormalised once per call.
 - **Stereo:** even and odd partials can be spread left and right (Spread).
@@ -30,12 +30,12 @@ An additive engine made for Synthmorph's spectrogram. Every control moves partia
 | 2 | tilt | Tilt | 0–3 | 1 | | linear | the slope of the spectrum: buzzy, saw-like, dark |
 | 3 | oddeven | Odd/Even | −1–1 | 0 | | linear | odd partials only (hollow), both, or even only |
 | 4 | stretch | Stretch | −0.1–0.1 | 0 | | linear | spreads partials apart (bell) or squeezes them (gong) |
-| 5 | combdepth | Comb depth | 0–1 | 0 | % | linear | how deep the moving notches are |
-| 6 | combdens | Comb density | 0.5–8 | 2 | /oct | log | notches per octave |
-| 7 | combshift | Comb shift | 0–1 | 0 | | linear | moves the notches; route an LFO here for sweeps |
+| 5 | combdepth | Comb | 0–1 | 0 | % | linear | how deep the moving notches are |
+| 6 | combdens | Density | 0.5–8 | 2 | /oct | log | notches per octave |
+| 7 | combshift | Shift | 0–1 | 0 | | linear | moves the notches; route an LFO here for sweeps |
 | 8 | formant | Formant | 200–5000 | 1200 | Hz | log | a fixed resonance peak, the same for every note |
-| 9 | formantq | Formant amt | 0–1 | 0 | % | linear | how strong the formant peak is |
-| 10 | brightdecay | Bright decay | 0.05–20 | 20 | s | log | how fast upper partials fade during the note (short = pluck) |
+| 9 | formantq | Fmt amt | 0–1 | 0 | % | linear | how strong the formant peak is |
+| 10 | brightdecay | B.Decay | 0.05–20 | 20 | s | log | how fast upper partials fade during the note (short = pluck) |
 | 11 | drift | Drift | 0–30 | 0 | ct | linear | each partial wanders a little in pitch: shimmer |
 | 12 | driftrate | Drift rate | 0.05–5 | 0.5 | Hz | log | how fast partials wander |
 | 13 | spread | Spread | 0–1 | 0 | % | linear | odd partials go left, even go right |
@@ -43,7 +43,7 @@ An additive engine made for Synthmorph's spectrogram. Every control moves partia
 ## Per-voice behaviour
 - **Note start:** every partial's phase is reset to 0, so the attack is clean and repeatable. Drift states are seeded from the voice slot and note, so each note shimmers differently. The brightness envelope starts.
 - **Note release:** nothing. The part's amp envelope ends it; the brightness envelope keeps running.
-- **Velocity:** none inside the engine; presets route velocity to Tilt in the matrix. (Open question: a built-in Vel → bright?)
+- **Velocity:** none inside the engine; presets route velocity to Tilt in the matrix (D43).
 - **Pitch:** follows the keyboard. Partial frequencies are updated per call from `ctx.note`.
 
 ## Polyphony and CPU
@@ -72,5 +72,4 @@ An additive engine made for Synthmorph's spectrogram. Every control moves partia
 - **CPU:** 16 voices of 64 partials, rendered offline in release, run faster than real time with a 3× margin (a check in the perf test, not a unit test).
 
 ## Open questions
-- Should a "Freeze" or resynthesis mode (partial amplitudes from a short analysis of the master output) be a later idea? It would be a separate plan.
-- Is 64 partials the right ceiling, or should Partials go to 128 for low notes?
+- None left: 64 partials, velocity through the matrix, and Freeze as a later idea (D43).

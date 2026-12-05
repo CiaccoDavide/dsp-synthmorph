@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Analog, Fm, Pluck, Sine};
+    use EngineKind::{Analog, Fm, Pluck, Prism, Sine};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -722,6 +722,88 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 0.5)
             .part(0, Pp::Level, -6.0)
             .part(0, Pp::SendReverb, 0.3),
+        // Prism: odd partials only through a fixed formant: clarinet-like
+        Preset::init("Hollow Reed")
+            .engine(0, Prism)
+            .macro_value(0, "partials", 32.0)
+            .macro_value(0, "oddeven", -1.0)
+            .macro_value(0, "tilt", 1.4)
+            .macro_value(0, "formant", 1500.0)
+            .macro_value(0, "formantq", 0.6)
+            .macro_value(0, "drift", 2.0)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.04)
+            .part(0, Pp::Attack, 0.04)
+            .part(0, Pp::Decay, 0.3)
+            .part(0, Pp::Sustain, 0.9)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 2.0) // -> Tilt: harder notes are brighter
+            .part(0, Pp::route(0, 2), -0.12)
+            .part(0, Pp::SendReverb, 0.25),
+        // Prism: stretched partials whose top closes as each bell rings
+        Preset::init("Glass Bells")
+            .engine(0, Prism)
+            .macro_value(0, "partials", 24.0)
+            .macro_value(0, "tilt", 0.8)
+            .macro_value(0, "stretch", 0.04)
+            .macro_value(0, "brightdecay", 1.5)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 2.5)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 1.2)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.35),
+        // Prism: a slow LFO slides the comb's notches through a bright pad
+        Preset::init("Comb Sweep")
+            .engine(0, Prism)
+            .macro_value(0, "partials", 48.0)
+            .macro_value(0, "tilt", 0.6)
+            .macro_value(0, "combdepth", 0.95)
+            .macro_value(0, "combdens", 1.2)
+            .macro_value(0, "combshift", 0.5)
+            .part(0, Pp::Attack, 0.4)
+            .part(0, Pp::Decay, 1.0)
+            .part(0, Pp::Sustain, 0.9)
+            .part(0, Pp::Release, 1.2)
+            .part(0, Pp::Level, -13.0)
+            .part(0, Pp::lfo(0, 0), 0.0) // Sine
+            .part(0, Pp::lfo(0, 1), 0.2) // Hz
+            .part(0, Pp::lfo(0, 3), 1.0) // Global: every note sweeps together
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 7.0) // -> Comb shift
+            .part(0, Pp::route(0, 2), 0.5)
+            .part(0, Pp::SendReverb, 0.3),
+        // Prism: 64 wandering partials, odd and even spread apart, slow and wide
+        Preset::init("Shimmer Pad")
+            .engine(0, Prism)
+            .macro_value(0, "partials", 64.0)
+            .macro_value(0, "tilt", 1.3)
+            .macro_value(0, "drift", 12.0)
+            .macro_value(0, "driftrate", 0.4)
+            .macro_value(0, "spread", 0.6)
+            .part(0, Pp::Attack, 1.2)
+            .part(0, Pp::Decay, 1.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -13.0)
+            .part(0, Pp::SendChorus, 0.3)
+            .part(0, Pp::SendReverb, 0.5)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Prism: a bright spectrum whose top closes in 300 ms: a pluck
+        Preset::init("Spectral Pluck")
+            .engine(0, Prism)
+            .macro_value(0, "partials", 40.0)
+            .macro_value(0, "tilt", 0.6)
+            .macro_value(0, "brightdecay", 0.3)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 0.8)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::SendDelay, 0.25)
+            .part(0, Pp::SendReverb, 0.2),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

@@ -6,7 +6,8 @@
 //! cargo test --release -p synth-core --test perf -- --ignored --nocapture
 //! ```
 //!
-//! The README's performance table comes from its output.
+//! The README's performance table comes from its output. Prism also gets a row at 64
+//! partials, and a check that 16 such voices run at least 3x faster than real time.
 
 use std::time::Instant;
 use synth_core::envelope::Adsr;
@@ -20,12 +21,18 @@ const BLOCKS: usize = 1_000;
 /// `parts` parts on `kind`, each holding `voices` notes, with or without the effects.
 /// Returns the median µs per block.
 fn cost(kind: EngineKind, parts: usize, voices: usize, fx: bool) -> f64 {
+    cost_with(kind, parts, voices, fx, |_| {})
+}
+
+/// The same with the engine's macros changed by `tweak` (normalized values).
+fn cost_with(kind: EngineKind, parts: usize, voices: usize, fx: bool, tweak: impl Fn(&mut [f32; 16])) -> f64 {
     let mut s = Settings::default();
     for (i, p) in s.parts.iter_mut().enumerate() {
         p.on = i < parts;
         p.channel = i as u8 + 1;
         p.engine = kind;
         p.macros = kind.default_macros();
+        tweak(&mut p.macros);
         p.voices = voices.max(1);
         p.amp = Adsr { attack: 0.005, decay: 0.1, sustain: 1.0, release: 0.3 };
         p.sends = if fx { [0.5; 3] } else { [0.0; 3] };
@@ -66,6 +73,12 @@ fn cost_per_block_for_every_engine() {
         let row = [cost(kind, 1, 1, false), cost(kind, 1, 8, false), cost(kind, 8, 16, false)];
         println!("| {} | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", kind.info().name, row[0], row[1], row[2], row[2] / budget * 100.0);
     }
+    // Prism at its most expensive: every partial on (Partials is its first macro)
+    let full = |m: &mut [f32; 16]| m[0] = 1.0;
+    let row = [cost_with(EngineKind::Prism, 1, 1, false, full), cost_with(EngineKind::Prism, 1, 8, false, full), cost_with(EngineKind::Prism, 8, 16, false, full)];
+    println!("| Prism, 64 partials | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    let sixteen = cost_with(EngineKind::Prism, 1, 16, false, full);
+    assert!(sixteen < budget / 3.0, "16 Prism voices at 64 partials take {sixteen:.0} µs of {budget:.0}");
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

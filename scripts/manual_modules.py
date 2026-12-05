@@ -55,6 +55,11 @@ DESCRIPTIONS = {
     "Koto": "A bright pluck near the bridge, doubled by a second string 6 cents sharp.",
     "Muted Bass": "Short, dark and Mono: a picked, palm-muted bass.",
     "Kalimba": "A stiff, metallic tine: its overtones run sharp (Stiffness), with no body.",
+    "Hollow Reed": "Odd partials only through a fixed formant at 1.5 kHz: a clarinet-like lead. Harder notes are brighter.",
+    "Glass Bells": "Stretched partials, bell-like and inharmonic, whose top closes as each note rings.",
+    "Comb Sweep": "A slow LFO slides the comb's notches through a bright pad: a phaser you can watch.",
+    "Shimmer Pad": "64 partials, each wandering a little in pitch, odd and even spread apart; slow and wide.",
+    "Spectral Pluck": "A bright spectrum whose upper partials close in 300 ms: a pluck made of partials.",
     "Bass + Pad": "A split with a layer: an Analog bass below C4; above it a chorused saw pad and a sine bell an octave up.",
     "Velocity Keys": "A velocity layer: soft notes play sine keys, notes at velocity 90 and up an Analog brass stab.",
 }
