@@ -109,6 +109,8 @@ pub enum Live {
     Birds,
     /// The attractor's trail (Orbit).
     Trail,
+    /// The wave over one period, its foam and backwash, and where the note is (Undertow).
+    Surf,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -672,6 +674,20 @@ const BELLOWS: Skin = Skin {
     live: None,
 };
 
+/// Undertow: a night sea, deep teal fading to black, foam-white labels and a sea-glass
+/// accent, ring caps like buoys; the wave itself rolls behind the knobs.
+const UNDERTOW: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x0c3442), rgb(0x03101a)),
+    border: rgb(0x0a2a36),
+    title: rgb(0xeaf7f6),
+    label: rgb(0xd8efee),
+    value: rgb(0x8fd8cf),
+    accent: rgb(0x7fe8d8),
+    knob: KnobStyle { cap: Cap::Ring, body: rgb(0x082430), rim: rgb(0x1d5260), pointer: rgb(0xeaf7f6), track: rgb(0x0a2c38), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grain(rgb(0x0f3e4c))],
+    live: Some(Live::Surf),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -706,6 +722,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Theremin => &ETHER,
         EngineKind::Sitar => &JAWARI,
         EngineKind::Reed => &BELLOWS,
+        EngineKind::Undertow => &UNDERTOW,
     }
 }
 

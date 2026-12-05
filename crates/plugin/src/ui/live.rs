@@ -21,6 +21,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Modes => modes(p, area, scope),
         Live::Birds => birds(p, area, scope, accent),
         Live::Trail => trail(p, area, scope, accent),
+        Live::Surf => surf(p, area, scope, accent),
     }
 }
 
@@ -217,6 +218,69 @@ fn trail(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
         }
     }
     p.circle_filled(c + pt(n - 1), 3.0, fade(Color32::WHITE, 1.0));
+}
+
+/// Undertow: the wave's height over one period as water (columns up to the curve), the
+/// foam as spray scattered above the crest, the backwash as a thin falling band near the
+/// bottom, and a bright dot where the newest note is in its wave.
+fn surf(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    use synth_core::engines::undertow::{SCOPE_LEN, SCOPE_POINTS as N};
+    if scope.len() != SCOPE_LEN {
+        return;
+    }
+    let (h, foam, back) = (&scope[..N], &scope[N..2 * N], &scope[2 * N..3 * N]);
+    let (phi, level) = (scope[3 * N].clamp(0.0, 1.0), scope[3 * N + 1]);
+    let top = h.iter().fold(0.05_f32, |m, &v| m.max(v));
+    let base = area.bottom() - area.height() * 0.08;
+    let span = area.height() * 0.7;
+    let x_at = |t: f32| area.left() + t * area.width();
+    let y_at = |v: f32| base - (v / top).clamp(0.0, 1.0) * span;
+    // the water: thin columns under a smooth curve through the points
+    let at = |t: f32| {
+        let f = t * (N - 1) as f32;
+        let i = (f as usize).min(N - 2);
+        let u = f - i as f32;
+        h[i] + (h[i + 1] - h[i]) * u
+    };
+    let cols = 64;
+    let mut prev = pos2(x_at(0.0), y_at(at(0.0)));
+    for k in 0..=cols {
+        let t = k as f32 / cols as f32;
+        let pt = pos2(x_at(t), y_at(at(t)));
+        p.line_segment([pt, pos2(pt.x, base)], Stroke::new(area.width() / cols as f32, fade(accent, 0.1)));
+        if k > 0 {
+            p.line_segment([prev, pt], Stroke::new(2.0_f32, fade(accent, 0.8)));
+        }
+        prev = pt;
+    }
+    // the foam: spray above the curve where the foam envelope is up (a fixed scatter)
+    for (i, &f) in foam.iter().enumerate() {
+        if f < 0.05 {
+            continue;
+        }
+        let t = i as f32 / (N - 1) as f32;
+        for j in 0..6 {
+            let seed = (i * 7 + j * 13) as f32;
+            let dx = ((seed * 12.9898).sin() * 43_758.547).fract() - 0.5;
+            let dy = ((seed * 78.233).sin() * 12_345.679).fract().abs();
+            let pt = pos2(x_at(t) + dx * area.width() / N as f32 * 2.0, y_at(at(t)) - dy * f * area.height() * 0.25);
+            p.circle_filled(pt, 1.2 + 1.5 * f, fade(Color32::WHITE, 0.4 + 0.6 * f));
+        }
+    }
+    // the backwash: a falling band along the bottom
+    let btop = back.iter().fold(1e-3_f32, |m, &v| m.max(v));
+    for (i, &b) in back.iter().enumerate() {
+        if b <= 0.01 {
+            continue;
+        }
+        let t = i as f32 / (N - 1) as f32;
+        let x = x_at(t);
+        p.line_segment([pos2(x, base), pos2(x, base + (b / btop) * area.height() * 0.07)], Stroke::new(area.width() / N as f32, fade(accent, 0.5)));
+    }
+    // where the note is
+    let at_phi = pos2(x_at(phi), y_at(level.max(0.0)));
+    p.circle_filled(at_phi, 7.0, fade(accent, 0.5));
+    p.circle_filled(at_phi, 3.0, fade(Color32::WHITE, 1.0));
 }
 
 #[cfg(test)]

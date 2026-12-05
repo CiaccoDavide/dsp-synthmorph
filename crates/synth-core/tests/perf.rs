@@ -129,6 +129,10 @@ fn cost_per_block_for_every_engine() {
     let stradella = |m: &mut [f32; 16]| m[11] = 1.0;
     let row = [cost_with(EngineKind::Reed, 1, 1, false, stradella), cost_with(EngineKind::Reed, 1, 8, false, stradella), cost_with(EngineKind::Reed, 8, 16, false, stradella)];
     println!("| Bellows, Stradella chords | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Undertow's Triad voicing (Voicing is macro 7): three combs a channel
+    let triad = |m: &mut [f32; 16]| m[6] = 1.0;
+    let row = [cost_with(EngineKind::Undertow, 1, 1, false, triad), cost_with(EngineKind::Undertow, 1, 8, false, triad), cost_with(EngineKind::Undertow, 8, 16, false, triad)];
+    println!("| Undertow, Triad | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

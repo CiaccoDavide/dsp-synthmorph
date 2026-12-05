@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -2965,6 +2965,80 @@ pub fn factory() -> Vec<Preset> {
             .part(1, Pp::Release, 0.1)
             .part(1, Pp::Level, -10.0)
             .part(1, Pp::SendReverb, 0.2),
+        // Undertow: a shoreline, long waves singing the note, each a little different
+        Preset::init("Shoreline")
+            .engine(0, Undertow)
+            .macro_value(0, "period", 7.0)
+            .macro_value(0, "pitch", 0.9)
+            .macro_value(0, "variance", 0.4)
+            .part(0, Pp::Attack, 0.5)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.5)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.45),
+        // a chord where each note breaks on its own: short waves, a major triad in each
+        Preset::init("Night Swell")
+            .engine(0, Undertow)
+            .macro_value(0, "period", 3.0)
+            .macro_value(0, "voicing", 3.0)
+            .macro_value(0, "stagger", 1.0)
+            .macro_value(0, "pitch", 0.85)
+            .macro_value(0, "crest", 5000.0)
+            .macro_value(0, "foam", 0.3)
+            .part(0, Pp::Attack, 0.2)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -14.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // an airy lead: each note starts at the crest of a short, steep wave and sprays
+        Preset::init("Spray Lead")
+            .engine(0, Undertow)
+            .macro_value(0, "period", 0.8)
+            .macro_value(0, "start", 0.67)
+            .macro_value(0, "steep", 0.8)
+            .macro_value(0, "foam", 0.7)
+            .macro_value(0, "pitch", 0.95)
+            .macro_value(0, "variance", 0.2)
+            .macro_value(0, "calm", 0.25)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendDelay, 0.25)
+            .part(0, Pp::SendReverb, 0.3),
+        // a breaker bass: each note hits at the crest of a short wave, root and octave
+        Preset::init("Breaker Bass")
+            .engine(0, Undertow)
+            .macro_value(0, "period", 0.6)
+            .macro_value(0, "start", 0.55)
+            .macro_value(0, "voicing", 1.0)
+            .macro_value(0, "pitch", 0.95)
+            .macro_value(0, "calm", 0.0)
+            .macro_value(0, "crest", 3000.0)
+            .macro_value(0, "foam", 0.2)
+            .macro_value(0, "variance", 0.0)
+            .macro_value(0, "width", 0.3)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -4.0),
+        // a tide pool: tiny, uneven waves on root and fifth, spread wide
+        Preset::init("Tide Pool")
+            .engine(0, Undertow)
+            .macro_value(0, "period", 0.5)
+            .macro_value(0, "voicing", 2.0)
+            .macro_value(0, "variance", 0.8)
+            .macro_value(0, "start", 0.4)
+            .macro_value(0, "width", 1.0)
+            .macro_value(0, "foam", 0.5)
+            .macro_value(0, "pitch", 0.9)
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.3),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)
