@@ -408,6 +408,29 @@ const KINK: Skin = Skin {
     live: None,
 };
 
+/// Compass: a late-80s vector synth. A black panel between wooden cheeks, a thin gold
+/// line, dark knobs, and the four corner knobs capped in their own colours (North, East,
+/// South, West), as a player would mark the points of the blend.
+const COMPASS: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x1a1918), rgb(0x0f0e0e)),
+    border: rgb(0x3e3a34),
+    title: rgb(0xf1ebe0),
+    label: rgb(0xddd6c8),
+    value: rgb(0xe8c470),
+    accent: rgb(0xd9a441),
+    knob: KnobStyle {
+        cap: Cap::Skirted,
+        body: rgb(0x2b2a29),
+        rim: rgb(0x55514b),
+        pointer: rgb(0xf1ebe0),
+        track: rgb(0x34312d),
+        caps: &[rgb(0x6fa8dc), rgb(0xe0a050), rgb(0x7cbf7a), rgb(0xd47a8a)],
+        arc_from_cap: false,
+    },
+    ornaments: &[Ornament::WoodCheeks, Ornament::Screws, Ornament::Stripe { color: rgb(0xd9a441), y: 27.0, h: 1.2 }],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -427,6 +450,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Strings => &VELVET,
         EngineKind::Wavetable => &SCAN,
         EngineKind::Pd => &KINK,
+        EngineKind::Vector => &COMPASS,
     }
 }
 

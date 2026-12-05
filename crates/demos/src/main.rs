@@ -129,6 +129,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "reso-sweep", preset: "Reso Sweep", phrase: "chords" },
     Sample { stem: "alternate-keys", preset: "Alternate Keys", phrase: "arp" },
     Sample { stem: "ring-bell", preset: "Ring Bell", phrase: "lead" },
+    Sample { stem: "compass-pad", preset: "Compass Pad", phrase: "drone" },
+    Sample { stem: "vowel-drift", preset: "Vowel Drift", phrase: "chords" },
+    Sample { stem: "sweep-bass", preset: "Sweep Bass", phrase: "bass" },
+    Sample { stem: "spinning-glass", preset: "Spinning Glass", phrase: "arp" },
+    Sample { stem: "wander-keys", preset: "Wander Keys", phrase: "lead" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

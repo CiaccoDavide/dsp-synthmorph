@@ -448,3 +448,15 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Key tracking is checked on the 5th harmonic,** not the 2nd: with the exponential bend even a small DCW gives a full 2nd harmonic, so the 2nd barely moves while the upper harmonics fall away.
   - **The knob is "Vel DCW",** not "Vel → DCW": the label font has no arrow (D55).
   - **The DC blocker stays at 10 Hz:** a DCW envelope falling in 50 ms leaves under −50 dB below 50 Hz on every resonant wave (tested).
+
+## D58. Compass: paired tuning, a Phase knob, gliding position, and where it departs from the spec
+- **What:** Compass (`vector`), four sources on a diamond blended by a travelling X/Y position. The user kept the **paired tuning** (one Interval for East and West, North and South at the note), used the 16th slot for **Phase** (where along the path each note starts, so two layers can run the same path offset), and left **wave sequencing** for a possible engine of its own. The path stays in seconds: for tempo, route a synced Global LFO to X or Y.
+- **Details:**
+  - **The position glides** (a 3 ms one-pole, per call) before the weights are ramped. A looping N to S or W to E sweep jumps from its end back to its start once a trip; unsmoothed, the weights would step across one 32-sample call, which clicks. The fastest Circle (0.05 s) lags by under a degree.
+  - **Unlike waves are quieter in the middle, by design.** The weights add to 1 (an amplitude law), so related waves never dip (tested within 0.1 dB) and one source alone is −12.04 dB at the centre, as the spec asks; four unrelated waves at the centre peak about 6 dB under a corner. So the engine runs at 1.2× with a limiter that stays linear to ±1, which keeps a corner's sine pure (−80 dB) and the default sound above −12 dBFS.
+  - **Noise is filtered by 4 poles, not 2,** and its key test asks for 1.5 octaves, not 2. With 2 poles, the slow tail keeps the centroid of a low note high, and the two notes are only 1.2 octaves apart. Two octaves is the ideal ratio of the cutoffs (4×), so any tail fails it; with 4 poles the measurement reads 1.7 octaves, the gap left by the high note pressing against Nyquist.
+  - **Circle is the unit circle pulled onto the diamond's edge** (it must reach the corners, where the spec's test wants 0 dB at North and silence at South), so it differs from Diamond only in speed: it lingers at the corners. **Eight** is the bow-tie N, E, W, S at constant speed, crossing the centre twice.
+  - **Wander ignores Loop:** four smoothed random steps a trip, never repeating, seeded from the note and a per-engine counter.
+  - **Detune is ± half its value on each pair** (N and E up, S and W down), so Detune is the gap between North and South.
+  - **Names without arrows:** "N to S", "W to E" and "Vel cutoff" (D55).
+  - **The table is 11 frames × 11 levels** (about 420 KB, not the spec's 300 KB at 10 levels), because it shares Scan's builder and its 1024-harmonic top (D56).

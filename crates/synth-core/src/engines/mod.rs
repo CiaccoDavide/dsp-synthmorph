@@ -26,6 +26,7 @@ pub mod prism;
 pub mod sine;
 pub mod strings;
 pub mod swarm;
+pub mod vector;
 pub mod wavetable;
 
 /// The engines, in parameter order. Append only.
@@ -49,10 +50,11 @@ pub enum EngineKind {
     Strings,
     Wavetable,
     Pd,
+    Vector,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 17] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd];
+    pub const ALL: [EngineKind; 18] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector];
 
     pub fn index(self) -> usize {
         self as usize
@@ -81,6 +83,7 @@ impl EngineKind {
             EngineKind::Strings => &strings::INFO,
             EngineKind::Wavetable => &wavetable::INFO,
             EngineKind::Pd => &pd::INFO,
+            EngineKind::Vector => &vector::INFO,
         }
     }
 
@@ -117,6 +120,7 @@ pub struct EngineBank {
     strings: strings::Velvet,
     wavetable: wavetable::Scan,
     pd: pd::Kink,
+    vector: vector::Compass,
 }
 
 impl EngineBank {
@@ -135,6 +139,7 @@ impl EngineBank {
             strings: strings::Velvet::default(),
             wavetable: wavetable::Scan::default(),
             pd: pd::Kink::default(),
+            vector: vector::Compass::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -165,6 +170,7 @@ impl EngineBank {
             EngineKind::Strings => &mut self.strings,
             EngineKind::Wavetable => &mut self.wavetable,
             EngineKind::Pd => &mut self.pd,
+            EngineKind::Vector => &mut self.vector,
         }
     }
 
@@ -188,6 +194,7 @@ impl EngineBank {
             EngineKind::Strings => &self.strings,
             EngineKind::Wavetable => &self.wavetable,
             EngineKind::Pd => &self.pd,
+            EngineKind::Vector => &self.vector,
         }
     }
 }

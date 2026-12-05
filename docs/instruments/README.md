@@ -29,7 +29,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Velvet | `strings` | classic: string machine | `strings.md` | `docs/plans/engine-strings.md` | done, `engines/strings.rs` |
 | Scan | `wavetable` | classic: wavetable scanning | `wavetable.md` | `docs/plans/engine-wavetable.md` | done, `engines/wavetable.rs` |
 | Kink | `pd` | classic: phase distortion | `pd.md` | `docs/plans/engine-pd.md` | done, `engines/pd.rs` |
-| Compass | `vector` | classic: vector synthesis | `vector.md` | `docs/plans/engine-vector.md` | spec drafted |
+| Compass | `vector` | classic: vector synthesis | `vector.md` | `docs/plans/engine-vector.md` | done, `engines/vector.rs` |
 | Hammer | `piano` | classic: acoustic piano model | `piano.md` | `docs/plans/engine-piano.md` | spec drafted |
 | Snap | `clav` | classic: clavinet | `clav.md` | `docs/plans/engine-clav.md` | spec drafted |
 | Quill | `harpsi` | classic: harpsichord | `harpsi.md` | `docs/plans/engine-harpsi.md` | spec drafted |
@@ -64,6 +64,8 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Cicada | `cicada` | new: insect song | `cicada.md` | `docs/plans/engine-cicada.md` | spec drafted |
 
 Add a row for each new spec. The "classic" engines follow well-known synthesis designs, and their specs name the instruments they're in the spirit of. Their names, presets and UI are Synthmorph's own.
+
+**Ideas without a spec yet:** wave sequencing (stepping through a list of waves over time, in the spirit of the Wavestation), kept out of Compass as an engine of its own (D58).
 
 ### Before building them
 - **The ids are not reserved.** An engine gets its `EngineKind` slot (append-only) when it is built, in build order, not in this table's order.
@@ -104,3 +106,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Velvet (`strings`)
 - Scan (`wavetable`)
 - Kink (`pd`)
+- Compass (`vector`)

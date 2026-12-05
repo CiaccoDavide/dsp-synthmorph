@@ -97,27 +97,27 @@ fn place(f: usize) -> f32 {
 }
 
 /// The sine-series coefficient of harmonic `n` of the classic shapes.
-fn sine_c(n: usize) -> f32 {
+pub(crate) fn sine_c(n: usize) -> f32 {
     if n == 1 { 1.0 } else { 0.0 }
 }
-fn triangle_c(n: usize) -> f32 {
+pub(crate) fn triangle_c(n: usize) -> f32 {
     if n.is_multiple_of(2) {
         return 0.0;
     }
     let sign = if (n / 2).is_multiple_of(2) { 1.0 } else { -1.0 };
     sign * 8.0 / (PI * PI * (n * n) as f32)
 }
-fn square_c(n: usize) -> f32 {
+pub(crate) fn square_c(n: usize) -> f32 {
     if n.is_multiple_of(2) { 0.0 } else { 4.0 / (PI * n as f32) }
 }
-fn saw_c(n: usize) -> f32 {
+pub(crate) fn saw_c(n: usize) -> f32 {
     let sign = if n % 2 == 1 { 1.0 } else { -1.0 };
     sign * 2.0 / (PI * n as f32)
 }
 
 /// The vowels' first two formants (Hz), A E I O U, placed against a 130 Hz reference.
-const VOWELS: [(f32, f32); 5] = [(730.0, 1090.0), (530.0, 1840.0), (270.0, 2290.0), (570.0, 840.0), (300.0, 870.0)];
-const FORMANT_REF: f32 = 130.0;
+pub(crate) const VOWELS: [(f32, f32); 5] = [(730.0, 1090.0), (530.0, 1840.0), (270.0, 2290.0), (570.0, 840.0), (300.0, 870.0)];
+pub(crate) const FORMANT_REF: f32 = 130.0;
 
 fn bank_spectrum(bank: usize, f: usize, out: &mut Spectrum) {
     let t = place(f);

@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Pd, Prism, Sine, Strings, Swarm, Wavetable};
+    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Pd, Prism, Sine, Strings, Swarm, Vector, Wavetable};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -1689,6 +1689,101 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 1.5)
             .part(0, Pp::Level, -8.0)
             .part(0, Pp::SendReverb, 0.4),
+        // Compass: vector synthesis. Waves: 0 Off, 1 Sine, 2 Triangle, 3 Saw, 4 Square,
+        // 5 Pulse, 6 Organ, 7 Reed, 8..10 Vowel A/E/O, 11 Bright, 12 Noise. Paths: 0 Hold,
+        // 1 Circle, 2 Eight, 3 Diamond, 4 N to S, 5 W to E, 6 Wander. Loop: Once, Loop, Bounce.
+        Preset::init("Compass Pad")
+            .engine(0, Vector)
+            .macro_value(0, "north", 3.0)
+            .macro_value(0, "east", 8.0)
+            .macro_value(0, "south", 6.0)
+            .macro_value(0, "west", 11.0)
+            .macro_value(0, "interval", 12.0)
+            .macro_value(0, "detune", 6.0)
+            .macro_value(0, "path", 1.0)
+            .macro_value(0, "pathtime", 8.0)
+            .macro_value(0, "size", 0.85)
+            .macro_value(0, "loop", 1.0)
+            .macro_value(0, "cutoff", 6_000.0)
+            .part(0, Pp::Attack, 1.2)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.5)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.4),
+        Preset::init("Vowel Drift")
+            .engine(0, Vector)
+            .macro_value(0, "north", 8.0)
+            .macro_value(0, "east", 9.0)
+            .macro_value(0, "south", 10.0)
+            .macro_value(0, "west", 7.0)
+            .macro_value(0, "interval", 0.0)
+            .macro_value(0, "detune", 8.0)
+            .macro_value(0, "path", 2.0)
+            .macro_value(0, "pathtime", 3.0)
+            .macro_value(0, "loop", 2.0)
+            .macro_value(0, "cutoff", 5_000.0)
+            .part(0, Pp::Attack, 0.25)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.8)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.35),
+        Preset::init("Sweep Bass")
+            .engine(0, Vector)
+            .macro_value(0, "north", 3.0)
+            .macro_value(0, "east", 1.0)
+            .macro_value(0, "south", 1.0)
+            .macro_value(0, "west", 0.0)
+            .macro_value(0, "interval", -12.0)
+            .macro_value(0, "detune", 0.0)
+            .macro_value(0, "path", 4.0)
+            .macro_value(0, "pathtime", 0.15)
+            .macro_value(0, "loop", 0.0)
+            .macro_value(0, "cutoff", 4_000.0)
+            .macro_value(0, "velcut", 0.4)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 0.85)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, -5.0),
+        Preset::init("Spinning Glass")
+            .engine(0, Vector)
+            .macro_value(0, "north", 11.0)
+            .macro_value(0, "east", 1.0)
+            .macro_value(0, "south", 2.0)
+            .macro_value(0, "west", 6.0)
+            .macro_value(0, "interval", 12.0)
+            .macro_value(0, "detune", 4.0)
+            .macro_value(0, "path", 3.0)
+            .macro_value(0, "pathtime", 0.5)
+            .macro_value(0, "loop", 1.0)
+            .macro_value(0, "cutoff", 12_000.0)
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Decay, 1.2)
+            .part(0, Pp::Sustain, 0.4)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.35),
+        Preset::init("Wander Keys")
+            .engine(0, Vector)
+            .macro_value(0, "north", 4.0)
+            .macro_value(0, "east", 6.0)
+            .macro_value(0, "south", 7.0)
+            .macro_value(0, "west", 10.0)
+            .macro_value(0, "interval", 0.0)
+            .macro_value(0, "detune", 5.0)
+            .macro_value(0, "path", 6.0)
+            .macro_value(0, "pathtime", 2.0)
+            .macro_value(0, "cutoff", 4_500.0)
+            .macro_value(0, "velcut", 0.4)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 0.9)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::lfo(0, 1), 5.2)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(0, 2), 0.0083) // ±10 cents
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::SendReverb, 0.25),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)
