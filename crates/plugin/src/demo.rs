@@ -4,7 +4,7 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 9] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid"];
+pub const PHRASES: [&str; 10] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -154,6 +154,48 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                 }
             }
         }
+        // a two-bar drum pattern in sixteenths at 110 BPM on the General MIDI drum keys,
+        // then a last kick and crash: kick, snare (and a ghost note), clap, closed hats in
+        // eighths with accents, open hats each choked by the next closed hat, a tom fill
+        // and the crash
+        "beat" => {
+            const KICK: u8 = 36;
+            const SNARE: u8 = 38;
+            const CLAP: u8 = 39;
+            const CLOSED: u8 = 42;
+            const OPEN: u8 = 46;
+            const CRASH: u8 = 49;
+            let six = 60.0 / 110.0 / 4.0;
+            let mut hit = |step: usize, key: u8, velocity: f32| note(&mut out, step as f32 * six, 0.05, key, velocity);
+            for bar in 0..2 {
+                let s = 16 * bar;
+                for k in [0, 7, 10] {
+                    hit(s + k, KICK, if k == 0 { 1.0 } else { 0.8 });
+                }
+                hit(s + 4, SNARE, 0.9);
+                hit(s + 12, SNARE, 0.95);
+                // closed hats on the eighths, accented on the beats; an open hat on the
+                // last eighth of bar 1 and the "and" of beat 2 in bar 2
+                let open = if bar == 0 { 14 } else { 6 };
+                let last = if bar == 0 { 16 } else { 12 };
+                for k in (0..last).step_by(2) {
+                    if k == open {
+                        hit(s + k, OPEN, 0.7);
+                    } else {
+                        hit(s + k, CLOSED, if k % 4 == 0 { 0.85 } else { 0.55 });
+                    }
+                }
+            }
+            hit(0, CRASH, 0.8);
+            hit(15, SNARE, 0.35); // a ghost note
+            hit(16 + 12, CLAP, 0.9);
+            // the fill: high, mid and low toms
+            for (k, tom) in [(13, 48), (14, 45), (15, 41)] {
+                hit(16 + k, tom, 0.85);
+            }
+            hit(32, KICK, 1.0);
+            hit(32, CRASH, 0.9);
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -167,6 +209,7 @@ pub fn tempo(name: &str) -> f32 {
         "bass" | "split" => 110.0,
         "comp" => 160.0,
         "acid" => 130.0,
+        "beat" => 110.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths
@@ -194,6 +237,21 @@ mod tests {
             assert!(length(&p) < 9.0, "{name} fits a 10 s demo");
         }
         assert!(phrase("kazoo").is_none());
+    }
+
+    #[test]
+    fn the_beat_phrase_plays_the_whole_kit_with_accents_and_a_choke() {
+        let p = phrase("beat").unwrap();
+        let ons: Vec<(f32, u8, f32)> = p.iter().filter_map(|e| if let Msg::NoteOn { note, velocity, .. } = e.1 { Some((e.0, note, velocity)) } else { None }).collect();
+        for key in [36, 38, 39, 41, 42, 45, 46, 48, 49] {
+            assert!(ons.iter().any(|&(_, n, _)| n == key), "key {key} plays");
+        }
+        // every open hat is cut by a closed hat within a quarter note
+        for &(t, _, _) in ons.iter().filter(|&&(_, n, _)| n == 46) {
+            assert!(ons.iter().any(|&(u, n, _)| n == 42 && u > t && u - t < 0.3), "the open hat at {t:.2} s is choked");
+        }
+        let (lo, hi) = ons.iter().fold((1.0f32, 0.0f32), |(a, b), &(_, _, v)| (a.min(v), b.max(v)));
+        assert!(hi - lo >= 0.4, "velocities from {lo} to {hi}");
     }
 
     #[test]

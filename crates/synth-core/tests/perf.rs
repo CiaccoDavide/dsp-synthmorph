@@ -8,7 +8,8 @@
 //!
 //! The README's performance table comes from its output. Prism also gets a row at 64
 //! partials (with a check that 16 such voices run at least 3x faster than real time),
-//! and Chorale with Ensemble at full.
+//! and Chorale with Ensemble at full. Kit, whose drums end on their own, is measured on
+//! its costliest drum: every voice on a cymbal, at its longest.
 
 use std::time::Instant;
 use synth_core::envelope::Adsr;
@@ -18,6 +19,11 @@ const SR: f32 = 48_000.0;
 const BLOCK: usize = 512;
 /// Blocks measured after the warm-up (about 10 s of audio).
 const BLOCKS: usize = 1_000;
+
+/// The keys that play Kit's cymbal, lowest first.
+fn cymbal_keys() -> impl Iterator<Item = u8> {
+    (0..128u8).filter(|&k| synth_core::engines::drums::drum_for(k) == synth_core::engines::drums::Drum::Cymbal)
+}
 
 /// `parts` parts on `kind`, each holding `voices` notes, with or without the effects.
 /// Returns the median µs per block.
@@ -33,6 +39,11 @@ fn cost_with(kind: EngineKind, parts: usize, voices: usize, fx: bool, tweak: imp
         p.channel = i as u8 + 1;
         p.engine = kind;
         p.macros = kind.default_macros();
+        if kind == EngineKind::Drums {
+            // Kit's drums end on their own: measure its costliest, the cymbal (six squares,
+            // three filters), at its longest (5 s), so every voice rings throughout
+            p.macros[12] = 1.0;
+        }
         tweak(&mut p.macros);
         p.voices = voices.max(1);
         p.amp = Adsr { attack: 0.005, decay: 0.1, sustain: 1.0, release: 0.3 };
@@ -43,7 +54,9 @@ fn cost_with(kind: EngineKind, parts: usize, voices: usize, fx: bool, tweak: imp
     let mut events = Vec::new();
     for part in 0..parts {
         for v in 0..voices {
-            events.push(Event::new(0, Msg::note_on(part as u8, 36 + (v * 5 % 48) as u8, 0.8)));
+            // Kit: a different cymbal key for each voice (the map repeats by octaves)
+            let key = if kind == EngineKind::Drums { cymbal_keys().nth(v).unwrap() } else { 36 + (v * 5 % 48) as u8 };
+            events.push(Event::new(0, Msg::note_on(part as u8, key, 0.8)));
         }
     }
     synth.process(&events, &mut l, &mut r, &s);

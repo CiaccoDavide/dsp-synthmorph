@@ -13,6 +13,25 @@ pub const START: f32 = 0.75 * PI;
 pub const SWEEP: f32 = 1.5 * PI;
 /// Pixels of vertical drag for a full turn (×5 with Shift).
 pub const DRAG_PIXELS: f32 = 180.0;
+/// The space a knob's label leaves inside its cell (knob cells touch in a row), so two
+/// neighbouring labels never meet.
+pub const LABEL_MARGIN: f32 = 4.0;
+
+/// A knob's label laid out to fit `width`: at its normal size, or smaller and tighter
+/// for a long name ("Snare decay"), so neighbouring labels never run into each other.
+pub fn fitted_label(ctx: &egui::Context, text: &str, width: f32) -> std::sync::Arc<egui::Galley> {
+    const SIZES: [(f32, f32); 4] = [(9.5, 0.8), (8.5, 0.5), (7.5, 0.3), (7.0, 0.0)];
+    let mut galley = None;
+    for (size, spacing) in SIZES {
+        let g = ctx.fonts(|f| f.layout_job(theme::spaced(text, size, theme::MUTED, spacing)));
+        let fits = g.size().x <= width;
+        galley = Some(g);
+        if fits {
+            break;
+        }
+    }
+    galley.expect("at least one size")
+}
 
 #[derive(Default, Debug, Clone, Copy)]
 pub struct KnobEvent {
@@ -128,7 +147,7 @@ impl Knob<'_> {
         painter.line_segment([c + dir * r * 0.22, c + dir * r * 0.62], Stroke::new(2.0_f32, theme::TEXT));
 
         // label, then value
-        let label = painter.layout_job(theme::spaced(self.label, 9.5, theme::MUTED, 0.8));
+        let label = fitted_label(ui.ctx(), self.label, self.cell_width - LABEL_MARGIN);
         let ly = rect.top() + self.diameter + 6.0;
         painter.galley(pos2(rect.center().x - label.size().x / 2.0, ly), label, theme::MUTED);
         let vcol = if active { self.accent } else { theme::DIM };

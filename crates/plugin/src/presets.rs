@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Epiano, Fm, Glyph, Organ, Pluck, Prism, Sine};
+    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Organ, Pluck, Prism, Sine};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -1138,6 +1138,76 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 0.25)
             .part(0, Pp::Level, -6.0)
             .part(0, Pp::SendReverb, 0.25),
+        // Kit: the part's amp envelope is only a gate (sustain 1, a long release); every
+        // drum ends on its own and frees its voice (D34)
+        Preset::init("Boom Kit")
+            .engine(0, Drums)
+            .macro_value(0, "kicktune", 45.0)
+            .macro_value(0, "kickdecay", 1.2)
+            .macro_value(0, "kickpunch", 0.35)
+            .macro_value(0, "kickdrive", 0.3)
+            .macro_value(0, "snaretune", 170.0)
+            .macro_value(0, "snappy", 0.45)
+            .macro_value(0, "snaredecay", 0.25)
+            .macro_value(0, "chdecay", 0.07)
+            .macro_value(0, "ohdecay", 0.7)
+            .macro_value(0, "hattone", 0.9)
+            .macro_value(0, "tone", 0.4)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 5.0)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::SendReverb, 0.08),
+        // Kit: a short, punchy kick, bright hats and a clap
+        Preset::init("House Kit")
+            .engine(0, Drums)
+            .macro_value(0, "kicktune", 55.0)
+            .macro_value(0, "kickdecay", 0.35)
+            .macro_value(0, "kickpunch", 0.8)
+            .macro_value(0, "kickdrive", 0.5)
+            .macro_value(0, "snappy", 0.7)
+            .macro_value(0, "chdecay", 0.04)
+            .macro_value(0, "ohdecay", 0.35)
+            .macro_value(0, "hattone", 1.2)
+            .macro_value(0, "clapdecay", 0.3)
+            .macro_value(0, "tone", 0.65)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 5.0)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::SendReverb, 0.1),
+        // Kit: a tight snare, tight hats and higher toms, for electro funk
+        Preset::init("Electro Kit")
+            .engine(0, Drums)
+            .macro_value(0, "kickdecay", 0.6)
+            .macro_value(0, "kickpunch", 0.6)
+            .macro_value(0, "snaretune", 220.0)
+            .macro_value(0, "snappy", 0.8)
+            .macro_value(0, "snaredecay", 0.12)
+            .macro_value(0, "tomtune", 1.25)
+            .macro_value(0, "tomdecay", 0.3)
+            .macro_value(0, "chdecay", 0.03)
+            .macro_value(0, "tone", 0.55)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 5.0)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::SendDelay, 0.08),
+        // Kit: only the kick (the part plays C1 alone), long and tuned low: an 808 sub
+        // whose notes come from the pitch wheel (a 12-semitone bend range)
+        Preset::init("Sub Kick")
+            .engine(0, Drums)
+            .macro_value(0, "kicktune", 40.0)
+            .macro_value(0, "kickdecay", 2.5)
+            .macro_value(0, "kickpunch", 0.25)
+            .macro_value(0, "kickdrive", 0.4)
+            .part(0, Pp::KeyLo, 36.0)
+            .part(0, Pp::KeyHi, 36.0)
+            .part(0, Pp::BendRange, 12.0)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 5.0)
+            .part(0, Pp::Level, -5.0),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

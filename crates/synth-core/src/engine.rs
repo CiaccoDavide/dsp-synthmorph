@@ -116,6 +116,9 @@ pub struct VoiceCtx {
     /// MIDI note, fractional, with glide, pitch bend, note tuning, pitch modulation and
     /// the A4 reference applied: `note_hz(note)` is the frequency to play.
     pub note: f32,
+    /// The key as played, transposed, before glide, bend, tuning and pitch modulation:
+    /// for engines where the key picks a sound (Kit's drums); `note - key` is the rest.
+    pub key: u8,
     /// 0..1, after the part's velocity curve.
     pub velocity: f32,
     /// 0..1, as played, before the velocity curve: for engines that compare it with a
@@ -151,6 +154,12 @@ pub trait Instrument: Send {
     /// The key was released. The part's amp envelope handles the fade; engines with
     /// their own envelopes or release samples react here.
     fn release(&mut self, _voice: usize) {}
+    /// True once `voice` has ended on its own (a one-shot's decay is over) and its output
+    /// is already silent (under -90 dB): the part frees the slot then, key held or not,
+    /// and a later note-off for it does nothing (D34).
+    fn finished(&self, _voice: usize) -> bool {
+        false
+    }
     /// Write (not add) `l.len()` samples of `voice` into `l` and `r`, before the amp
     /// envelope and velocity. Called only while the voice sounds.
     fn render(&mut self, voice: usize, ctx: &VoiceCtx, l: &mut [f32], r: &mut [f32]);

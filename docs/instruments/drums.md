@@ -96,6 +96,6 @@ Other keys map to the nearest drum, so a keyboard player always hears something.
 - **Pitch bend:** +2 semitones moves the kick's settled pitch by 2 semitones ±5 cents and doesn't change which drum plays.
 - **One-shots:** releasing the key 10 ms after the start doesn't shorten the kick.
 
-## Open questions
-- Is the fixed GM map enough, or should keys be assignable (a per-drum key macro)?
-- Should each drum have its own output level, or is the per-drum velocity enough? There's no room left for 10 level macros.
+## Open questions (resolved, D49)
+- ~~Assignable keys?~~ No: the fixed GM map (repeated by octaves).
+- ~~Per-drum levels?~~ No: velocity sets each hit's level.

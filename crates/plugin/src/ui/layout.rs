@@ -559,6 +559,19 @@ pub mod tests {
     }
 
     #[test]
+    fn every_engine_knob_label_fits_its_cell() {
+        let ctx = egui::Context::default();
+        let _ = ctx.run(egui::RawInput::default(), |_| {});
+        let room = CELL - super::super::knob::LABEL_MARGIN;
+        for kind in EngineKind::ALL {
+            for m in kind.info().macros {
+                let w = super::super::knob::fitted_label(&ctx, m.name, room).size().x;
+                assert!(w <= room, "{} on {}: the label is {w:.0} px, the cell {room:.0}", m.name, kind.info().name);
+            }
+        }
+    }
+
+    #[test]
     fn the_engine_dropdown_opens_and_picks_an_engine() {
         let acc = Fake::default();
         set_engine(&acc, 0, EngineKind::Chorale);

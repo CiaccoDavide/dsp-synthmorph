@@ -560,6 +560,7 @@ impl Part {
         let [pitch, mod_wheel, pressure, brightness] = self.smooth[v].map(|s| s.value());
         VoiceCtx {
             note: self.glide[v].current() + pitch + m.semitones() + t.offset(),
+            key: (self.alloc.slot(v).note as i32 + p.transpose).clamp(0, 127) as u8,
             velocity: self.velocity[v],
             played_velocity: self.played[v],
             clock: self.clock,
@@ -674,7 +675,8 @@ impl Part {
                 i += m;
                 piece += 1;
             }
-            if self.env[v].is_idle() {
+            // the amp envelope is done, or the engine's own one-shot is (D34)
+            if self.env[v].is_idle() || self.bank.get(self.kind[v]).finished(v) {
                 self.alloc.finished(v);
             }
         }
