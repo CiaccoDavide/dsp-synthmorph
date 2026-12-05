@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Prism, Sine, Strings, Swarm, Wavetable};
+    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Pd, Prism, Sine, Strings, Swarm, Wavetable};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -1608,6 +1608,85 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Attack, 1.5)
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // Kink: phase distortion. Waves: 0 Saw, 1 Square, 2 Pulse, 3 Double, 4 Saw-pulse,
+        // 5..7 Reso 1..3; an alternate wave is that index + 1 (0 = None).
+        Preset::init("Kink Bass")
+            .engine(0, Pd)
+            .macro_value(0, "wave1", 0.0)
+            .macro_value(0, "dcw1", 0.9)
+            .macro_value(0, "ddecay", 0.25)
+            .macro_value(0, "dsustain", 0.1)
+            .macro_value(0, "drelease", 0.1)
+            .macro_value(0, "dcwkey", 0.0)
+            .macro_value(0, "veldcw", 0.4)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 0.8)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, -5.0),
+        Preset::init("Phase Brass")
+            .engine(0, Pd)
+            .macro_value(0, "wave1", 0.0)
+            .macro_value(0, "wave2", 0.0)
+            .macro_value(0, "dcw1", 0.85)
+            .macro_value(0, "dcw2", 0.75)
+            .macro_value(0, "mix", 0.5)
+            .macro_value(0, "detune", 8.0)
+            .macro_value(0, "dattack", 0.08)
+            .macro_value(0, "ddecay", 0.4)
+            .macro_value(0, "dsustain", 0.7)
+            .macro_value(0, "drelease", 0.25)
+            .part(0, Pp::Attack, 0.03)
+            .part(0, Pp::Sustain, 0.9)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.25),
+        Preset::init("Reso Sweep")
+            .engine(0, Pd)
+            .macro_value(0, "wave1", 6.0)
+            .macro_value(0, "dcw1", 0.8)
+            .macro_value(0, "dattack", 1.5)
+            .macro_value(0, "ddecay", 2.0)
+            .macro_value(0, "dsustain", 0.6)
+            .macro_value(0, "drelease", 1.5)
+            .macro_value(0, "veldcw", 0.2)
+            .part(0, Pp::Attack, 0.2)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -11.0)
+            .part(0, Pp::SendReverb, 0.35),
+        Preset::init("Alternate Keys")
+            .engine(0, Pd)
+            .macro_value(0, "wave1", 1.0)
+            .macro_value(0, "wave1b", 4.0) // Double on odd cycles
+            .macro_value(0, "dcw1", 0.7)
+            .macro_value(0, "ddecay", 0.18)
+            .macro_value(0, "dsustain", 0.25)
+            .macro_value(0, "drelease", 0.2)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Decay, 0.6)
+            .part(0, Pp::Sustain, 0.5)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.2),
+        Preset::init("Ring Bell")
+            .engine(0, Pd)
+            .macro_value(0, "wave1", 7.0)
+            .macro_value(0, "wave2", 0.0)
+            .macro_value(0, "dcw1", 0.6)
+            .macro_value(0, "dcw2", 0.5)
+            .macro_value(0, "mix", 0.5)
+            .macro_value(0, "interval", 3.0) // +1 oct
+            .macro_value(0, "ring", 0.8)
+            .macro_value(0, "ddecay", 1.0)
+            .macro_value(0, "dsustain", 0.0)
+            .macro_value(0, "drelease", 1.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Decay, 2.5)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 1.5)
             .part(0, Pp::Level, -8.0)
             .part(0, Pp::SendReverb, 0.4),
         Preset::init("Bass + Pad")

@@ -28,7 +28,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Chorale | `chorale` | new: a formant voice that sings words | `chorale.md` | `docs/plans/engine-chorale.md` | done, `engines/chorale.rs` |
 | Velvet | `strings` | classic: string machine | `strings.md` | `docs/plans/engine-strings.md` | done, `engines/strings.rs` |
 | Scan | `wavetable` | classic: wavetable scanning | `wavetable.md` | `docs/plans/engine-wavetable.md` | done, `engines/wavetable.rs` |
-| Kink | `pd` | classic: phase distortion | `pd.md` | `docs/plans/engine-pd.md` | spec drafted |
+| Kink | `pd` | classic: phase distortion | `pd.md` | `docs/plans/engine-pd.md` | done, `engines/pd.rs` |
 | Compass | `vector` | classic: vector synthesis | `vector.md` | `docs/plans/engine-vector.md` | spec drafted |
 | Hammer | `piano` | classic: acoustic piano model | `piano.md` | `docs/plans/engine-piano.md` | spec drafted |
 | Snap | `clav` | classic: clavinet | `clav.md` | `docs/plans/engine-clav.md` | spec drafted |
@@ -103,3 +103,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 
 - Velvet (`strings`)
 - Scan (`wavetable`)
+- Kink (`pd`)

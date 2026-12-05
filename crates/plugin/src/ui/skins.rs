@@ -394,6 +394,20 @@ const SCAN: Skin = Skin {
     live: None,
 };
 
+/// Kink: a mid-80s home digital synth. A dark gunmetal panel ruled with a faint
+/// membrane grid, one long coral line, pale grey flat caps and a pale blue display.
+const KINK: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x2a2c30), rgb(0x1c1d20)),
+    border: rgb(0x45484e),
+    title: rgb(0xeceef2),
+    label: rgb(0xd6d9de),
+    value: rgb(0x9fd2ff),
+    accent: rgb(0xf06a4a),
+    knob: KnobStyle { cap: Cap::Flat, body: rgb(0xb9bcc2), rim: rgb(0x60646b), pointer: rgb(0x1a1b1e), track: rgb(0x3a3d43), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grid(rgb(0x2f3236)), Ornament::Stripe { color: rgb(0xf06a4a), y: 27.0, h: 1.5 }],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -412,6 +426,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Orbit => &ORBIT,
         EngineKind::Strings => &VELVET,
         EngineKind::Wavetable => &SCAN,
+        EngineKind::Pd => &KINK,
     }
 }
 

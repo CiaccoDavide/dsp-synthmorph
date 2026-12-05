@@ -19,6 +19,7 @@ pub mod glyph_data;
 pub mod hollow;
 pub mod hollow_modes;
 pub mod orbit;
+pub mod pd;
 pub mod organ;
 pub mod pluck;
 pub mod prism;
@@ -47,10 +48,11 @@ pub enum EngineKind {
     Orbit,
     Strings,
     Wavetable,
+    Pd,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 16] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable];
+    pub const ALL: [EngineKind; 17] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd];
 
     pub fn index(self) -> usize {
         self as usize
@@ -78,6 +80,7 @@ impl EngineKind {
             EngineKind::Orbit => &orbit::INFO,
             EngineKind::Strings => &strings::INFO,
             EngineKind::Wavetable => &wavetable::INFO,
+            EngineKind::Pd => &pd::INFO,
         }
     }
 
@@ -113,6 +116,7 @@ pub struct EngineBank {
     orbit: orbit::Orbit,
     strings: strings::Velvet,
     wavetable: wavetable::Scan,
+    pd: pd::Kink,
 }
 
 impl EngineBank {
@@ -130,6 +134,7 @@ impl EngineBank {
             orbit: orbit::Orbit::default(),
             strings: strings::Velvet::default(),
             wavetable: wavetable::Scan::default(),
+            pd: pd::Kink::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -159,6 +164,7 @@ impl EngineBank {
             EngineKind::Orbit => &mut self.orbit,
             EngineKind::Strings => &mut self.strings,
             EngineKind::Wavetable => &mut self.wavetable,
+            EngineKind::Pd => &mut self.pd,
         }
     }
 
@@ -181,6 +187,7 @@ impl EngineBank {
             EngineKind::Orbit => &self.orbit,
             EngineKind::Strings => &self.strings,
             EngineKind::Wavetable => &self.wavetable,
+            EngineKind::Pd => &self.pd,
         }
     }
 }
