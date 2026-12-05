@@ -526,3 +526,17 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **A bow nearer the bridge than 0.12 is turned down** (position / 0.12)^0.7: the string swings wider there, and at full Pressure and Speed it reached the limiter, whose lopsided clipping left DC.
   - **The pitch tests read a long window, the bass from its strongest harmonic:** the bass body's lowest resonance sits above the low E, whose fundamental is weak, as on a real double bass.
   - **CPU:** the open strings are plain interpolated combs tuned in `reset`, the neck's all-pass is first-order Thiran, and the speed's power is taken at the ends of each call: 8 voices cost about 3 % of real time.
+
+## D65. Fold: the spec's FM check corrected, 2× with ADAA, a vactrol that slows as it empties, and a gate that tracks the key a little
+- **What:** Fold (`west`), west-coast synthesis: a complex oscillator, a sine wavefolder and a low-pass gate. The user chose a **key-tracked modulator only** (no free-running pitch, so no extra macro) and **2× oversampling plus ADAA** (no 4× option).
+- **Details:**
+  - **The spec's FM check was wrong for ratio 2:** the carrier's sidebands sit at f ± 2kf, and the lower ones fold over 0 Hz, so the partial at 3f holds J1(β) and the folded k = −2 sideband with the opposite sign: |J1 − J2|, not J1 (and the fundamental holds J0 + J1). At FM 0.3, β = 0.3 × 4π ≈ 3.77, near a zero of J1, so the plain J1 reading would be off by many dB. The test computes the Bessel values by their series and compares 3f against f, which leaves out the output level.
+  - **2× with a halfband, plus ADAA on the folder:** `dsp/halfband.rs` is the elliptic polyphase IIR halfband (six all-passes). The spec's numbers (pass to 0.4, stop from 0.55) are read against the output's Nyquist. With first-order ADAA on `sin(π/2 · g · u)`, note 96 at Fold 1 keeps every inharmonic component 50 dB under the strongest harmonic.
+  - **Fold follows Fold^1.5 up to a gain of 12,** so the low end of the knob stays gentle and Fold 1 is at least 4× as bright as Fold 0.2 (centroid).
+  - **The vactrol:** it charges in 1.5 ms (a 3 ms charge reached only 80 % of the strike within the 5 ms ping), and discharges with a time constant of 0.65 × Decay at full charge that grows to 3× as it empties. In Gate mode (level v^1.5) the note falls 40 dB in about 4 × Decay, and −20 to −40 dB takes more than 1.5× as long as the peak to −20 dB.
+  - **Both mode closes the tone ahead of the level:** the cutoff follows v^1.3, so 400 ms into a Decay 0.6 s note the centroid is under half what it was at 50 ms.
+  - **The gate's cutoff tracks the key by the square root of the pitch** (against middle C). Without it, high notes lost their folds to the gate and came out 14 dB quieter than middle notes.
+  - **Filter mode still closes the level over the last 1 % of the vactrol,** so a closed gate is silent and a pinged voice can end (D34): it ends once the vactrol is under 1e-3 and its output under −90 dB.
+  - **A restart on a sounding voice resets both phases** (each hit is the same strike) and bridges the jump with an offset that fades over 2 ms; 16 fast repeats step no further than the held tone does.
+  - **The arrow labels became words** ("Mod to fold", "Vel to strike"): the label font has no "→".
+  - **CPU:** two sines and a cosine per oversampled sample (the ADAA's antiderivative) and the cutoff's powers every 8 samples: 8 voices cost about 2.6 % of real time, 12 voices about 3.8 % (the spec's budget is 5 %).

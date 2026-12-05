@@ -526,6 +526,36 @@ const BOW: Skin = Skin {
     live: None,
 };
 
+const FOLD_BLUE: Color32 = rgb(0x2f6fb0);
+const FOLD_ORANGE: Color32 = rgb(0xe0782a);
+const FOLD_RED: Color32 = rgb(0xc8322e);
+
+/// Fold: a 70s west-coast modular. A warm off-white aluminium panel with thin printed
+/// section bands, and round caps colour-coded by section: blue for the oscillators,
+/// orange for the folder, red for the low-pass gate.
+const FOLD: Skin = Skin {
+    fill: Fill::Gradient(rgb(0xe9e4d6), rgb(0xcdc7b6)),
+    border: rgb(0x8f8a7c),
+    title: rgb(0x1d1c1a),
+    label: rgb(0x22211e),
+    value: rgb(0x4b4840),
+    accent: rgb(0xc8322e),
+    knob: KnobStyle {
+        cap: Cap::Round,
+        body: rgb(0x1a1a1a),
+        rim: rgb(0x3a3936),
+        pointer: rgb(0xf4f1e8),
+        track: rgb(0xb3ad9c),
+        caps: &[
+            FOLD_BLUE, FOLD_BLUE, FOLD_BLUE, FOLD_BLUE, FOLD_BLUE, FOLD_BLUE, FOLD_ORANGE, FOLD_ORANGE,
+            FOLD_ORANGE, FOLD_RED, FOLD_RED, FOLD_RED, FOLD_RED, FOLD_RED, FOLD_RED,
+        ],
+        arc_from_cap: true,
+    },
+    ornaments: &[Ornament::Grain(rgb(0xdcd6c6)), Ornament::Stripe { color: rgb(0x2f6fb0), y: 27.0, h: 2.0 }, Ornament::Stripe { color: rgb(0x1d1c1a), y: -6.0, h: 1.0 }, Ornament::Screws],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -552,6 +582,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Vibes => &VIBE,
         EngineKind::Wind => &BREATH,
         EngineKind::Bowed => &BOW,
+        EngineKind::West => &FOLD,
     }
 }
 

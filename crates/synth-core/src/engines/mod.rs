@@ -34,6 +34,7 @@ pub mod vibes;
 pub mod wavetable;
 pub mod wind;
 pub mod bowed;
+pub mod west;
 
 /// The engines, in parameter order. Append only.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -63,10 +64,11 @@ pub enum EngineKind {
     Vibes,
     Wind,
     Bowed,
+    West,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 24] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed];
+    pub const ALL: [EngineKind; 25] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West];
 
     pub fn index(self) -> usize {
         self as usize
@@ -102,6 +104,7 @@ impl EngineKind {
             EngineKind::Vibes => &vibes::INFO,
             EngineKind::Wind => &wind::INFO,
             EngineKind::Bowed => &bowed::INFO,
+            EngineKind::West => &west::INFO,
         }
     }
 
@@ -145,6 +148,7 @@ pub struct EngineBank {
     vibes: vibes::Vibe,
     wind: wind::Breath,
     bowed: bowed::Bow,
+    west: west::Fold,
 }
 
 impl EngineBank {
@@ -170,6 +174,7 @@ impl EngineBank {
             vibes: vibes::Vibe::default(),
             wind: wind::Breath::default(),
             bowed: bowed::Bow::default(),
+            west: west::Fold::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -207,6 +212,7 @@ impl EngineBank {
             EngineKind::Vibes => &mut self.vibes,
             EngineKind::Wind => &mut self.wind,
             EngineKind::Bowed => &mut self.bowed,
+            EngineKind::West => &mut self.west,
         }
     }
 
@@ -237,6 +243,7 @@ impl EngineBank {
             EngineKind::Vibes => &self.vibes,
             EngineKind::Wind => &self.wind,
             EngineKind::Bowed => &self.bowed,
+            EngineKind::West => &self.west,
         }
     }
 }

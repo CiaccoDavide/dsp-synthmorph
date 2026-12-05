@@ -36,7 +36,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Vibe | `vibes` | classic: vibraphone and glockenspiel | `vibes.md` | `docs/plans/engine-vibes.md` | done, `engines/vibes.rs` |
 | Breath | `wind` | classic: waveguide flute and clarinet | `wind.md` | `docs/plans/engine-wind.md` | done, `engines/wind.rs` |
 | Bow | `bowed` | classic: bowed string waveguide | `bowed.md` | `docs/plans/engine-bowed.md` | done, `engines/bowed.rs` |
-| Fold | `west` | classic: west-coast complex oscillator | `west.md` | `docs/plans/engine-west.md` | spec drafted |
+| Fold | `west` | classic: west-coast complex oscillator | `west.md` | `docs/plans/engine-west.md` | done, `engines/west.rs` |
 | Rip | `sync` | classic: hard-sync lead | `sync.md` | `docs/plans/engine-sync.md` | spec drafted |
 | Grain | `granular` | classic: granular | `granular.md` | `docs/plans/engine-granular.md` | spec drafted |
 | Pixel | `chip` | classic: 8-bit sound chip | `chip.md` | `docs/plans/engine-chip.md` | spec drafted |
@@ -113,3 +113,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Vibe (`vibes`)
 - Breath (`wind`)
 - Bow (`bowed`)
+- Fold (`west`)

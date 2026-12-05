@@ -165,6 +165,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "ponticello", preset: "Ponticello", phrase: "lead" },
     Sample { stem: "muted-violin", preset: "Muted Violin", phrase: "lead" },
     Sample { stem: "string-quartet", preset: "String Quartet", phrase: "chords" },
+    Sample { stem: "bongo-ping", preset: "Bongo Ping", phrase: "steps" },
+    Sample { stem: "folded-bass", preset: "Folded Bass", phrase: "bass" },
+    Sample { stem: "clang-bell", preset: "Clang Bell", phrase: "arp" },
+    Sample { stem: "growl-lead", preset: "Growl Lead", phrase: "lead" },
+    Sample { stem: "wood-drone", preset: "Wood Drone", phrase: "chords" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

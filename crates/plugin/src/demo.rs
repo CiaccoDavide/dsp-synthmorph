@@ -4,7 +4,7 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 16] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing"];
+pub const PHRASES: [&str; 17] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -297,6 +297,20 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                 note(&mut out, at * beat, end, n, 0.65 + 0.1 * (k % 2) as f32);
             }
         }
+        // a step sequencer at 100 BPM: eight eighth-note steps in A minor pentatonic, two
+        // of them rests, each step at its own velocity and with a short gate, played
+        // twice, so a pinged gate shows how far each hit opens it
+        "steps" => {
+            // (note, velocity out of 127); 0 is a rest
+            let steps: [(u8, u8); 8] = [(57, 127), (64, 64), (0, 0), (60, 96), (67, 40), (62, 112), (0, 0), (69, 80)];
+            let eighth = 60.0 / 100.0 / 2.0;
+            for k in 0..16 {
+                let (n, vel) = steps[k % 8];
+                if n > 0 {
+                    note(&mut out, k as f32 * eighth, 0.08, n, f32::from(vel) / 127.0);
+                }
+            }
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -314,6 +328,7 @@ pub fn tempo(name: &str) -> f32 {
         "funk" => 100.0,
         "breaths" => 80.0,
         "bowing" => 72.0,
+        "steps" => 100.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths
@@ -431,6 +446,24 @@ mod tests {
         assert_eq!(slurred, 2, "two slurs");
         let last = notes.last().unwrap();
         assert!(last.1 - last.0 >= 3.0, "the last note lasts {:.2} s", last.1 - last.0);
+    }
+
+    #[test]
+    fn the_steps_phrase_loops_eight_steps_with_rests_and_distinct_velocities() {
+        let p = phrase("steps").unwrap();
+        let ons: Vec<(f32, u8, f32)> = p.iter().filter_map(|e| if let Msg::NoteOn { note, velocity, .. } = e.1 { Some((e.0, note, velocity)) } else { None }).collect();
+        assert_eq!(ons.len(), 12, "six notes a pass, two passes");
+        let first: Vec<f32> = ons[..6].iter().map(|n| n.2).collect();
+        for (i, a) in first.iter().enumerate() {
+            assert!((40.0 / 127.0 - 1e-6..=1.0).contains(a), "velocity {a}");
+            assert!(first[i + 1..].iter().all(|b| (a - b).abs() > 1e-3), "velocities repeat in one pass");
+        }
+        // the second pass repeats the first, one bar later
+        for (a, b) in ons[..6].iter().zip(&ons[6..]) {
+            assert!((b.0 - a.0 - 2.4).abs() < 1e-4 && a.1 == b.1 && a.2 == b.2);
+        }
+        // A minor pentatonic
+        assert!(ons.iter().all(|n| [0, 3, 5, 7, 10].contains(&((n.1 + 3) % 12))), "out of the scale");
     }
 
     #[test]

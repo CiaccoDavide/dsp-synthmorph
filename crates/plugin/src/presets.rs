@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Vibes, Wavetable, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -2228,6 +2228,96 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 1.6)
             .part(0, Pp::Level, -10.0)
             .part(0, Pp::SendReverb, 0.35),
+        // a pinged west-coast percussion voice: each hit opens the gate as far as it is
+        // struck, a little fold, the modulator a fifth above
+        Preset::init("Bongo Ping")
+            .engine(0, West)
+            .macro_value(0, "ratio", 3.0) // 1.5
+            .macro_value(0, "fm", 0.25)
+            .macro_value(0, "fold", 0.4)
+            .macro_value(0, "decay", 0.25)
+            .macro_value(0, "strike", 0.9)
+            .macro_value(0, "velstrike", 0.8)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::SendDelay, 0.15)
+            .part(0, Pp::SendReverb, 0.2),
+        // a held, folded mono bass: the gate stays open while the key is down, tilted
+        // folds for even harmonics, the modulator an octave below
+        Preset::init("Folded Bass")
+            .engine(0, West)
+            .macro_value(0, "ratio", 1.0) // 0.5
+            .macro_value(0, "fm", 0.1)
+            .macro_value(0, "fold", 0.6)
+            .macro_value(0, "symmetry", 0.3)
+            .macro_value(0, "ping", 1.0) // Hold
+            .macro_value(0, "decay", 0.15)
+            .macro_value(0, "strike", 0.75)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -3.0),
+        // an inharmonic clang: the modulator at 7× and a little sharp, deep FM, a long
+        // ping
+        Preset::init("Clang Bell")
+            .engine(0, West)
+            .macro_value(0, "ratio", 8.0) // 7
+            .macro_value(0, "modfine", 30.0)
+            .macro_value(0, "fm", 0.6)
+            .macro_value(0, "fold", 0.2)
+            .macro_value(0, "decay", 2.0)
+            .macro_value(0, "strike", 0.9)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 4.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.35),
+        // a legato lead that growls: the modulator, a little sharp, churns the fold, and
+        // LFO 1 sweeps it
+        Preset::init("Growl Lead")
+            .engine(0, West)
+            .macro_value(0, "ratio", 4.0) // 2
+            .macro_value(0, "modfine", 4.0)
+            .macro_value(0, "fm", 0.1)
+            .macro_value(0, "fold", 0.45)
+            .macro_value(0, "modfold", 0.7)
+            .macro_value(0, "ping", 1.0) // Hold
+            .macro_value(0, "decay", 0.3)
+            .macro_value(0, "strike", 0.85)
+            .macro_value(0, "reso", 0.3)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::GlideMode, 1.0)
+            .part(0, Pp::Glide, 0.05)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::lfo(0, 1), 0.7)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 7.0) // -> Fold
+            .part(0, Pp::route(0, 2), 0.25)
+            .part(0, Pp::SendDelay, 0.2),
+        // a slow, beating drone: the modulator an octave down and a few cents off, a
+        // soft fold, the gate held open, a slow swell and a long reverb
+        Preset::init("Wood Drone")
+            .engine(0, West)
+            .macro_value(0, "ratio", 1.0) // 0.5
+            .macro_value(0, "modfine", 7.0)
+            .macro_value(0, "fm", 0.15)
+            .macro_value(0, "shape", 0.3)
+            .macro_value(0, "fold", 0.5)
+            .macro_value(0, "ping", 1.0) // Hold
+            .macro_value(0, "decay", 1.5)
+            .macro_value(0, "strike", 0.7)
+            .macro_value(0, "velstrike", 0.3)
+            .part(0, Pp::Attack, 0.6)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -11.0)
+            .part(0, Pp::SendReverb, 0.45),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)
