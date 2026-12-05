@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Sync, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -2318,6 +2318,86 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 2.0)
             .part(0, Pp::Level, -11.0)
             .part(0, Pp::SendReverb, 0.45),
+        // the classic sync lead: the peak tears down from a fifth-plus-octaves above on
+        // the first note of each phrase, legato with glide, a touch of drive
+        Preset::init("Hard Sync Lead")
+            .engine(0, Sync)
+            .macro_value(0, "sync", 7.0)
+            .macro_value(0, "sweep", 30.0)
+            .macro_value(0, "sdecay", 0.5)
+            .macro_value(0, "tone", 7000.0)
+            .macro_value(0, "drive", 0.25)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::GlideMode, 1.0)
+            .part(0, Pp::Glide, 0.06)
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::lfo(0, 1), 5.5)
+            .part(0, Pp::route(0, 0), 3.0) // Wheel
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(0, 2), 0.004)
+            .part(0, Pp::SendDelay, 0.2),
+        // a biting mono bass: every note rips down an octave and a half, a sub square
+        // underneath
+        Preset::init("Rip Bass")
+            .engine(0, Sync)
+            .macro_value(0, "sync", 12.0)
+            .macro_value(0, "sweep", 24.0)
+            .macro_value(0, "sdecay", 0.15)
+            .macro_value(0, "velsweep", 0.5)
+            .macro_value(0, "sub", 0.5)
+            .macro_value(0, "tone", 4000.0)
+            .macro_value(0, "reso", 0.2)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, -3.0),
+        // a pulse whose peak dips at the start of each note and climbs back into it
+        Preset::init("Rising Sync")
+            .engine(0, Sync)
+            .macro_value(0, "wave", 1.0) // Pulse
+            .macro_value(0, "width", 0.35)
+            .macro_value(0, "sync", 24.0)
+            .macro_value(0, "sweep", -24.0)
+            .macro_value(0, "sattack", 0.12)
+            .macro_value(0, "sdecay", 1.2)
+            .macro_value(0, "tone", 6000.0)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::SendReverb, 0.2),
+        // brassy poly stabs: a short rip, the master mixed in for body
+        Preset::init("Brass Stab")
+            .engine(0, Sync)
+            .macro_value(0, "sync", 5.0)
+            .macro_value(0, "sweep", 18.0)
+            .macro_value(0, "sdecay", 0.25)
+            .macro_value(0, "master", 0.4)
+            .macro_value(0, "tone", 5000.0)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 0.8)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendReverb, 0.25),
+        // a metallic bell: a triangle synced a twelfth up, ring-modulated by the master
+        Preset::init("Ring Mod Bell")
+            .engine(0, Sync)
+            .macro_value(0, "wave", 2.0) // Triangle
+            .macro_value(0, "sync", 19.0)
+            .macro_value(0, "sweep", 0.0)
+            .macro_value(0, "ring", 0.8)
+            .macro_value(0, "tone", 9000.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Decay, 1.2)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 1.2)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.35),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

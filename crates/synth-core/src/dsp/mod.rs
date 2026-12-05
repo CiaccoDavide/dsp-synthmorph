@@ -1,6 +1,7 @@
 //! Small DSP building blocks engines share: band-limited oscillator corrections and
 //! zero-delay-feedback filters. Plain structs with no heap, safe on the audio thread.
 
+pub mod bandlimit;
 pub mod blep;
 pub mod diode;
 pub mod halfband;

@@ -300,6 +300,21 @@ fn fast_repeats_start_without_a_click() {
 }
 
 #[test]
+fn a_note_on_a_voice_that_ended_starts_from_silence() {
+    // a held note cut off by a short release (the gate still open), then the same note
+    // again on the same slot: nothing of the old note's last value comes back
+    let mut s = fold();
+    s.parts[0].amp.release = 0.02;
+    set(&mut s, "ping", 1.0);
+    set(&mut s, "strike", 1.0);
+    let mut synth = Synth::new(SR, BLOCK);
+    let gap = secs(0.6);
+    let out = render(&mut synth, &s, &[on(0, 60, 1.0), off(secs(0.3) as u32, 60), on(gap as u32, 60, 1.0)], 0.8);
+    let first = out[gap..gap + 16].iter().map(|x| x.abs()).fold(0.0, f32::max);
+    assert!(first < 0.05, "the new note's first samples reach {first:.3}");
+}
+
+#[test]
 fn a_pinged_voice_frees_its_slot_while_a_held_one_keeps_it() {
     let mut s = fold();
     set(&mut s, "decay", 0.2);

@@ -556,6 +556,20 @@ const FOLD: Skin = Skin {
     live: None,
 };
 
+/// Rip: a late-70s polysynth. A black panel between walnut cheeks, a thin white
+/// legend line, silver-faced knobs on black skirts and amber arcs.
+const RIP: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x1e1e20), rgb(0x121214)),
+    border: rgb(0x050505),
+    title: rgb(0xf2efe6),
+    label: rgb(0xe8e4d8),
+    value: rgb(0xb8b3a6),
+    accent: rgb(0xf0a030),
+    knob: KnobStyle { cap: Cap::Skirted, body: rgb(0xb9b9bc), rim: rgb(0x1a1a1a), pointer: rgb(0x111111), track: rgb(0x34343a), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::WoodCheeks, Ornament::Stripe { color: rgb(0xe8e4d8), y: 27.0, h: 1.0 }],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -583,6 +597,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Wind => &BREATH,
         EngineKind::Bowed => &BOW,
         EngineKind::West => &FOLD,
+        EngineKind::Sync => &RIP,
     }
 }
 

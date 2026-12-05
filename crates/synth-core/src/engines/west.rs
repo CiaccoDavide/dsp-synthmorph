@@ -143,6 +143,9 @@ struct Voice {
     fix: f32,
     fixing: bool,
     peak: f32,
+    /// The part's clock where this voice's last render ended: a voice started right there
+    /// was sounding.
+    clock_end: u64,
     hold: bool,
     lpg_mode: usize,
     ramp: Ramp,
@@ -222,6 +225,15 @@ impl Instrument for Fold {
         v.released = false;
         v.hold = choice(ctx, m::PING, PING_MODES.len()) == 1;
         v.lpg_mode = choice(ctx, m::LPGMODE, LPG_MODES.len());
+        // a voice that had already ended starts from silence: its old state is stale
+        if v.clock_end != ctx.clock {
+            v.last = 0.0;
+            v.vactrol = 0.0;
+            v.lpg.reset();
+            v.down.reset();
+            v.dc = (0.0, 0.0);
+            v.fix = 0.0;
+        }
         v.fixing = v.last != 0.0;
         v.ramp = ramp;
     }
@@ -346,5 +358,6 @@ impl Instrument for Fold {
         }
         v.peak = peak;
         v.down.settle();
+        v.clock_end = ctx.clock + l.len() as u64;
     }
 }

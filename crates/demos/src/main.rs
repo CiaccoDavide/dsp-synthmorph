@@ -170,6 +170,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "clang-bell", preset: "Clang Bell", phrase: "arp" },
     Sample { stem: "growl-lead", preset: "Growl Lead", phrase: "lead" },
     Sample { stem: "wood-drone", preset: "Wood Drone", phrase: "chords" },
+    Sample { stem: "hard-sync-lead", preset: "Hard Sync Lead", phrase: "lead" },
+    Sample { stem: "rip-bass", preset: "Rip Bass", phrase: "bass" },
+    Sample { stem: "rising-sync", preset: "Rising Sync", phrase: "lead" },
+    Sample { stem: "brass-stab", preset: "Brass Stab", phrase: "chords" },
+    Sample { stem: "ring-mod-bell", preset: "Ring Mod Bell", phrase: "arp" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];
