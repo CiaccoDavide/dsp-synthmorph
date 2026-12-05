@@ -581,3 +581,16 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Per-wave gains** (pulse 1, triangle and saw 1.5, noise 1.2) so a 25 % pulse, the triangle and the saw peak alike.
   - **Noise Kit is a split of two parts** (Long below the closed hat's key, Short from it up) instead of the spec's Key to Noise route: a route's amount reaches at most a whole Noise range across 60 keys, so Key can't flip the mode between the snare and the hat. It uses Sweep +24 (falling into each hit, like a kick) rather than −12, and Transpose +24 so the noise clock is bright enough.
   - **CPU:** 16 voices cost about 1.5 % of real time at default settings (the budget is 2 %).
+
+## D69. Lexi: words as phoneme scripts, 14 of them, and a cleaner output than the spec's
+- **What:** Lexi (`speech`), a talking chip. The user chose **Cycle back to Word after a 2 s pause** (as well as when Word, Mode or Count changes: the part's clock in `start` says how long since the last note), **four more words** (Go, Stop, Yeah, Synth, after the spec's ten: 14, Count up to 14), and **a burst flag on plosive frames**.
+- **Details:**
+  - **Words are phoneme scripts, not a frame table:** each word is a list of phonemes (formants from Peterson & Barney's male means and textbook values for glides, liquids, nasals and fricatives), each held a number of frames with loudness and pitch ramps. They are built into frames once, outside the audio thread (D36); a voiced phoneme glides into its formants over 2 frames. The scripts are short and readable, and the built table is about 230 frames. Nothing is taken from a chip or a ROM.
+  - **Key mode** gives C to B the first 12 words (A♯ is Go and B is Stop, where the spec repeated Ah and Ooh).
+  - **A plosive frame starts with 4 ms of noise at 3 × the frame's level,** through that frame's filter: the "t" of Two stands 6 dB over the breath after it. The first frame of a note starts at its own loudness (not faded in from silence), or the burst would be lost.
+  - **Pole pairs above 0.4 × Rate are dropped** (the spec: just under Nyquist), and the low-pass after the hold has **6 poles** (the spec: 2). At 8 kHz, F4 and F5 sat just under 4 kHz and their images above 4.5 kHz were only 19 dB down; the spec's own check asks for 40.
+  - **A 20 Hz DC blocker** follows: an impulse buzz has a mean, the filter's gain at 0 Hz lifts it, and the effects sends made it linger as a low band.
+  - **Noise frames have wide bandwidths (800 to 1400 Hz) and the "s" spreads its poles over 2.7 to 5.8 kHz:** with the voiced bandwidths and its pole on top of the fixed F5, the "s" was a narrow band, no flatter than a vowel. The flatness check reads 1 to 7 kHz, where an "s" has its energy.
+  - **The lattice goes into a soft limit** (half of it is Crunch's full scale) rather than a hard clamp.
+  - **The coefficients on Crunch bits and the pitch step are set once an interpolation step and once a render call** (pitch bend and glide on a held sound still move it): 16 voices at Rate 24 kHz cost about 1.9 % of real time (the budget is 2 %).
+  - **Recognisability is not tested by machine:** there is no speech recogniser here. The spectrograms show the formant moves and the "s" and "f" noise, and the words need a listen.

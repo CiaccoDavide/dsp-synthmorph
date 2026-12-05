@@ -4,7 +4,7 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 17] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps"];
+pub const PHRASES: [&str; 18] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -300,6 +300,14 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
         // a step sequencer at 100 BPM: eight eighth-note steps in A minor pentatonic, two
         // of them rests, each step at its own velocity and with a short gate, played
         // twice, so a pinged gate shows how far each hit opens it
+        "count" => {
+            // a four-note tune in detached quarters at 120 BPM, twice: Cycle mode counts
+            // "one, two, three, four" on it
+            let tune = [60u8, 62, 64, 67];
+            for k in 0..8 {
+                note(&mut out, k as f32 * 0.5, 0.35, tune[k % 4], 0.85);
+            }
+        }
         "steps" => {
             // (note, velocity out of 127); 0 is a rest
             let steps: [(u8, u8); 8] = [(57, 127), (64, 64), (0, 0), (60, 96), (67, 40), (62, 112), (0, 0), (69, 80)];
@@ -329,6 +337,7 @@ pub fn tempo(name: &str) -> f32 {
         "breaths" => 80.0,
         "bowing" => 72.0,
         "steps" => 100.0,
+        "count" => 120.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths
@@ -446,6 +455,29 @@ mod tests {
         assert_eq!(slurred, 2, "two slurs");
         let last = notes.last().unwrap();
         assert!(last.1 - last.0 >= 3.0, "the last note lasts {:.2} s", last.1 - last.0);
+    }
+
+    #[test]
+    fn the_count_phrase_plays_eight_detached_quarters_on_a_four_note_tune() {
+        let p = phrase("count").unwrap();
+        assert!(p.windows(2).all(|w| w[0].0 <= w[1].0), "sorted");
+        let ons: Vec<(f32, u8)> = p.iter().filter_map(|e| if let Msg::NoteOn { note, .. } = e.1 { Some((e.0, note)) } else { None }).collect();
+        let offs = p.iter().filter(|e| matches!(e.1, Msg::NoteOff { .. })).count();
+        assert_eq!((ons.len(), offs), (8, 8));
+        for (k, w) in ons.windows(2).enumerate() {
+            assert!((w[1].0 - w[0].0 - 0.5).abs() < 1e-6, "quarter {k}");
+        }
+        // detached: every note is off before the next starts
+        let mut sounding = 0i32;
+        for e in &p {
+            sounding += match e.1 {
+                Msg::NoteOn { .. } => 1,
+                Msg::NoteOff { .. } => -1,
+                _ => 0,
+            };
+            assert!((0..=1).contains(&sounding), "notes overlap");
+        }
+        assert_eq!(ons[..4].iter().map(|n| n.1).collect::<Vec<_>>(), ons[4..].iter().map(|n| n.1).collect::<Vec<_>>(), "played twice");
     }
 
     #[test]

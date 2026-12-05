@@ -10,7 +10,7 @@
 //! partials (with a check that 16 such voices run at least 3x faster than real time),
 //! and Chorale with Ensemble at full. Kit, whose drums end on their own, is measured on
 //! its costliest drum: every voice on a cymbal, at its longest. Hollow is measured bowed (16
-//! modes), for the same reason. Grain also gets a row at its fullest cloud.
+//! modes), for the same reason. Grain also gets a row at its fullest cloud, and Lexi at its highest internal rate.
 
 use std::time::Instant;
 use synth_core::envelope::Adsr;
@@ -114,6 +114,10 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Granular, 1, 1, false, full_cloud), cost_with(EngineKind::Granular, 1, 8, false, full_cloud), cost_with(EngineKind::Granular, 8, 16, false, full_cloud)];
     println!("| Grain, 24 grains a voice | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Lexi at its highest internal rate
+    let fast = |m: &mut [f32; 16]| m[10] = 1.0;
+    let row = [cost_with(EngineKind::Speech, 1, 1, false, fast), cost_with(EngineKind::Speech, 1, 8, false, fast), cost_with(EngineKind::Speech, 8, 16, false, fast)];
+    println!("| Lexi, Rate 24 kHz | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

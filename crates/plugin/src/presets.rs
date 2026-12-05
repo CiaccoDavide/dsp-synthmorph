@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Sync, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Speech, Sync, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -2612,6 +2612,72 @@ pub fn factory() -> Vec<Preset> {
             .part(1, Pp::Release, 0.15)
             .part(1, Pp::Level, -12.0)
             .part(1, Pp::Pan, 0.2),
+        // "one, two, three, four": Cycle counts on each note, sung along the tune
+        Preset::init("Count In")
+            .engine(0, Speech)
+            .macro_value(0, "mode", 1.0) // Cycle
+            .macro_value(0, "word", 2.0) // One
+            .macro_value(0, "count", 4.0)
+            .macro_value(0, "intonation", 0.7)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -4.0),
+        // a flat robot "hello" on every note: an impulse buzz, monotone, on 6 bits
+        Preset::init("Robot Hello")
+            .engine(0, Speech)
+            .macro_value(0, "word", 6.0) // Hello
+            .macro_value(0, "source", 1.0) // Pulse
+            .macro_value(0, "intonation", 0.0)
+            .macro_value(0, "crunch", 6.0)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::SendDelay, 0.2),
+        // a looping "ooh" on a saw buzz with breath, swelling in: a choir of robots
+        Preset::init("Ooh Machine")
+            .engine(0, Speech)
+            .macro_value(0, "word", 1.0) // Ooh
+            .macro_value(0, "end", 2.0) // Loop
+            .macro_value(0, "source", 2.0) // Saw
+            .macro_value(0, "hiss", 0.2)
+            .macro_value(0, "rate", 12_000.0)
+            .part(0, Pp::Attack, 0.3)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendChorus, 0.4)
+            .part(0, Pp::SendReverb, 0.35),
+        // every key of the octave speaks its own word, short and dry at 8 kHz
+        Preset::init("Speak Keys")
+            .engine(0, Speech)
+            .macro_value(0, "mode", 2.0) // Key
+            .macro_value(0, "speed", 1.4)
+            .macro_value(0, "end", 1.0) // Silence
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -6.0),
+        // "morph" slowed to a crawl and scrubbed back and forth by LFO 1
+        Preset::init("Morph Scrub")
+            .engine(0, Speech)
+            .macro_value(0, "word", 9.0) // Morph
+            .macro_value(0, "speed", 0.25)
+            .macro_value(0, "start", 0.1)
+            .macro_value(0, "end", 2.0) // Loop
+            .macro_value(0, "hiss", 0.03)
+            .part(0, Pp::Attack, 0.4)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::lfo(0, 1), 0.2)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 5.0) // -> Start
+            .part(0, Pp::route(0, 2), 0.3)
+            .part(0, Pp::SendReverb, 0.2),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

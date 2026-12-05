@@ -598,6 +598,21 @@ const PIXEL: Skin = Skin {
     live: None,
 };
 
+/// Lexi: a late-1970s talking learning toy. Bright red moulded plastic with a yellow
+/// strip across the top, a dark display-window band below it, flat square cream keys
+/// for knobs and yellow arcs.
+const LEXI: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x9c1d1a), rgb(0x6e1210)),
+    border: rgb(0x3a0807),
+    title: rgb(0xfff4dc),
+    label: rgb(0xfff0d2),
+    value: rgb(0xffd98a),
+    accent: rgb(0xffc72c),
+    knob: KnobStyle { cap: Cap::Flat, body: rgb(0xe9dcc0), rim: rgb(0x5a100e), pointer: rgb(0x3a0807), track: rgb(0x5e0f0d), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Stripe { color: rgb(0xffc72c), y: 26.0, h: 3.0 }, Ornament::Stripe { color: rgb(0x1a0d08), y: 29.0, h: 2.0 }, Ornament::Screws],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -628,6 +643,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Sync => &RIP,
         EngineKind::Granular => &GRAIN,
         EngineKind::Chip => &PIXEL,
+        EngineKind::Speech => &LEXI,
     }
 }
 

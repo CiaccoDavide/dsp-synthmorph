@@ -37,6 +37,8 @@ pub mod bowed;
 pub mod chip;
 pub mod granular;
 pub mod granular_tables;
+pub mod speech;
+pub mod speech_words;
 pub mod sync;
 pub mod west;
 
@@ -72,10 +74,11 @@ pub enum EngineKind {
     Sync,
     Granular,
     Chip,
+    Speech,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 28] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip];
+    pub const ALL: [EngineKind; 29] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip, EngineKind::Speech];
 
     pub fn index(self) -> usize {
         self as usize
@@ -115,6 +118,7 @@ impl EngineKind {
             EngineKind::Sync => &sync::INFO,
             EngineKind::Granular => &granular::INFO,
             EngineKind::Chip => &chip::INFO,
+            EngineKind::Speech => &speech::INFO,
         }
     }
 
@@ -162,6 +166,7 @@ pub struct EngineBank {
     sync: sync::Rip,
     granular: granular::Grainer,
     chip: chip::Pixel,
+    speech: speech::Lexi,
 }
 
 impl EngineBank {
@@ -191,6 +196,7 @@ impl EngineBank {
             sync: sync::Rip::default(),
             granular: granular::Grainer::default(),
             chip: chip::Pixel::default(),
+            speech: speech::Lexi::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -232,6 +238,7 @@ impl EngineBank {
             EngineKind::Sync => &mut self.sync,
             EngineKind::Granular => &mut self.granular,
             EngineKind::Chip => &mut self.chip,
+            EngineKind::Speech => &mut self.speech,
         }
     }
 
@@ -266,6 +273,7 @@ impl EngineBank {
             EngineKind::Sync => &self.sync,
             EngineKind::Granular => &self.granular,
             EngineKind::Chip => &self.chip,
+            EngineKind::Speech => &self.speech,
         }
     }
 }
