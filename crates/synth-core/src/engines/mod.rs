@@ -11,6 +11,7 @@ pub mod acid;
 pub mod analog;
 pub mod chorale;
 pub mod chorale_formants;
+pub mod epiano;
 pub mod fm;
 pub mod glyph;
 pub mod glyph_data;
@@ -32,10 +33,11 @@ pub enum EngineKind {
     Organ,
     Acid,
     Chorale,
+    Epiano,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 9] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale];
+    pub const ALL: [EngineKind; 10] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano];
 
     pub fn index(self) -> usize {
         self as usize
@@ -56,6 +58,7 @@ impl EngineKind {
             EngineKind::Organ => &organ::INFO,
             EngineKind::Acid => &acid::INFO,
             EngineKind::Chorale => &chorale::INFO,
+            EngineKind::Epiano => &epiano::INFO,
         }
     }
 
@@ -84,6 +87,7 @@ pub struct EngineBank {
     organ: organ::Organ,
     acid: acid::Acid,
     chorale: chorale::Chorale,
+    epiano: epiano::Epiano,
 }
 
 impl EngineBank {
@@ -94,6 +98,7 @@ impl EngineBank {
             organ: organ::Organ::default(),
             acid: acid::Acid::default(),
             chorale: chorale::Chorale::default(),
+            epiano: epiano::Epiano::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -116,6 +121,7 @@ impl EngineBank {
             EngineKind::Organ => &mut self.organ,
             EngineKind::Acid => &mut self.acid,
             EngineKind::Chorale => &mut self.chorale,
+            EngineKind::Epiano => &mut self.epiano,
         }
     }
 }

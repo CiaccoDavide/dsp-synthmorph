@@ -91,6 +91,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "talking-bass", preset: "Talking Bass", phrase: "bass" },
     Sample { stem: "soprano-lead", preset: "Soprano Lead", phrase: "lead" },
     Sample { stem: "robot-speech", preset: "Robot Speech", phrase: "arp" },
+    Sample { stem: "suitcase", preset: "Suitcase", phrase: "chords" },
+    Sample { stem: "bell-keys", preset: "Bell Keys", phrase: "dynamics" },
+    Sample { stem: "barking-tines", preset: "Barking Tines", phrase: "dynamics" },
+    Sample { stem: "reed-piano", preset: "Reed Piano", phrase: "chords" },
+    Sample { stem: "soft-reed", preset: "Soft Reed", phrase: "arp" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

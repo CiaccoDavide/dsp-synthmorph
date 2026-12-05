@@ -65,6 +65,6 @@ A small modal model per voice:
 - **Model:** Tine and Reed give clearly different spectra for the same note (the 2nd harmonic's relative level differs by more than 6 dB).
 - **Stability:** every macro at 0 and at 1 at velocity 1 stays finite and below 0 dBFS.
 
-## Open questions
-- Should a half-pedal (CC 64 values between 0 and 127, for a partial damper) be supported? The part treats the pedal as on or off.
-- Should there be a dedicated tremolo inside the engine? The matrix route works, but a preset user has to know where it is.
+## Open questions (resolved, D48)
+- ~~Half-pedal?~~ Later, in a plan of its own: the pedal stays on or off for every engine.
+- ~~A tremolo in the engine?~~ No: the presets route LFO 1 to Pan or Level, and the manual says where.

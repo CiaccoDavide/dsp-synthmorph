@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Fm, Glyph, Organ, Pluck, Prism, Sine};
+    use EngineKind::{Acid, Analog, Chorale, Epiano, Fm, Glyph, Organ, Pluck, Prism, Sine};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -1066,6 +1066,78 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 0.05)
             .part(0, Pp::Level, -6.0)
             .part(0, Pp::SendDelay, 0.2),
+        // Tine: a tine piano with some bark and the stereo tremolo (LFO 1, Global, to Pan)
+        Preset::init("Suitcase")
+            .engine(0, Epiano)
+            .macro_value(0, "bark", 0.45)
+            .macro_value(0, "bell", 0.4)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::lfo(0, 1), 4.5)
+            .part(0, Pp::lfo(0, 3), 1.0) // Global: one tremolo for the whole part
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 18.0) // -> Pan
+            .part(0, Pp::route(0, 2), 0.6)
+            .part(0, Pp::SendReverb, 0.2),
+        // Tine: lots of bell and little bark, the glassy ballad sound
+        Preset::init("Bell Keys")
+            .engine(0, Epiano)
+            .macro_value(0, "bell", 0.9)
+            .macro_value(0, "bark", 0.1)
+            .macro_value(0, "hardness", 0.7)
+            .macro_value(0, "pickup", 0.1)
+            .macro_value(0, "detune", 3.0)
+            .macro_value(0, "tone", 9000.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendChorus, 0.3)
+            .part(0, Pp::SendReverb, 0.35),
+        // Tine: hard hammers and a lot of bark: soft chords stay round, hard ones growl
+        Preset::init("Barking Tines")
+            .engine(0, Epiano)
+            .macro_value(0, "hardness", 0.85)
+            .macro_value(0, "bark", 0.9)
+            .macro_value(0, "pickup", 0.35)
+            .macro_value(0, "bell", 0.5)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.15),
+        // Tine: the reed model, a little drive, and the amp tremolo (LFO 1, Global, to Level)
+        Preset::init("Reed Piano")
+            .engine(0, Epiano)
+            .macro_value(0, "model", 1.0)
+            .macro_value(0, "bark", 0.35)
+            .macro_value(0, "pickup", 0.3)
+            .macro_value(0, "release", 0.08)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::lfo(0, 1), 5.5)
+            .part(0, Pp::lfo(0, 3), 1.0) // Global
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 17.0) // -> Level
+            .part(0, Pp::route(0, 2), 0.3)
+            .part(0, Pp::SendReverb, 0.15),
+        // Tine: the reed model, soft hammers and a dark Tone, for mellow comping
+        Preset::init("Soft Reed")
+            .engine(0, Epiano)
+            .macro_value(0, "model", 1.0)
+            .macro_value(0, "hardness", 0.15)
+            .macro_value(0, "bark", 0.1)
+            .macro_value(0, "tone", 1800.0)
+            .macro_value(0, "release", 0.15)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.25),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

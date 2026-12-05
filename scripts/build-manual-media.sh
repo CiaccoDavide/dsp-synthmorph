@@ -33,6 +33,7 @@ shot engine-glyph  --demo spell --preset "Spell Synthmorph" --card Engine
 shot engine-organ  --demo chords --preset "Full Organ" --card Engine
 shot engine-acid   --demo acid --preset "Acid Line" --card Engine
 shot engine-chorale --demo chords --preset "Aah Choir" --card Engine
+shot engine-epiano --demo chords --preset "Suitcase" --card Engine
 shot voice         --demo lead --preset "Saw Lead" --card Voice
 shot part          --demo split --preset "Bass + Pad" --card Part
 shot range         --demo split --preset "Bass + Pad" --card Range

@@ -343,3 +343,13 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Ensemble without delay lines:** the plan's 0–15 ms delays become each extra singer's own random phase, vibrato rate (±4 %) and onset, and wobble: the same decorrelation, without a buffer per singer.
   - **The formant tests use an LPC envelope** (`tests/common::formants`, order 14 at 12 kHz); Size is measured on A1 so the envelope's peaks don't snap to sparse harmonics.
   - **The dropdown** lists every engine, one line each, its blurb as a tooltip, scrolling past 240 px and scrolled to the part's engine when it opens. Demo mode's `--engine-menu` opens it for screenshots.
+
+## D48. Tine: an on/off pedal, the tremolo in the matrix, a pickup whose lopsidedness grows with drive
+- **What:** Tine (`epiano`) keeps the part's on/off sustain pedal (a half-pedal is a later plan of its own, for every engine) and has no tremolo of its own: Suitcase routes LFO 1 (Global) to Pan, Reed Piano to Level. The user chose both.
+- **Details:**
+  - **Complex resonators,** not two-pole biquads: a phasor that rotates and decays keeps its amplitude when it is retuned each call (bend) or switched to the damper, so neither clicks. The spec's "phases in cycles" don't apply: the resonators are driven, not free-running.
+  - **The hammer's spectrum is the brightness:** each mode's input gain is the raised-cosine pulse's spectrum at that mode, so a short (hard) blow rings the bell and a long (soft) one barely does. The pulse is never longer than 0.45 periods, so the fundamental is never muffled.
+  - **The pickup's offset scales with its drive** (`tanh(d·(x + Pickup))`). A fixed offset turns into a symmetric square when Bark drives it hard, which has no 2nd harmonic; scaled, the 2nd and 3rd harmonics both grow with velocity (about 20 dB and 35 dB between 0.3 and 1 at Bark 0.8). A makeup gain keeps the peak, so the part's velocity alone sets the loudness.
+  - **No thump:** the lopsided pickup makes DC that appears in the hammer's millisecond. It is predicted from the modes' combined size (a 16-point mean of the pickup curve, every 8 samples) and subtracted; a 20 Hz 12 dB high-pass takes the rest, including the slow wobble of the reed's 2.01× mode against the 2nd harmonic. Below 30 Hz now sits 32 dB or more under the peak, against 13 dB with a plain DC blocker.
+  - **Ring times** are longer than a first guess (C2 14 s, halving every 18 semitones) so a pedalled note sings for seconds; the bell keeps the spec's eighth of that.
+  - **Measuring:** the bell test runs with the pickup clean, so no harmonic of the note sits near the bell; the Tine/Reed test uses a 1.4 s window, so the reed's 2.01× mode and the pickup's 2nd harmonic (which beat) are told apart.
