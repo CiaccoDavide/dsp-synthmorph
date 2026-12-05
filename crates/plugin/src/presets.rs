@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Sitar, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -2841,6 +2841,130 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 1.0)
             .part(0, Pp::Level, -4.0)
             .part(0, Pp::SendReverb, 0.15),
+        // Bellows: a Paris musette accordion, three middle reeds beating at 6 Hz, the mod
+        // wheel on the bellows
+        Preset::init("Paris Musette")
+            .engine(0, Reed)
+            .macro_value(0, "register", 4.0)
+            .macro_value(0, "musette", 6.0)
+            .macro_value(0, "pressure", 0.1)
+            .macro_value(0, "bright", 0.55)
+            .macro_value(0, "air", 0.1)
+            .macro_value(0, "width", 0.6)
+            .part(0, Pp::route(0, 0), 3.0) // Wheel
+            .part(0, Pp::route(0, 1), 4.0) // -> Pressure
+            .part(0, Pp::route(0, 2), 0.9)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.12)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.2),
+        // a hand-pumped harmonium: soft reeds an octave apart in a wooden box, slow to
+        // speak, the bellows turning every 2.5 s
+        Preset::init("Harmonium")
+            .engine(0, Reed)
+            .macro_value(0, "kind", 2.0)
+            .macro_value(0, "register", 7.0)
+            .macro_value(0, "pressure", 0.65)
+            .macro_value(0, "bright", 0.35)
+            .macro_value(0, "speak", 0.06)
+            .macro_value(0, "chamber", 0.6)
+            .macro_value(0, "air", 0.2)
+            .macro_value(0, "wear", 0.3)
+            .macro_value(0, "reversal", 2.5)
+            .part(0, Pp::Attack, 0.02)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.25),
+        // a blues harp: Legato, the breath (velocity and pressure) on the bellows, hard
+        // notes bending on the draw holes, breathy and sagging
+        Preset::init("Blues Harp")
+            .engine(0, Reed)
+            .macro_value(0, "kind", 1.0)
+            .macro_value(0, "register", 0.0)
+            .macro_value(0, "pressure", 0.45)
+            .macro_value(0, "bright", 0.6)
+            .macro_value(0, "air", 0.3)
+            .macro_value(0, "chamber", 0.7)
+            .macro_value(0, "sag", 1.0)
+            .macro_value(0, "speak", 0.02)
+            .macro_value(0, "holebend", 0.5)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 4.0) // -> Pressure
+            .part(0, Pp::route(0, 2), 0.55)
+            .part(0, Pp::route(1, 0), 4.0) // Pressure
+            .part(0, Pp::route(1, 1), 4.0) // -> Pressure
+            .part(0, Pp::route(1, 2), 0.5)
+            .part(0, Pp::Mode, 2.0) // Legato
+            .part(0, Pp::Glide, 0.03)
+            .part(0, Pp::BendRange, 2.0)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::SendReverb, 0.15),
+        // dry tango reeds: an octave down and at pitch, no musette, quick to speak, a deep
+        // chamber
+        Preset::init("Tango Reeds")
+            .engine(0, Reed)
+            .macro_value(0, "register", 7.0)
+            .macro_value(0, "musette", 0.0)
+            .macro_value(0, "pressure", 0.8)
+            .macro_value(0, "bright", 0.7)
+            .macro_value(0, "speak", 0.01)
+            .macro_value(0, "chamber", 0.7)
+            .macro_value(0, "air", 0.1)
+            .macro_value(0, "width", 0.3)
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.06)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.12),
+        // a reed bass: the low reed at pitch with the middle reed an octave up, Mono
+        Preset::init("Reed Bass")
+            .engine(0, Reed)
+            .macro_value(0, "register", 7.0)
+            .macro_value(0, "musette", 0.0)
+            .macro_value(0, "pressure", 0.75)
+            .macro_value(0, "bright", 0.45)
+            .macro_value(0, "speak", 0.015)
+            .macro_value(0, "chamber", 0.8)
+            .macro_value(0, "width", 0.0)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Transpose, 12.0)
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.05)
+            .part(0, Pp::Level, -5.0),
+        // a musette waltz: the left hand on Stradella buttons below key 72, the right hand
+        // on three beating reeds above, the bellows turning every two bars at 160 BPM
+        Preset::init("Musette Waltz")
+            .engine(0, Reed)
+            .macro_value(0, "buttons", 1.0)
+            .macro_value(0, "musette", 4.0)
+            .macro_value(0, "pressure", 0.6)
+            .macro_value(0, "bright", 0.45)
+            .macro_value(0, "reversal", 2.25)
+            .part(0, Pp::KeyHi, 71.0)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.06)
+            .part(0, Pp::Level, -14.0)
+            .part(1, Pp::On, 1.0)
+            .engine(1, Reed)
+            .macro_value(1, "register", 4.0)
+            .macro_value(1, "musette", 6.0)
+            .macro_value(1, "pressure", 0.75)
+            .macro_value(1, "bright", 0.55)
+            .macro_value(1, "width", 0.6)
+            .macro_value(1, "reversal", 2.25)
+            .part(1, Pp::KeyLo, 72.0)
+            .part(1, Pp::Attack, 0.008)
+            .part(1, Pp::Sustain, 1.0)
+            .part(1, Pp::Release, 0.1)
+            .part(1, Pp::Level, -10.0)
+            .part(1, Pp::SendReverb, 0.2),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

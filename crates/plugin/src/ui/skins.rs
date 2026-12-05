@@ -651,6 +651,27 @@ const JAWARI: Skin = Skin {
     live: None,
 };
 
+/// Bellows: an accordion's red pearl celluloid with chrome grille bands, ivory caps like
+/// its register tabs.
+const BELLOWS: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x7a1018), rgb(0x3a060c)),
+    border: rgb(0x1c0306),
+    title: rgb(0xfbeee8),
+    label: rgb(0xf8e8e0),
+    value: rgb(0xf2d8a0),
+    accent: rgb(0xe8e8ee),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0xf2ead8), rim: rgb(0xb8bcc4), pointer: rgb(0x5a0a10), track: rgb(0x2a0408), caps: &[], arc_from_cap: false },
+    ornaments: &[
+        Ornament::Grain(rgb(0x8a1c26)),
+        Ornament::Stripe { color: rgb(0xd8dce4), y: 26.0, h: 2.0 },
+        Ornament::Stripe { color: rgb(0x8a8e98), y: 29.0, h: 1.0 },
+        Ornament::Stripe { color: rgb(0xd8dce4), y: -10.0, h: 2.0 },
+        Ornament::Stripe { color: rgb(0x8a8e98), y: -7.0, h: 1.0 },
+        Ornament::Screws,
+    ],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -684,6 +705,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Speech => &LEXI,
         EngineKind::Theremin => &ETHER,
         EngineKind::Sitar => &JAWARI,
+        EngineKind::Reed => &BELLOWS,
     }
 }
 

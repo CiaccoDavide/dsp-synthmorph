@@ -43,7 +43,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Lexi | `speech` | classic: LPC speech | `speech.md` | `docs/plans/engine-speech.md` | done, `engines/speech.rs` |
 | Ether | `theremin` | classic: theremin and ondes | `theremin.md` | `docs/plans/engine-theremin.md` | done, `engines/theremin.rs` |
 | Jawari | `sitar` | classic: sitar with buzzing bridge | `sitar.md` | `docs/plans/engine-sitar.md` | done, `engines/sitar.rs` |
-| Bellows | `reed` | classic: accordion, harmonica, harmonium | `reed.md` | `docs/plans/engine-reed.md` | spec drafted |
+| Bellows | `reed` | classic: accordion, harmonica, harmonium | `reed.md` | `docs/plans/engine-reed.md` | done, `engines/reed.rs` |
 | Undertow | `undertow` | new: pitched breaking waves | `undertow.md` | `docs/plans/engine-undertow.md` | spec drafted |
 | Fern | `fern` | new: fractal waveforms | `fern.md` | `docs/plans/engine-fern.md` | spec drafted |
 | Ratchet | `ratchet` | new: pitch becomes rhythm | `ratchet.md` | `docs/plans/engine-ratchet.md` | spec drafted |
@@ -120,3 +120,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Lexi (`speech`)
 - Ether (`theremin`)
 - Jawari (`sitar`)
+- Bellows (`reed`)

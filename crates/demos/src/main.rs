@@ -202,6 +202,12 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "taraf-drone", preset: "Taraf Drone", phrase: "drone" },
     Sample { stem: "raga-arp", preset: "Raga Arp", phrase: "arp" },
     Sample { stem: "dark-surbahar", preset: "Dark Surbahar", phrase: "bass" },
+    Sample { stem: "paris-musette", preset: "Paris Musette", phrase: "swell" },
+    Sample { stem: "harmonium", preset: "Harmonium", phrase: "chords" },
+    Sample { stem: "blues-harp", preset: "Blues Harp", phrase: "lead" },
+    Sample { stem: "tango-reeds", preset: "Tango Reeds", phrase: "comp" },
+    Sample { stem: "reed-bass", preset: "Reed Bass", phrase: "bass" },
+    Sample { stem: "musette-waltz", preset: "Musette Waltz", phrase: "waltz" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

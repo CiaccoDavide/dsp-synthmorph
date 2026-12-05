@@ -1,10 +1,11 @@
 //! Deterministic MIDI phrases for demos, screenshots and listening tests: the synth
 //! plays them the way a keyboard player would. All on channel 1 unless noted.
 
+use synth_core::event::Ctl;
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 20] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop", "meend"];
+pub const PHRASES: [&str; 22] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop", "meend", "swell", "waltz"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -359,6 +360,46 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
             slide(&mut out, 6.0 * beat, 0.6, 0.0, semis(4.0));
             slide(&mut out, 6.0 * beat + 0.9, 0.5, semis(4.0), 0.0);
         }
+        // three held chords, each swelled by the mod wheel from 0.2 to full and back
+        // over 2 s, in 20 ms steps (a preset routes the wheel to the bellows)
+        "swell" => {
+            let wheel = |out: &mut Vec<Timed>, t: f32, v: f32| out.push((t, Msg::Control { channel: 0, ctl: Ctl::ModWheel, value: v }));
+            wheel(&mut out, 0.0, 0.2);
+            let chords: [[u8; 4]; 3] = [[48, 55, 60, 64], [53, 57, 60, 65], [55, 59, 62, 67]];
+            for (k, c) in chords.iter().enumerate() {
+                let start = 2.2 * k as f32;
+                for (j, &n) in c.iter().enumerate() {
+                    note(&mut out, start + 0.01 * j as f32, 2.1, n, 0.7);
+                }
+                for step in 1..=100 {
+                    let t = step as f32 / 100.0;
+                    let v = 0.2 + 0.8 * (std::f32::consts::PI * t).sin();
+                    wheel(&mut out, start + 0.05 + 2.0 * t, if step == 100 { 0.2 } else { v });
+                }
+            }
+        }
+        // a waltz at 160 BPM for a split at 72: the left hand on Stradella buttons (the
+        // bass button on beat 1, the chord button on beats 2 and 3: majors from key 48,
+        // minors from 60), the right hand's melody from 72, C – Am – F – G – C
+        "waltz" => {
+            let beat = 60.0 / 160.0;
+            let bars: [(u8, u8); 5] = [(36, 48), (45, 69), (41, 53), (43, 55), (36, 48)];
+            for (k, &(bass, chord)) in bars.iter().enumerate() {
+                let bar = 3.0 * beat * k as f32;
+                note(&mut out, bar, 0.9 * beat, bass, 0.8);
+                if k + 1 < bars.len() {
+                    note(&mut out, bar + beat, 0.6 * beat, chord, 0.6);
+                    note(&mut out, bar + 2.0 * beat, 0.6 * beat, chord, 0.6);
+                } else {
+                    note(&mut out, bar + beat, 4.0 * beat, chord, 0.6);
+                }
+            }
+            // (beat, note, beats)
+            let melody: [(f32, u8, f32); 11] = [(0.0, 76, 2.0), (2.0, 79, 1.0), (3.0, 81, 2.0), (5.0, 76, 1.0), (6.0, 77, 1.0), (7.0, 76, 1.0), (8.0, 74, 1.0), (9.0, 74, 2.0), (11.0, 77, 1.0), (12.0, 76, 4.5), (12.0, 72, 4.5)];
+            for (at, n, len) in melody {
+                note(&mut out, at * beat, len * beat * 0.95, n, 0.75);
+            }
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -380,6 +421,7 @@ pub fn tempo(name: &str) -> f32 {
         "count" => 120.0,
         "swoop" => 60.0,
         "meend" => 70.0,
+        "waltz" => 160.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths
@@ -497,6 +539,38 @@ mod tests {
         assert_eq!(slurred, 2, "two slurs");
         let last = notes.last().unwrap();
         assert!(last.1 - last.0 >= 3.0, "the last note lasts {:.2} s", last.1 - last.0);
+    }
+
+    #[test]
+    fn the_swell_phrase_holds_chords_while_the_wheel_rises_and_falls_back() {
+        let p = phrase("swell").unwrap();
+        let wheel: Vec<(f32, f32)> = p.iter().filter_map(|e| if let Msg::Control { ctl: Ctl::ModWheel, value, .. } = e.1 { Some((e.0, value)) } else { None }).collect();
+        assert_eq!(wheel.first().map(|w| w.1), Some(0.2), "the wheel starts at 0.2");
+        assert_eq!(wheel.last().map(|w| w.1), Some(0.2), "the wheel comes back to 0.2");
+        assert!(wheel.iter().any(|w| w.1 > 0.99), "the wheel reaches full");
+        assert!(wheel.windows(2).all(|w| (w[1].1 - w[0].1).abs() < 0.05), "the wheel moves in small steps");
+        let ons = p.iter().filter(|e| matches!(e.1, Msg::NoteOn { .. })).count();
+        assert_eq!(ons, 12, "three four-note chords");
+    }
+
+    #[test]
+    fn the_waltz_phrase_plays_bass_on_one_chords_on_two_and_three_and_a_melody_above() {
+        let p = phrase("waltz").unwrap();
+        let beat = 60.0 / tempo("waltz");
+        for e in &p {
+            if let Msg::NoteOn { note, .. } = e.1 {
+                let pos = (e.0 / beat).round() as i32 % 3;
+                match note {
+                    0..=47 => assert_eq!(pos, 0, "a bass button at {:.2} s is off beat 1", e.0),
+                    48..=71 => assert_ne!(pos, 0, "a chord button at {:.2} s is on beat 1", e.0),
+                    _ => {}
+                }
+            }
+        }
+        let melody = p.iter().filter(|e| matches!(e.1, Msg::NoteOn { note, .. } if note >= 72)).count();
+        assert!(melody >= 8, "{melody} melody notes");
+        // the A minor chord is on the minor row
+        assert!(p.iter().any(|e| matches!(e.1, Msg::NoteOn { note: 69, .. })));
     }
 
     #[test]

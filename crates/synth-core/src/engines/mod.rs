@@ -40,6 +40,7 @@ pub mod granular_tables;
 pub mod speech;
 pub mod speech_words;
 pub mod sitar;
+pub mod reed;
 pub mod sync;
 pub mod theremin;
 pub mod west;
@@ -79,10 +80,11 @@ pub enum EngineKind {
     Speech,
     Theremin,
     Sitar,
+    Reed,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 31] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip, EngineKind::Speech, EngineKind::Theremin, EngineKind::Sitar];
+    pub const ALL: [EngineKind; 32] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip, EngineKind::Speech, EngineKind::Theremin, EngineKind::Sitar, EngineKind::Reed];
 
     pub fn index(self) -> usize {
         self as usize
@@ -125,6 +127,7 @@ impl EngineKind {
             EngineKind::Speech => &speech::INFO,
             EngineKind::Theremin => &theremin::INFO,
             EngineKind::Sitar => &sitar::INFO,
+            EngineKind::Reed => &reed::INFO,
         }
     }
 
@@ -175,6 +178,7 @@ pub struct EngineBank {
     speech: speech::Lexi,
     theremin: theremin::Ether,
     sitar: sitar::Jawari,
+    reed: reed::Bellows,
 }
 
 impl EngineBank {
@@ -207,6 +211,7 @@ impl EngineBank {
             speech: speech::Lexi::default(),
             theremin: theremin::Ether::default(),
             sitar: sitar::Jawari::default(),
+            reed: reed::Bellows::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -251,6 +256,7 @@ impl EngineBank {
             EngineKind::Speech => &mut self.speech,
             EngineKind::Theremin => &mut self.theremin,
             EngineKind::Sitar => &mut self.sitar,
+            EngineKind::Reed => &mut self.reed,
         }
     }
 
@@ -288,6 +294,7 @@ impl EngineBank {
             EngineKind::Speech => &self.speech,
             EngineKind::Theremin => &self.theremin,
             EngineKind::Sitar => &self.sitar,
+            EngineKind::Reed => &self.reed,
         }
     }
 }
