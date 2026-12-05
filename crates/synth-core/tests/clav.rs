@@ -310,3 +310,16 @@ fn a_note_starts_on_its_sample() {
     assert!(onset <= strike, "step {onset:.3} at the start, {strike:.3} inside the first period");
 }
 
+
+#[test]
+fn the_top_notes_bent_up_play_without_a_fault() {
+    // a loop only a few samples long: the strike must still fit in it
+    let mut s = snap();
+    s.parts[0].bend_range = 24.0;
+    for note in [120u8, 127] {
+        let mut synth = Synth::new(96_000.0, BLOCK);
+        let bend = synth_core::Event::new(0, synth_core::Msg::PitchBend { channel: 0, value: 1.0 });
+        let out = render(&mut synth, &s, &[bend, on(1, note, 1.0)], 0.2);
+        assert!(out.iter().all(|x| x.is_finite() && x.abs() < 1.0), "note {note}");
+    }
+}

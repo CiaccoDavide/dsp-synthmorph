@@ -32,7 +32,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Compass | `vector` | classic: vector synthesis | `vector.md` | `docs/plans/engine-vector.md` | done, `engines/vector.rs` |
 | Hammer | `piano` | classic: acoustic piano model | `piano.md` | `docs/plans/engine-piano.md` | done, `engines/piano.rs` |
 | Snap | `clav` | classic: clavinet | `clav.md` | `docs/plans/engine-clav.md` | done, `engines/clav.rs` |
-| Quill | `harpsi` | classic: harpsichord | `harpsi.md` | `docs/plans/engine-harpsi.md` | spec drafted |
+| Quill | `harpsi` | classic: harpsichord | `harpsi.md` | `docs/plans/engine-harpsi.md` | done, `engines/harpsi.rs` |
 | Vibe | `vibes` | classic: vibraphone and glockenspiel | `vibes.md` | `docs/plans/engine-vibes.md` | spec drafted |
 | Breath | `wind` | classic: waveguide flute and clarinet | `wind.md` | `docs/plans/engine-wind.md` | spec drafted |
 | Bow | `bowed` | classic: bowed string waveguide | `bowed.md` | `docs/plans/engine-bowed.md` | spec drafted |
@@ -109,3 +109,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Compass (`vector`)
 - Hammer (`piano`)
 - Snap (`clav`)
+- Quill (`harpsi`)

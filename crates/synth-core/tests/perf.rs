@@ -103,6 +103,10 @@ fn cost_per_block_for_every_engine() {
     let section = |m: &mut [f32; 16]| m[10] = 1.0;
     let row = [cost_with(EngineKind::Chorale, 1, 1, false, section), cost_with(EngineKind::Chorale, 1, 8, false, section), cost_with(EngineKind::Chorale, 8, 16, false, section)];
     println!("| Chorale, Ensemble | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Quill at full registration (Registers is its first macro): three strings a key
+    let all = |m: &mut [f32; 16]| m[0] = 1.0;
+    let row = [cost_with(EngineKind::Harpsi, 1, 1, false, all), cost_with(EngineKind::Harpsi, 1, 8, false, all), cost_with(EngineKind::Harpsi, 8, 16, false, all)];
+    println!("| Quill, 8' + 8' + 4' | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

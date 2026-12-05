@@ -241,7 +241,7 @@ impl Instrument for Snap {
 
         // the tangent: a one-sided pulse, narrower and brighter for harder notes
         let hard = ((mac(m::HARDNESS) + 0.4) * (0.4 + 0.6 * ctx.velocity)).clamp(0.0, 1.0);
-        let width = (WIDE * (NARROW / WIDE).powf(hard) * sr).clamp(1.0, 0.5 * n as f32);
+        let width = (WIDE * (NARROW / WIDE).powf(hard) * sr).clamp(1.0, (0.5 * n as f32).max(1.0));
         let strike = &mut self.strike[..n];
         for (i, s) in strike.iter_mut().enumerate() {
             let x = i as f32 + 0.5;
@@ -337,7 +337,7 @@ impl Instrument for Snap {
                     // the tangent leaving the string pushes it the other way
                     let x = std::f32::consts::PI * (s as f32 + 0.5) / thump_n as f32;
                     v.thump_lp = (1.0 - thump_c) * (-THUMP_PULSE * thump * x.sin()) + thump_c * v.thump_lp;
-                    v.string.excite(v.thump_lp * (1.0 - thump_c));
+                    v.string.excite(v.thump_lp * (1.0 - thump_c), len);
                 }
                 if s < knock_n {
                     let e = 1.0 - s as f32 / knock_n as f32;

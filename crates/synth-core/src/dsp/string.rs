@@ -168,11 +168,13 @@ impl Waveguide {
         }
     }
 
-    /// Add `x` to the string where it will be read next, so it sounds at once and then
-    /// travels round the loop (Snap's key-up pulse into a ringing string).
+    /// Add `x` to the string where the next [`tick`](Self::tick) with this `len` reads,
+    /// so it sounds at once and then travels round the loop. Fed one sample a tick for
+    /// a whole period, a shape fills the loop exactly, its all-passes included (Quill's
+    /// plucks; Snap's key-up pulse into a ringing string).
     #[inline]
-    pub fn excite(&mut self, x: f32) {
-        let l = self.len.max(1);
+    pub fn excite(&mut self, x: f32, len: usize) {
+        let l = len.clamp(1, self.max_delay());
         let i = (self.pos + self.buf.len() - l) & self.mask;
         self.buf[i] += x;
     }

@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Wavetable};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Wavetable};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -1910,6 +1910,63 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Level, -9.0)
             .part(0, Pp::SendChorus, 0.2)
             .part(0, Pp::SendReverb, 0.15),
+        Preset::init("Concert Harpsichord")
+            .engine(0, Harpsi)
+            .macro_value(0, "registers", 4.0)
+            .macro_value(0, "board", 0.6)
+            .part(0, Pp::VelCurve, 3.0) // Flat: a harpsichord has no dynamics
+            .part(0, Pp::Voices, 24.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.25),
+        Preset::init("Single Eight")
+            .engine(0, Harpsi)
+            .macro_value(0, "registers", 0.0)
+            .macro_value(0, "thump", 0.5)
+            .part(0, Pp::VelCurve, 3.0) // Flat: a harpsichord has no dynamics
+            .part(0, Pp::Voices, 24.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.2),
+        Preset::init("Lute Stop")
+            .engine(0, Harpsi)
+            .macro_value(0, "registers", 0.0)
+            .macro_value(0, "lute", 0.8)
+            .part(0, Pp::VelCurve, 3.0) // Flat: a harpsichord has no dynamics
+            .part(0, Pp::Voices, 24.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.2),
+        Preset::init("Buff Pizzicato")
+            .engine(0, Harpsi)
+            .macro_value(0, "registers", 1.0)
+            .macro_value(0, "buff", 0.9)
+            .part(0, Pp::VelCurve, 3.0) // Flat: a harpsichord has no dynamics
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.15),
+        Preset::init("Sixties Pop")
+            .engine(0, Harpsi)
+            .macro_value(0, "registers", 3.0)
+            .macro_value(0, "quill", 0.85)
+            .macro_value(0, "spread", 6.0)
+            .part(0, Pp::VelCurve, 3.0) // Flat: a harpsichord has no dynamics
+            .part(0, Pp::Voices, 24.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendChorus, 0.3)
+            .part(0, Pp::SendReverb, 0.2),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

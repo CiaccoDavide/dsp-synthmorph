@@ -144,6 +144,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "muted-snap", preset: "Muted Snap", phrase: "arp" },
     Sample { stem: "clav-bass", preset: "Clav Bass", phrase: "bass" },
     Sample { stem: "thin-clav", preset: "Thin Clav", phrase: "chords" },
+    Sample { stem: "concert-harpsichord", preset: "Concert Harpsichord", phrase: "arp" },
+    Sample { stem: "single-eight", preset: "Single Eight", phrase: "chords" },
+    Sample { stem: "lute-stop", preset: "Lute Stop", phrase: "lead" },
+    Sample { stem: "buff-pizzicato", preset: "Buff Pizzicato", phrase: "bass" },
+    Sample { stem: "sixties-pop", preset: "Sixties Pop", phrase: "chords" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

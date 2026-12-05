@@ -471,6 +471,20 @@ const SNAP: Skin = Skin {
     live: None,
 };
 
+/// Quill: a French harpsichord. A painted lid in deep green with gold leaf bands, bone
+/// and ebony caps like the natural and sharp keys.
+const QUILL: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x24402f), rgb(0x16291d)),
+    border: rgb(0xb8953c),
+    title: rgb(0xf3e7c4),
+    label: rgb(0xeee2bf),
+    value: rgb(0xd8bd72),
+    accent: rgb(0xd4ac4a),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0xece2c8), rim: rgb(0x9c7c32), pointer: rgb(0x1a1410), track: rgb(0x31503c), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Stripe { color: rgb(0xc9a24a), y: 27.0, h: 2.0 }, Ornament::Stripe { color: rgb(0xc9a24a), y: -8.0, h: 2.0 }, Ornament::Screws],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -493,6 +507,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Vector => &COMPASS,
         EngineKind::Piano => &HAMMER,
         EngineKind::Clav => &SNAP,
+        EngineKind::Harpsi => &QUILL,
     }
 }
 
