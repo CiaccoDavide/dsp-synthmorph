@@ -570,6 +570,20 @@ const RIP: Skin = Skin {
     live: None,
 };
 
+/// Grain: a granular texture box. Slate blue fading to night, a scatter of tiny
+/// specks like a grain cloud, soft dark caps and sand-coloured arcs.
+const GRAIN: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x2a3744), rgb(0x131a21)),
+    border: rgb(0x0b1015),
+    title: rgb(0xeef1f3),
+    label: rgb(0xdfe6ea),
+    value: rgb(0xaab8c2),
+    accent: rgb(0xe8c07a),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x2f3d4a), rim: rgb(0x46576a), pointer: rgb(0xf3e6c8), track: rgb(0x26313c), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Stars, Ornament::Stripe { color: rgb(0xe8c07a), y: 27.0, h: 1.0 }],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -598,6 +612,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Bowed => &BOW,
         EngineKind::West => &FOLD,
         EngineKind::Sync => &RIP,
+        EngineKind::Granular => &GRAIN,
     }
 }
 

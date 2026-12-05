@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Sync, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Granular, Sync, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -2398,6 +2398,122 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 1.2)
             .part(0, Pp::Level, -8.0)
             .part(0, Pp::SendReverb, 0.35),
+        // a shimmering cloud of long glass grains, lightly sprayed and detuned, wide
+        Preset::init("Glass Cloud")
+            .engine(0, Granular)
+            .macro_value(0, "source", 4.0) // Glass
+            .macro_value(0, "position", 0.4)
+            .macro_value(0, "size", 0.3)
+            .macro_value(0, "density", 60.0)
+            .macro_value(0, "spray", 0.05)
+            .macro_value(0, "jitter", 10.0)
+            .macro_value(0, "spread", 1.0)
+            .part(0, Pp::Attack, 0.8)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // the choir source scanned slowly, LFO 1 walking the vowels too
+        Preset::init("Choir Drift")
+            .engine(0, Granular)
+            .macro_value(0, "source", 1.0) // Choir
+            .macro_value(0, "position", 0.2)
+            .macro_value(0, "scan", 0.05)
+            .macro_value(0, "size", 0.2)
+            .macro_value(0, "density", 40.0)
+            .macro_value(0, "spray", 0.03)
+            .macro_value(0, "spread", 0.8)
+            .part(0, Pp::Attack, 1.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::lfo(0, 1), 0.15)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 2.0) // -> Position
+            .part(0, Pp::route(0, 2), 0.25)
+            .part(0, Pp::SendReverb, 0.45),
+        // sparse, glittering bell grains: short and percussive, sprayed, some an octave off
+        Preset::init("Bell Dust")
+            .engine(0, Granular)
+            .macro_value(0, "source", 2.0) // Bells
+            .macro_value(0, "position", 0.1)
+            .macro_value(0, "size", 0.08)
+            .macro_value(0, "density", 15.0)
+            .macro_value(0, "scatter", 0.6)
+            .macro_value(0, "spray", 0.6)
+            .macro_value(0, "octaves", 0.3)
+            .macro_value(0, "window", 3.0) // Perc
+            .macro_value(0, "spread", 1.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.2)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::SendDelay, 0.25)
+            .part(0, Pp::SendReverb, 0.35),
+        // Env 1 carries each chord's grains from Morph's sine towards its saw
+        Preset::init("Morph Pad")
+            .engine(0, Granular)
+            .macro_value(0, "source", 0.0) // Morph
+            .macro_value(0, "position", 0.05)
+            .macro_value(0, "size", 0.15)
+            .macro_value(0, "density", 40.0)
+            .macro_value(0, "spray", 0.02)
+            .macro_value(0, "spread", 0.7)
+            .part(0, Pp::Attack, 0.3)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.2)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::env(0, 0), 1.2)
+            .part(0, Pp::env(0, 1), 0.5)
+            .part(0, Pp::env(0, 2), 1.0)
+            .part(0, Pp::route(0, 0), 8.0) // Env 1
+            .part(0, Pp::route(0, 1), 2.0) // -> Position
+            .part(0, Pp::route(0, 2), 0.8)
+            .part(0, Pp::SendChorus, 0.3)
+            .part(0, Pp::SendReverb, 0.3),
+        // a granular breath: tiny, dense, irregular grains of air, half of them backwards
+        Preset::init("Air Texture")
+            .engine(0, Granular)
+            .macro_value(0, "source", 6.0) // Air
+            .macro_value(0, "position", 0.5)
+            .macro_value(0, "scan", 0.1)
+            .macro_value(0, "size", 0.03)
+            .macro_value(0, "density", 120.0)
+            .macro_value(0, "scatter", 1.0)
+            .macro_value(0, "spray", 0.3)
+            .macro_value(0, "reverse", 0.5)
+            .macro_value(0, "spread", 1.0)
+            .part(0, Pp::Attack, 0.5)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // Synchronous grains of the choir: a buzzy singing voice whose vowels LFO 1 walks
+        Preset::init("Formant Voice")
+            .engine(0, Granular)
+            .macro_value(0, "mode", 1.0) // Synchronous
+            .macro_value(0, "source", 1.0) // Choir
+            .macro_value(0, "position", 0.1)
+            .macro_value(0, "size", 0.008)
+            .macro_value(0, "spray", 0.0)
+            .macro_value(0, "spread", 0.0)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::GlideMode, 1.0)
+            .part(0, Pp::Glide, 0.05)
+            .part(0, Pp::Attack, 0.02)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::lfo(0, 1), 0.2)
+            .part(0, Pp::lfo(0, 3), 1.0) // Global: the vowels walk on across notes
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 2.0) // -> Position
+            .part(0, Pp::route(0, 2), 0.3)
+            .part(0, Pp::lfo(1, 1), 5.0)
+            .part(0, Pp::route(1, 0), 7.0) // LFO 2
+            .part(0, Pp::route(1, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(1, 2), 0.003)
+            .part(0, Pp::SendReverb, 0.3),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

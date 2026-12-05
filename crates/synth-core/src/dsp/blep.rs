@@ -55,4 +55,3 @@ pub fn triangle(t: f32, dt: f32) -> f32 {
     t2 -= t2.floor();
     naive + 8.0 * dt * (blamp(t, dt) - blamp(t2, dt))
 }
-

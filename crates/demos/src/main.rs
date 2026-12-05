@@ -175,6 +175,12 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "rising-sync", preset: "Rising Sync", phrase: "lead" },
     Sample { stem: "brass-stab", preset: "Brass Stab", phrase: "chords" },
     Sample { stem: "ring-mod-bell", preset: "Ring Mod Bell", phrase: "arp" },
+    Sample { stem: "glass-cloud", preset: "Glass Cloud", phrase: "chords" },
+    Sample { stem: "choir-drift", preset: "Choir Drift", phrase: "drone" },
+    Sample { stem: "bell-dust", preset: "Bell Dust", phrase: "arp" },
+    Sample { stem: "morph-pad", preset: "Morph Pad", phrase: "chords" },
+    Sample { stem: "air-texture", preset: "Air Texture", phrase: "drone" },
+    Sample { stem: "formant-voice", preset: "Formant Voice", phrase: "lead" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

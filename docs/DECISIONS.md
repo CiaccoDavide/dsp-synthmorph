@@ -552,3 +552,17 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Two presets were renamed** for clashes with Scan's Sync Lead and Kink's Ring Bell: Hard Sync Lead and Ring Mod Bell. Rising Sync uses a 0.12 s attack and a 1.2 s decay instead of the spec's 0.8 s attack, so in the lead phrase each note dips and then climbs back.
   - **The level below 40 Hz is about 30 dB down** on the leads: the synced saw's cycles are lopsided, and the DC blocker only follows their mean slowly, as on an AC-coupled analog.
   - **CPU:** 16 voices cost about 2 % of real time (the budget is 3 %).
+
+## D67. Grain: periodic reading, so the pitch never depends on where the grains read
+- **What:** Grain (`granular`), granular synthesis from eight built-in sources. The user chose **to add a Mode macro** (Cloud, Synchronous) and its **Formant** (±24 st), and **2^16-frame sources**.
+- **Details:**
+  - **Memory:** 8 sources × 8 mip levels × 2^16 frames, stored as i16: about 8 MB, built once (D36). Every level keeps the full length: decimated levels would leave linear-interpolation images.
+  - **Periodic reading:** a classic granulator reads a grain at the note's speed, so a high note sweeps through the whole source within one grain and the timbre (and its sidebands) follows the key. Every source but Bells and Air is a slowly changing single cycle of 65.19 Hz (89 cycles in the table), so a grain reads one period at a time: its position moves at real time and its phase at the note's pitch, and the waveform at that phase in the period at the position and the next one is crossfaded. Counting periods from the position less the phase keeps the read point continuous when the phase wraps (a naive wrap left harmonics 30 dB down).
+  - **A grain never wraps round the source:** its start is clamped so it reaches the end (backwards, the start) inside the table. Position 1 means the end, not 0 again.
+  - **The interval between grains is at least length / 23**, so a dense cloud of long grains spreads its 24 slots evenly instead of starting in bursts and skipping grains.
+  - **The level holds from one grain to a dense cloud:** the sum is divided by a blend of the coherent gain (n grains × the window's mean, for grains that add in phase) and the power gain (√(n × mean square), for loose ones), by how loose the settings make the cloud (Spray, Jitter, Octaves, Reverse; Bells and Air and Synchronous count as loose).
+  - **Synchronous grains are centred on one of the source's periods** (its pulse), so each holds a whole formant response and the pulse train is even; without it grains caught the pulses unevenly and the level jumped with Position. A synchronous grain lasts at most 23 periods of the note.
+  - **A 20 Hz DC blocker** follows the sum: one-sided windows (Perc, Swell) and sparse clouds otherwise leave a slow offset.
+  - **Morph holds a full saw over its last 15 %**, and a pure sine over its first 10 %.
+  - **A sixth preset, Formant Voice,** shows Synchronous mode.
+  - **CPU:** default settings cost about 1.5 % of real time for 8 voices (the budget is 5 %); a full cloud (Density 200, Size 0.5 s, all 24 grains) about 7 % for 8 voices and 15 % for 16 (the budget is 15 %), after the grain loop lost its `rem_euclid`s, divisions and per-sample mip-level logs.

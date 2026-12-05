@@ -34,6 +34,8 @@ pub mod vibes;
 pub mod wavetable;
 pub mod wind;
 pub mod bowed;
+pub mod granular;
+pub mod granular_tables;
 pub mod sync;
 pub mod west;
 
@@ -67,10 +69,11 @@ pub enum EngineKind {
     Bowed,
     West,
     Sync,
+    Granular,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 26] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync];
+    pub const ALL: [EngineKind; 27] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular];
 
     pub fn index(self) -> usize {
         self as usize
@@ -108,6 +111,7 @@ impl EngineKind {
             EngineKind::Bowed => &bowed::INFO,
             EngineKind::West => &west::INFO,
             EngineKind::Sync => &sync::INFO,
+            EngineKind::Granular => &granular::INFO,
         }
     }
 
@@ -153,6 +157,7 @@ pub struct EngineBank {
     bowed: bowed::Bow,
     west: west::Fold,
     sync: sync::Rip,
+    granular: granular::Grainer,
 }
 
 impl EngineBank {
@@ -180,6 +185,7 @@ impl EngineBank {
             bowed: bowed::Bow::default(),
             west: west::Fold::default(),
             sync: sync::Rip::default(),
+            granular: granular::Grainer::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -219,6 +225,7 @@ impl EngineBank {
             EngineKind::Bowed => &mut self.bowed,
             EngineKind::West => &mut self.west,
             EngineKind::Sync => &mut self.sync,
+            EngineKind::Granular => &mut self.granular,
         }
     }
 
@@ -251,6 +258,7 @@ impl EngineBank {
             EngineKind::Bowed => &self.bowed,
             EngineKind::West => &self.west,
             EngineKind::Sync => &self.sync,
+            EngineKind::Granular => &self.granular,
         }
     }
 }
