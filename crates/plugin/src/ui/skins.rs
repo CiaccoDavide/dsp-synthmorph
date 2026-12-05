@@ -445,6 +445,32 @@ const HAMMER: Skin = Skin {
     live: None,
 };
 
+const SNAP_RED: Color32 = rgb(0xb8322a);
+const SNAP_AMBER: Color32 = rgb(0xe0a23a);
+const SNAP_BLACK: Color32 = rgb(0x1a1716);
+
+/// Snap: a 70s clavinet. Black tolex in walnut cheeks, an aluminium rail, square caps
+/// with the two switch rows (Pickup, Tone) in red and amber like rocker tabs.
+const SNAP: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x1e1b19), rgb(0x121010)),
+    border: rgb(0x4a3a2a),
+    title: rgb(0xf2ece0),
+    label: rgb(0xe6dccb),
+    value: rgb(0xb9ad98),
+    accent: SNAP_AMBER,
+    knob: KnobStyle {
+        cap: Cap::Flat,
+        body: rgb(0x1a1716),
+        rim: rgb(0x8e8a84),
+        pointer: rgb(0xf2ece0),
+        track: rgb(0x34302c),
+        caps: &[SNAP_RED, SNAP_AMBER, SNAP_BLACK, SNAP_BLACK, SNAP_BLACK, SNAP_BLACK, SNAP_BLACK, SNAP_BLACK, SNAP_BLACK, SNAP_BLACK],
+        arc_from_cap: false,
+    },
+    ornaments: &[Ornament::Tolex, Ornament::WoodCheeks, Ornament::Stripe { color: rgb(0xaeb2b6), y: -8.0, h: 3.0 }],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -466,6 +492,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Pd => &KINK,
         EngineKind::Vector => &COMPASS,
         EngineKind::Piano => &HAMMER,
+        EngineKind::Clav => &SNAP,
     }
 }
 

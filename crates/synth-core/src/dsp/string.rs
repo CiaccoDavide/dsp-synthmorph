@@ -3,8 +3,8 @@
 //! overtones run sharp) and a one-pole loss filter (high harmonics die first), scaled
 //! so the fundamental decays in a set T60.
 //!
-//! [`Tune`] works out the loop for a frequency; [`Waveguide`] runs it. Strand uses it,
-//! and the later string engines (Snap, Quill, Jawari, Bow, Bloom) are meant to reuse
+//! [`Tune`] works out the loop for a frequency; [`Waveguide`] runs it. Strand and Snap
+//! use it, and the later string engines (Quill, Jawari, Bow, Bloom) are meant to reuse
 //! it. The buffer is sized in [`Waveguide::new`]; nothing here allocates afterwards.
 
 use super::flush;
@@ -166,6 +166,15 @@ impl Waveguide {
         for i in 0..len {
             self.buf[(start + i) & self.mask] = shape[i % shape.len()];
         }
+    }
+
+    /// Add `x` to the string where it will be read next, so it sounds at once and then
+    /// travels round the loop (Snap's key-up pulse into a ringing string).
+    #[inline]
+    pub fn excite(&mut self, x: f32) {
+        let l = self.len.max(1);
+        let i = (self.pos + self.buf.len() - l) & self.mask;
+        self.buf[i] += x;
     }
 
     /// One sample: read the string (through the fractional all-pass, so a moving

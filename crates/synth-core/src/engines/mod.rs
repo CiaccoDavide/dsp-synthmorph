@@ -10,6 +10,7 @@ use crate::engine::{EngineInfo, Instrument, MACROS};
 pub mod acid;
 pub mod analog;
 pub mod chorale;
+pub mod clav;
 pub mod chorale_formants;
 pub mod drums;
 pub mod epiano;
@@ -53,10 +54,11 @@ pub enum EngineKind {
     Pd,
     Vector,
     Piano,
+    Clav,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 19] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano];
+    pub const ALL: [EngineKind; 20] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav];
 
     pub fn index(self) -> usize {
         self as usize
@@ -87,6 +89,7 @@ impl EngineKind {
             EngineKind::Pd => &pd::INFO,
             EngineKind::Vector => &vector::INFO,
             EngineKind::Piano => &piano::INFO,
+            EngineKind::Clav => &clav::INFO,
         }
     }
 
@@ -125,6 +128,7 @@ pub struct EngineBank {
     pd: pd::Kink,
     vector: vector::Compass,
     piano: piano::Hammer,
+    clav: clav::Snap,
 }
 
 impl EngineBank {
@@ -145,6 +149,7 @@ impl EngineBank {
             pd: pd::Kink::default(),
             vector: vector::Compass::default(),
             piano: piano::Hammer::default(),
+            clav: clav::Snap::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -177,6 +182,7 @@ impl EngineBank {
             EngineKind::Pd => &mut self.pd,
             EngineKind::Vector => &mut self.vector,
             EngineKind::Piano => &mut self.piano,
+            EngineKind::Clav => &mut self.clav,
         }
     }
 
@@ -202,6 +208,7 @@ impl EngineBank {
             EngineKind::Pd => &self.pd,
             EngineKind::Vector => &self.vector,
             EngineKind::Piano => &self.piano,
+            EngineKind::Clav => &self.clav,
         }
     }
 }

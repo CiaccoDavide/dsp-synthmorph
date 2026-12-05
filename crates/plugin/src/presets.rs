@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Wavetable};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Wavetable};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -1840,6 +1840,75 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Release, 3.0)
             .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.15),
+        Preset::init("Funk Clav")
+            .engine(0, Clav)
+            .macro_value(0, "mute", 0.15)
+            .macro_value(0, "thump", 0.6)
+            .part(0, Pp::Voices, 10.0)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::route(0, 0), 4.0) // Pressure
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch: pressing harder bends it sharp
+            .part(0, Pp::route(0, 2), 0.0125)
+            .part(0, Pp::SendReverb, 0.1),
+        Preset::init("Auto Wah Clav")
+            .engine(0, Clav)
+            .macro_value(0, "pickup", 1.0)
+            .macro_value(0, "tone", 3.0)
+            .macro_value(0, "wah", 0.1)
+            .macro_value(0, "wahamt", 0.8)
+            .part(0, Pp::Voices, 10.0)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::env(0, 0), 0.002)
+            .part(0, Pp::env(0, 1), 0.25)
+            .part(0, Pp::env(0, 2), 0.0)
+            .part(0, Pp::route(0, 0), 8.0) // Env 1
+            .part(0, Pp::route(0, 1), 9.0) // -> Wah: an auto-wah on every note
+            .part(0, Pp::route(0, 2), 0.7)
+            .part(0, Pp::route(1, 0), 3.0) // Wheel
+            .part(0, Pp::route(1, 1), 9.0) // -> Wah: the pedal
+            .part(0, Pp::route(1, 2), 0.6)
+            .part(0, Pp::SendReverb, 0.1),
+        Preset::init("Muted Snap")
+            .engine(0, Clav)
+            .macro_value(0, "pickup", 1.0)
+            .macro_value(0, "tone", 0.0)
+            .macro_value(0, "mute", 0.7)
+            .macro_value(0, "thump", 0.3)
+            .part(0, Pp::Voices, 10.0)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendDelay, 0.15)
+            .part(0, Pp::SendReverb, 0.15),
+        Preset::init("Clav Bass")
+            .engine(0, Clav)
+            .macro_value(0, "pickup", 1.0)
+            .macro_value(0, "tone", 1.0)
+            .macro_value(0, "sustain", 1.5)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -6.0),
+        Preset::init("Thin Clav")
+            .engine(0, Clav)
+            .macro_value(0, "pickup", 3.0)
+            .macro_value(0, "tone", 3.0)
+            .macro_value(0, "drive", 0.4)
+            .part(0, Pp::Voices, 10.0)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendChorus, 0.2)
             .part(0, Pp::SendReverb, 0.15),
         Preset::init("Bass + Pad")
             .engine(0, Analog)

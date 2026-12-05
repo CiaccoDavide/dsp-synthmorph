@@ -4,7 +4,7 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 13] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal"];
+pub const PHRASES: [&str; 14] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -229,6 +229,35 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
             }
             out.push((7.48, Msg::Sustain { channel: 0, on: false }));
         }
+        // a one-bar funk riff in sixteenths at 100 BPM around E minor, played three
+        // times: short notes with gaps (so each key-up is heard), ghost notes at velocity
+        // 0.3 and two-note stabs
+        "funk" => {
+            // (sixteenth, notes, velocity, length in sixteenths); a 0 note is unused
+            let riff: [(usize, [u8; 2], f32, f32); 12] = [
+                (0, [52, 0], 0.95, 0.6),
+                (1, [52, 0], 0.3, 0.4),
+                (2, [55, 0], 0.8, 0.6),
+                (3, [57, 0], 0.85, 0.6),
+                (5, [52, 0], 0.3, 0.4),
+                (6, [59, 64], 0.9, 0.7),
+                (8, [52, 0], 0.9, 1.5),
+                (10, [50, 0], 0.8, 0.6),
+                (11, [52, 0], 0.3, 0.4),
+                (12, [57, 62], 0.9, 0.7),
+                (14, [55, 0], 0.8, 0.6),
+                (15, [52, 0], 0.3, 0.4),
+            ];
+            let six = 60.0 / 100.0 / 4.0;
+            for pass in 0..3 {
+                for &(step, notes, velocity, len) in &riff {
+                    let t = (16 * pass + step) as f32 * six;
+                    for n in notes.into_iter().filter(|&n| n > 0) {
+                        note(&mut out, t, len * six, n, velocity);
+                    }
+                }
+            }
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -243,6 +272,7 @@ pub fn tempo(name: &str) -> f32 {
         "comp" => 160.0,
         "acid" => 130.0,
         "beat" => 110.0,
+        "funk" => 100.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths
@@ -299,6 +329,31 @@ mod tests {
         let offs: Vec<f32> = p.iter().filter(|e| matches!(e.1, Msg::NoteOff { .. })).map(|e| e.0).collect();
         let held = |t: f32| pedals.iter().rev().find(|(u, _)| *u <= t).is_some_and(|(_, on)| *on);
         assert!(offs.iter().filter(|&&t| held(t)).count() * 10 >= offs.len() * 9, "most keys end under the pedal");
+    }
+
+    #[test]
+    fn the_funk_phrase_has_ghost_notes_stabs_and_gaps() {
+        let p = phrase("funk").unwrap();
+        let ons: Vec<(f32, f32)> = p.iter().filter_map(|e| if let Msg::NoteOn { velocity, .. } = e.1 { Some((e.0, velocity)) } else { None }).collect();
+        assert!(ons.iter().filter(|(_, v)| *v <= 0.35).count() >= 9, "ghost notes");
+        let stabs = ons.windows(2).filter(|w| w[0].0 == w[1].0).count();
+        assert!(stabs >= 6, "{stabs} two-note stabs");
+        // every key is let go before the next note starts, so each key-up is heard
+        let mut events: Vec<(f32, bool)> = p.iter().filter_map(|e| match e.1 {
+            Msg::NoteOn { .. } => Some((e.0, true)),
+            Msg::NoteOff { .. } => Some((e.0, false)),
+            _ => None,
+        }).collect();
+        events.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        let mut held = 0i32;
+        for (t, on) in events {
+            if on {
+                assert!(held == 0 || ons.iter().any(|(u, _)| *u == t), "a note starts at {t:.2} s over a held key");
+                held += 1;
+            } else {
+                held -= 1;
+            }
+        }
     }
 
     #[test]

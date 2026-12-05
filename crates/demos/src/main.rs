@@ -139,6 +139,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "upright", preset: "Upright", phrase: "pedal" },
     Sample { stem: "felt-piano", preset: "Felt Piano", phrase: "pedal" },
     Sample { stem: "honky-keys", preset: "Honky Keys", phrase: "split" },
+    Sample { stem: "funk-clav", preset: "Funk Clav", phrase: "funk" },
+    Sample { stem: "auto-wah-clav", preset: "Auto Wah Clav", phrase: "funk" },
+    Sample { stem: "muted-snap", preset: "Muted Snap", phrase: "arp" },
+    Sample { stem: "clav-bass", preset: "Clav Bass", phrase: "bass" },
+    Sample { stem: "thin-clav", preset: "Thin Clav", phrase: "chords" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];
