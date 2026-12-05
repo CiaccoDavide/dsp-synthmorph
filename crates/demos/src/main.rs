@@ -181,6 +181,12 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "morph-pad", preset: "Morph Pad", phrase: "chords" },
     Sample { stem: "air-texture", preset: "Air Texture", phrase: "drone" },
     Sample { stem: "formant-voice", preset: "Formant Voice", phrase: "lead" },
+    Sample { stem: "square-lead", preset: "Square Lead", phrase: "lead" },
+    Sample { stem: "triangle-bass", preset: "Triangle Bass", phrase: "bass" },
+    Sample { stem: "tracker-chord", preset: "Tracker Chord", phrase: "arp" },
+    Sample { stem: "sync-sweep", preset: "Sync Sweep", phrase: "lead" },
+    Sample { stem: "laser-coin", preset: "Laser Coin", phrase: "arp" },
+    Sample { stem: "noise-kit", preset: "Noise Kit", phrase: "beat" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

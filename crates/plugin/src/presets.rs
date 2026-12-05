@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Granular, Sync, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Sync, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -2514,6 +2514,104 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::route(1, 1), 19.0) // -> Pitch
             .part(0, Pp::route(1, 2), 0.003)
             .part(0, Pp::SendReverb, 0.3),
+        // the classic chip lead: a 25 % pulse doubled 8 cents up, with a light vibrato
+        Preset::init("Square Lead")
+            .engine(0, Chip)
+            .macro_value(0, "duty", 1.0) // 25 %
+            .macro_value(0, "detune", 8.0)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::lfo(0, 1), 5.5)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(0, 2), 0.01) // ±12 cents
+            .part(0, Pp::SendDelay, 0.2),
+        // the stepped 4-bit triangle, crushed to 4 bits
+        Preset::init("Triangle Bass")
+            .engine(0, Chip)
+            .macro_value(0, "wave", 1.0) // Triangle
+            .macro_value(0, "bits", 4.0)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.05)
+            .part(0, Pp::Level, -5.0),
+        // one key plays a major chord as a 50 Hz arpeggio on a thin 12.5 % pulse
+        Preset::init("Tracker Chord")
+            .engine(0, Chip)
+            .macro_value(0, "duty", 0.0) // 12.5 %
+            .macro_value(0, "arp", 3.0) // Major
+            .macro_value(0, "arprate", 50.0)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Decay, 0.3)
+            .part(0, Pp::Sustain, 0.6)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendDelay, 0.15),
+        // a synced saw torn open by Env 1 at the start of every note
+        Preset::init("Sync Sweep")
+            .engine(0, Chip)
+            .macro_value(0, "wave", 2.0) // Saw
+            .macro_value(0, "sync", 1.0)
+            .macro_value(0, "modpitch", 0.0)
+            .macro_value(0, "bits", 10.0)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::env(0, 0), 0.0)
+            .part(0, Pp::env(0, 1), 0.5)
+            .part(0, Pp::env(0, 2), 0.15)
+            .part(0, Pp::route(0, 0), 8.0) // Env 1
+            .part(0, Pp::route(0, 1), 6.0) // -> Mod pitch
+            .part(0, Pp::route(0, 2), 0.45)
+            .part(0, Pp::SendDelay, 0.2),
+        // a coin or a laser: a square that drops two octaves into each note, at 11 kHz
+        Preset::init("Laser Coin")
+            .engine(0, Chip)
+            .macro_value(0, "duty", 2.0) // 50 %
+            .macro_value(0, "sweep", 24.0)
+            .macro_value(0, "sweeptime", 0.08)
+            .macro_value(0, "rate", 11_000.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Decay, 0.25)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -10.0),
+        // a chip drum kit from the noise, split at the closed hat's key: Long hiss below
+        // for the kick, snare and clap, the Short metallic loop from it up for the hats
+        // and cymbal, every hit dropping into its pitch
+        Preset::init("Noise Kit")
+            .engine(0, Chip)
+            .macro_value(0, "wave", 3.0) // Noise
+            .macro_value(0, "sweep", 24.0)
+            .macro_value(0, "sweeptime", 0.06)
+            .part(0, Pp::KeyHi, 41.0)
+            .part(0, Pp::Transpose, 24.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Decay, 0.15)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.12)
+            .part(0, Pp::Level, -7.0)
+            .part(1, Pp::On, 1.0)
+            .engine(1, Chip)
+            .macro_value(1, "wave", 3.0)
+            .macro_value(1, "noisemode", 1.0) // Short
+            .macro_value(1, "sweep", 12.0)
+            .macro_value(1, "sweeptime", 0.03)
+            .part(1, Pp::KeyLo, 42.0)
+            .part(1, Pp::Transpose, 24.0)
+            .part(1, Pp::Attack, 0.0)
+            .part(1, Pp::Decay, 0.1)
+            .part(1, Pp::Sustain, 0.0)
+            .part(1, Pp::Release, 0.15)
+            .part(1, Pp::Level, -12.0)
+            .part(1, Pp::Pan, 0.2),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

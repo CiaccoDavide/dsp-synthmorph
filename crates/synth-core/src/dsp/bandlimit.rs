@@ -92,7 +92,10 @@ fn build() -> Tables {
             // before tap DELAY
             let i = j * PHASES + p;
             let t = at(i);
-            s[j] = (step[i] - if t > 0.0 { 1.0 } else { 0.0 }) as f32;
+            // the event lies after the sample before tap DELAY and no later than tap
+            // DELAY (the sample being made, whose naive value already holds the jump), so
+            // the hard step starts at tap DELAY at either end of the table
+            s[j] = (step[i] - if j >= DELAY { 1.0 } else { 0.0 }) as f32;
             r[j] = (ramp[i] - t.max(0.0)) as f32;
         }
         rows.0.push(s);
@@ -167,6 +170,33 @@ mod tests {
                 assert!(row[0].abs() < 1e-3 && row[TAPS - 1].abs() < 1e-3, "{row:?}");
             }
         }
+    }
+
+    #[test]
+    fn a_step_right_on_a_sample_is_as_smooth_as_one_just_after_it() {
+        // jumps of 2 at x just above 0 (the first table row) and a little later: their
+        // outputs differ only by the tiny shift, and none steps further than the middle one
+        let t = tables();
+        let run = |x: f32| {
+            let mut c = Corrector::default();
+            (0..40)
+                .map(|n| {
+                    if n == 20 {
+                        c.step(t, x, -2.0);
+                    }
+                    c.push(if n >= 20 { -1.0 } else { 1.0 })
+                })
+                .collect::<Vec<f32>>()
+        };
+        let worst = |x: &[f32]| x.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0f32, f32::max);
+        let middle = worst(&run(0.5));
+        for x in [0.0, 0.0005, 0.001, 0.003, 0.9995, 1.0] {
+            let out = run(x);
+            assert!(worst(&out) <= middle + 1e-3, "x {x}: steps {:.3}, x 0.5 steps {middle:.3}", worst(&out));
+        }
+        let (a, b) = (run(0.0005), run(0.003));
+        let diff = a.iter().zip(&b).map(|(p, q)| (p - q).abs()).fold(0.0f32, f32::max);
+        assert!(diff < 0.01, "x 0.0005 and 0.003 differ by {diff}");
     }
 
     #[test]

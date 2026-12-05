@@ -39,7 +39,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Fold | `west` | classic: west-coast complex oscillator | `west.md` | `docs/plans/engine-west.md` | done, `engines/west.rs` |
 | Rip | `sync` | classic: hard-sync lead | `sync.md` | `docs/plans/engine-sync.md` | done, `engines/sync.rs` |
 | Grain | `granular` | classic: granular | `granular.md` | `docs/plans/engine-granular.md` | done, `engines/granular.rs` |
-| Pixel | `chip` | classic: 8-bit sound chip | `chip.md` | `docs/plans/engine-chip.md` | spec drafted |
+| Pixel | `chip` | classic: 8-bit sound chip | `chip.md` | `docs/plans/engine-chip.md` | done, `engines/chip.rs` |
 | Lexi | `speech` | classic: LPC speech | `speech.md` | `docs/plans/engine-speech.md` | spec drafted |
 | Ether | `theremin` | classic: theremin and ondes | `theremin.md` | `docs/plans/engine-theremin.md` | spec drafted |
 | Jawari | `sitar` | classic: sitar with buzzing bridge | `sitar.md` | `docs/plans/engine-sitar.md` | spec drafted |
@@ -116,3 +116,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Fold (`west`)
 - Rip (`sync`)
 - Grain (`granular`)
+- Pixel (`chip`)

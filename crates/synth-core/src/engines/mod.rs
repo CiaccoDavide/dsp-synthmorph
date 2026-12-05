@@ -34,6 +34,7 @@ pub mod vibes;
 pub mod wavetable;
 pub mod wind;
 pub mod bowed;
+pub mod chip;
 pub mod granular;
 pub mod granular_tables;
 pub mod sync;
@@ -70,10 +71,11 @@ pub enum EngineKind {
     West,
     Sync,
     Granular,
+    Chip,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 27] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular];
+    pub const ALL: [EngineKind; 28] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip];
 
     pub fn index(self) -> usize {
         self as usize
@@ -112,6 +114,7 @@ impl EngineKind {
             EngineKind::West => &west::INFO,
             EngineKind::Sync => &sync::INFO,
             EngineKind::Granular => &granular::INFO,
+            EngineKind::Chip => &chip::INFO,
         }
     }
 
@@ -158,6 +161,7 @@ pub struct EngineBank {
     west: west::Fold,
     sync: sync::Rip,
     granular: granular::Grainer,
+    chip: chip::Pixel,
 }
 
 impl EngineBank {
@@ -186,6 +190,7 @@ impl EngineBank {
             west: west::Fold::default(),
             sync: sync::Rip::default(),
             granular: granular::Grainer::default(),
+            chip: chip::Pixel::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -226,6 +231,7 @@ impl EngineBank {
             EngineKind::West => &mut self.west,
             EngineKind::Sync => &mut self.sync,
             EngineKind::Granular => &mut self.granular,
+            EngineKind::Chip => &mut self.chip,
         }
     }
 
@@ -259,6 +265,7 @@ impl EngineBank {
             EngineKind::West => &self.west,
             EngineKind::Sync => &self.sync,
             EngineKind::Granular => &self.granular,
+            EngineKind::Chip => &self.chip,
         }
     }
 }

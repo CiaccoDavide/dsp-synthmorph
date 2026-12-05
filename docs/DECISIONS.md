@@ -566,3 +566,18 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Morph holds a full saw over its last 15 %**, and a pure sine over its first 10 %.
   - **A sixth preset, Formant Voice,** shows Synchronous mode.
   - **CPU:** default settings cost about 1.5 % of real time for 8 voices (the budget is 5 %); a full cloud (Density 200, Size 0.5 s, all 24 grains) about 7 % for 8 voices and 15 % for 16 (the budget is 15 %), after the grain loop lost its `rem_euclid`s, divisions and per-sample mip-level logs.
+
+## D68. Pixel: table-band-limited chip waves, and a fix to that table
+- **What:** Pixel (`chip`), an 8-bit sound chip. The user chose **the crusher before the amp envelope** (a release fades smoothly, not in 4-bit volume steps), **fixed arpeggio patterns only** (an arpeggio over the held keys needs the engine API to see keys it didn't start; later), and **a fifth Duty, Free, with a Width macro** for PWM (macro 14).
+- **Details:**
+  - **Every jump goes through `dsp::bandlimit`** (D66), not the spec's polyBLEPs: the pulse's edges, the triangle's 32 stairs a cycle, the noise's clocks, sync resets and ring flips. One `Corrector` a voice holds them all (the corrections add), weighted by the copy they come from. With the crusher off, notes 96 stay 50 dB clean (pulse, triangle, synced saw). The voice runs 8 samples late.
+  - **The band-limiting table was wrong for a jump landing within 1/512 of a sample:** its first row counted the tap on the jump as before it, so about one edge in 500 came out a whole step wrong (Rip had it too; its tests didn't catch it). The hard step now always starts at the sample being made, which is the oscillators' convention at both ends of the table; a test checks steps at the ends are as smooth as at the middle.
+  - **The falling edge of a pulse is found against the moving width:** with Width swept, an edge crossing that is judged only against the new width is missed about 4 % of the time (an un-smoothed jump). The crossing is found in the phase less the width, which also catches the width passing the phase backwards.
+  - **A synced wave's offset is taken off:** it ends each cycle part-way through its own, so its mean moves with Mod pitch (a synced saw at +5 st sits 0.17 off) and the amp envelope turned that into a thump at every note. The mean of the part cycle is known in closed form (pulse, saw, stairs) and subtracted, also at note start.
+  - **The DC blocker is at 3 Hz,** low enough that the stairs keep their levels (at 5 Hz the tilt across a half cycle was a third of a stair).
+  - **The sweep is an exponential lowered to reach 0 exactly at Sweep time** (2 time constants): the spec's checks (within a semitone of the offset 5 ms in, within 3 cents of the note after 1.5 × Sweep time) can't both hold for a plain exponential.
+  - **Bits quantizes midtread** to 2^(Bits − 1) − 1 steps each side (15 values at 4 bits), so silence stays 0; 16 bits is off. Rate at or above 47 999 Hz is off.
+  - **The second copy (Detune) starts as an exact copy** of the first, the first time Detune is above 0, and runs until the next note, so turning Detune up or down never clicks.
+  - **Per-wave gains** (pulse 1, triangle and saw 1.5, noise 1.2) so a 25 % pulse, the triangle and the saw peak alike.
+  - **Noise Kit is a split of two parts** (Long below the closed hat's key, Short from it up) instead of the spec's Key to Noise route: a route's amount reaches at most a whole Noise range across 60 keys, so Key can't flip the mode between the snare and the hat. It uses Sweep +24 (falling into each hit, like a kick) rather than −12, and Transpose +24 so the noise clock is bright enough.
+  - **CPU:** 16 voices cost about 1.5 % of real time at default settings (the budget is 2 %).

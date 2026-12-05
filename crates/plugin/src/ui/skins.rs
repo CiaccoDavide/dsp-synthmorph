@@ -584,6 +584,20 @@ const GRAIN: Skin = Skin {
     live: None,
 };
 
+/// Pixel: an 8-bit game console. Charcoal plastic with a red stripe over a black one
+/// across the top, faint scanlines like a TV, square pixel caps and red arcs.
+const PIXEL: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x2c2c30), rgb(0x1b1b1e)),
+    border: rgb(0x0a0a0b),
+    title: rgb(0xf1f1f1),
+    label: rgb(0xdedede),
+    value: rgb(0xa9a9ae),
+    accent: rgb(0xe0262e),
+    knob: KnobStyle { cap: Cap::Pixel, body: rgb(0x4a4a50), rim: rgb(0x111113), pointer: rgb(0xf4f4f4), track: rgb(0x38383d), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Scanlines, Ornament::Stripe { color: rgb(0xc8202a), y: 26.0, h: 2.0 }, Ornament::Stripe { color: rgb(0x0a0a0b), y: 28.0, h: 2.0 }],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -613,6 +627,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::West => &FOLD,
         EngineKind::Sync => &RIP,
         EngineKind::Granular => &GRAIN,
+        EngineKind::Chip => &PIXEL,
     }
 }
 
