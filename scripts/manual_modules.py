@@ -60,6 +60,10 @@ DESCRIPTIONS = {
     "Comb Sweep": "A slow LFO slides the comb's notches through a bright pad: a phaser you can watch.",
     "Shimmer Pad": "64 partials, each wandering a little in pitch, odd and even spread apart; slow and wide.",
     "Spectral Pluck": "A bright spectrum whose upper partials close in 300 ms: a pluck made of partials.",
+    "Spell Synthmorph": "Spell mode: each note writes the next letter of SYNTHMORPH on the spectrogram. Play legato; lift every key to start the word again.",
+    "Heartbeat": "A heart drawn again and again while the key is held (Loop).",
+    "Star Arp": "Key mode from the heart on: every key in the octave draws a different shape, read quickly.",
+    "Pixel Rain": "A fast, shimmering checkerboard in a long reverb: glittery rain.",
     "Bass + Pad": "A split with a layer: an Analog bass below C4; above it a chorused saw pad and a sine bell an octave up.",
     "Velocity Keys": "A velocity layer: soft notes play sine keys, notes at velocity 90 and up an Analog brass stab.",
 }

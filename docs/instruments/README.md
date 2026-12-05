@@ -21,7 +21,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Strand | `pluck` | classic: plucked string | `pluck.md` | `docs/plans/engine-pluck.md` | done, `engines/pluck.rs` |
 | Kit | `drums` | classic: analog drum machine | `drums.md` | `docs/plans/engine-drums.md` | spec drafted |
 | Prism | `prism` | new: additive with a moving comb | `prism.md` | `docs/plans/engine-prism.md` | done, `engines/prism.rs` |
-| Glyph | `glyph` | new: draws pictures on the spectrogram | `glyph.md` | `docs/plans/engine-glyph.md` | spec drafted |
+| Glyph | `glyph` | new: draws pictures on the spectrogram | `glyph.md` | `docs/plans/engine-glyph.md` | done, `engines/glyph.rs` |
 | Swarm | `swarm` | new: flocking oscillators | `swarm.md` | `docs/plans/engine-swarm.md` | spec drafted |
 | Hollow | `hollow` | new: modal objects that morph material | `hollow.md` | `docs/plans/engine-hollow.md` | spec drafted |
 | Orbit | `orbit` | new: a chaotic attractor locked to the note | `orbit.md` | `docs/plans/engine-orbit.md` | spec drafted |
@@ -70,7 +70,7 @@ Add a row for each new spec. The "classic" engines follow well-known synthesis d
 - **Each spec ends with open questions:** answer them before or during its build. The new-instrument prompt tells the agent to ask.
 - **Decided** (in `docs/DECISIONS.md`). The first engine that needs a hook implements it, with its tests and a BLUEPRINT update; later engines reuse it.
   - **D34, voices that end on their own:** `Instrument::finished(voice)`, used by Kit, Fold, Bounce, Undertow, Hammer and Ether.
-  - **D35, cross-voice engines:** `Instrument::begin_chunk(len, busy)` snapshots shared state once per chunk, so voice order never matters, and its busy flags show stolen voices. Used by Sympathy, Just and Ratchet, and by Drawbar and Glyph for their held-key counts.
+  - **D35, cross-voice engines:** `Instrument::begin_chunk(len, busy)` snapshots shared state once per chunk, so voice order never matters, and its busy flags show stolen voices. Used by Sympathy, Just and Ratchet, and by Drawbar for its held-key count. Glyph didn't need it: a per-voice held flag catches stolen voices (D44).
   - **D36, large tables:** built once per process in a `static OnceLock` and shared read-only (Scan, Compass, Grain).
   - **D37, inverse FFT:** synth-core depends on `realfft`, for table building only (Scan).
   - **D38, Flat velocity curve:** a fourth part Velocity curve that plays every note at full velocity (Drawbar, Quill).

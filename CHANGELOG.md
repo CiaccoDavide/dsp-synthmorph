@@ -7,6 +7,7 @@ All notable changes to Synthmorph. Parameter ids are append-only, so projects an
 - **Opal**, a four-operator FM engine: eight algorithms, feedback on operator 4, fine tuning on operators 2 to 4, one envelope for the modulators (M.Decay, M.Sustain), a decay for the carriers other than operator 1 (C.Decay), and a fixed-frequency mode for operator 4. Six presets: Glass EP, Tubular Bell, FM Slap Bass, Marimba, Crystal Pad and Metal Clang.
 - **Strand**, a plucked-string engine (a waveguide tuned exactly on every key): Pick, Position, Hardness (velocity adds to it), Damping, Sustain, Mute, Stiffness, a guitar-like Body and a second, detuned string (Detune). Six presets: Nylon, Steel Pick, Harp, Koto, Muted Bass and Kalimba.
 - **Prism**, an additive engine of up to 64 partials: Tilt, Odd/Even, Stretch, a sliding comb (Comb, Density, Shift), a fixed formant, a brightness decay (B.Decay), per-partial drift and odd/even spread. Five presets: Hollow Reed, Glass Bells, Comb Sweep, Shimmer Pad and Spectral Pluck.
+- **Glyph**, an engine that draws on the spectrogram: each note plays one of 50 built-in pictures (A–Z, 0–9 and 14 shapes) as 16 sines, in Fixed, Spell (a word, a letter per note) or Key mode. Four presets: Spell Synthmorph, Heartbeat, Star Arp and Pixel Rain, and a new demo phrase, `spell`.
 
 ## 1.0.0 (2026-12-04)
 

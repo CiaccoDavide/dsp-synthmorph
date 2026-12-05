@@ -60,7 +60,7 @@ An engine that writes on Synthmorph's own centrepiece, the spectrogram.
 | Star Arp | Key mode over the shapes bank: each key draws a different shape | arp |
 | Pixel Rain | Checker glyph, fast speed, shimmer: a granular, glittery texture | chords |
 
-**New phrase `spell`:** 10 notes, 0.6 s each, at rising pitches, so the letters read left to right across the spectrogram. Each note overlaps the next by 50 ms, so the word isn't restarted.
+**New phrase `spell`:** 10 notes, 0.45 s each (D44), at rising pitches, so the letters read left to right across the spectrogram. Each note overlaps the next by 50 ms, so the word isn't restarted.
 
 ## Tests that prove it works
 - **Row frequencies:** a single lit pixel in row 0 measures the note's frequency ±1 cent. Row 4 with Row step 1 st measures 4 semitones higher.
@@ -72,5 +72,4 @@ An engine that writes on Synthmorph's own centrepiece, the spectrogram.
 - **Data:** every built-in glyph is non-empty, and every word uses only glyphs that exist (a test over the `const` tables).
 
 ## Open questions
-- Should users load their own images (PNG → glyph)? That needs file I/O off the audio thread and a preset format change: a later plan.
-- What should the words be? The default list is the product name, "HELLO", the part names and some musical words.
+- None left: built-in glyphs only, and the product and musical words (D44).

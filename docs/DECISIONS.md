@@ -294,3 +294,16 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Spread** leaves the fundamental centred; only partials 2 and up go left (odd) or right (even).
   - **Drift** moves each partial along smooth random steps (cosine-interpolated, at Drift rate ± 30 % per partial), always within ± Drift cents.
   - **Cost:** 16 voices at 32 partials are about 6 % of an M2 Pro core, at 64 about 11 %.
+
+## D44. Glyph: built-in pictures only, the product and musical words, 1-bit pixels
+- **What:** Glyph ships 50 built-in glyphs and no image loading; loading PNGs is a later plan of its own. Word picks from SYNTHMORPH, SYNTH, MORPH, HELLO, PRISM, OPAL, STRAND, GLYPH, MUSIC, BASS, LEAD, PAD, CHORD, NOISE, WAVE and LOVE.
+- **Why:** the user chose both (the spec's open questions). Image loading needs file I/O off the audio thread and a preset format change.
+- **Details:**
+  - **Pixels are 1-bit.** The spec allowed 2-bit shading; no glyph needed it.
+  - **Glyph and Word are choice knobs** that show the glyph's or word's name. Glyph has exactly 50 entries (0–49), as specified, so stored values keep their meaning; more glyphs would need a new knob or bank.
+  - **Key mode** counts from the Glyph knob: key C plays Glyph, C♯ the next one, and so on (wrapping at the end).
+  - **Fades:** each row eases toward its pixel through two one-poles of half the Smear time, and a note fades in from silence. A single one-pole and an instant first column left bright vertical streaks on the spectrogram at every letter.
+  - **Level:** a lit pixel is `0.6 × lit^(-Normalise/2) × 16^(-(1-Normalise)/2)`, so at Normalise 1 every column has the same RMS and at 0 every column is scaled as if full.
+  - **The `spell` phrase** plays 0.45 s a letter, not the spec's 0.6 s: the spectrogram shows about 4.8 s, and the whole word must fit. Spell Synthmorph reads at 27 columns a second to match.
+  - **Held keys without `begin_chunk`:** each voice keeps a held flag, cleared by `release`. A slot that starts while still flagged was stolen, so the part's count drops by one then. That covers stealing without the D35 hook, which waits for its first real user.
+  - **Speed's unit** reads "/s" so the Engine card fits "SYNTHMORPH" next to it.

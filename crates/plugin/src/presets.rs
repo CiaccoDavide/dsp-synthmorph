@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Analog, Fm, Pluck, Prism, Sine};
+    use EngineKind::{Analog, Fm, Glyph, Pluck, Prism, Sine};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -804,6 +804,61 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Level, -7.0)
             .part(0, Pp::SendDelay, 0.25)
             .part(0, Pp::SendReverb, 0.2),
+        // Glyph: spells SYNTHMORPH across the spectrogram, a letter a note
+        Preset::init("Spell Synthmorph")
+            .engine(0, Glyph)
+            .macro_value(0, "mode", 1.0) // Spell
+            .macro_value(0, "word", 0.0) // SYNTHMORPH
+            .macro_value(0, "speed", 27.0) // a 12-column letter in 0.45 s
+            .macro_value(0, "rowstep", 1.5)
+            .macro_value(0, "smear", 0.006)
+            .macro_value(0, "tilt", 0.2)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.15),
+        // Glyph: a heart drawn again and again while the key is held
+        Preset::init("Heartbeat")
+            .engine(0, Glyph)
+            .macro_value(0, "glyph", 36.0) // Heart
+            .macro_value(0, "loop", 1.0)
+            .macro_value(0, "speed", 24.0)
+            .macro_value(0, "rowstep", 1.0)
+            .macro_value(0, "smear", 0.012)
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.25),
+        // Glyph: every key in the octave draws a different shape, quickly
+        Preset::init("Star Arp")
+            .engine(0, Glyph)
+            .macro_value(0, "mode", 2.0) // Key
+            .macro_value(0, "glyph", 36.0) // from the heart on
+            .macro_value(0, "speed", 140.0)
+            .macro_value(0, "rowstep", 0.8)
+            .macro_value(0, "smear", 0.003)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::SendDelay, 0.25),
+        // Glyph: a fast, shimmering checkerboard: glittery rain
+        Preset::init("Pixel Rain")
+            .engine(0, Glyph)
+            .macro_value(0, "glyph", 42.0) // Checker
+            .macro_value(0, "loop", 1.0)
+            .macro_value(0, "speed", 120.0)
+            .macro_value(0, "rowstep", 2.0)
+            .macro_value(0, "smear", 0.004)
+            .macro_value(0, "shimmer", 15.0)
+            .macro_value(0, "tilt", 0.5)
+            .part(0, Pp::Attack, 0.05)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendReverb, 0.4),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

@@ -73,6 +73,10 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "comb-sweep", preset: "Comb Sweep", phrase: "chords" },
     Sample { stem: "shimmer-pad", preset: "Shimmer Pad", phrase: "chords" },
     Sample { stem: "spectral-pluck", preset: "Spectral Pluck", phrase: "arp" },
+    Sample { stem: "spell-synthmorph", preset: "Spell Synthmorph", phrase: "spell" },
+    Sample { stem: "heartbeat", preset: "Heartbeat", phrase: "lead" },
+    Sample { stem: "star-arp", preset: "Star Arp", phrase: "arp" },
+    Sample { stem: "pixel-rain", preset: "Pixel Rain", phrase: "chords" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

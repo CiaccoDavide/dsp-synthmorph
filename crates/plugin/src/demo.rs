@@ -4,7 +4,7 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 6] = ["chords", "bass", "lead", "arp", "split", "dynamics"];
+pub const PHRASES: [&str; 7] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -91,6 +91,14 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                 }
             }
         }
+        // ten notes rising a whole tone at a time, 0.45 s apart (the whole word fits the
+        // spectrogram's view), each held 50 ms into the next: Glyph's Spell mode writes one
+        // letter a note, and the overlap keeps the word going
+        "spell" => {
+            for k in 0..10u8 {
+                note(&mut out, 0.45 * k as f32, 0.5, 48 + 2 * k, 0.8);
+            }
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -140,6 +148,17 @@ mod tests {
         let hard = vels.iter().filter(|&&v| v * 127.0 > 100.0).count();
         assert!(soft >= 12 && hard >= 12, "soft {soft}, hard {hard}");
         assert_eq!(soft + hard, vels.len(), "nothing in between");
+    }
+
+    #[test]
+    fn the_spell_phrase_overlaps_every_note_with_the_next() {
+        let p = phrase("spell").unwrap();
+        let ons: Vec<f32> = p.iter().filter(|e| matches!(e.1, Msg::NoteOn { .. })).map(|e| e.0).collect();
+        let offs: Vec<f32> = p.iter().filter(|e| matches!(e.1, Msg::NoteOff { .. })).map(|e| e.0).collect();
+        assert_eq!(ons.len(), 10, "one note a letter of SYNTHMORPH");
+        for k in 0..9 {
+            assert!(offs[k] > ons[k + 1], "note {k} ends before the next starts: the word would restart");
+        }
     }
 
     #[test]

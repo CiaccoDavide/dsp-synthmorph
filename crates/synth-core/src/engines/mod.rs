@@ -9,6 +9,8 @@ use crate::engine::{EngineInfo, Instrument, MACROS};
 
 pub mod analog;
 pub mod fm;
+pub mod glyph;
+pub mod glyph_data;
 pub mod pluck;
 pub mod prism;
 pub mod sine;
@@ -22,10 +24,11 @@ pub enum EngineKind {
     Fm,
     Pluck,
     Prism,
+    Glyph,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 5] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism];
+    pub const ALL: [EngineKind; 6] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph];
 
     pub fn index(self) -> usize {
         self as usize
@@ -42,6 +45,7 @@ impl EngineKind {
             EngineKind::Fm => &fm::INFO,
             EngineKind::Pluck => &pluck::INFO,
             EngineKind::Prism => &prism::INFO,
+            EngineKind::Glyph => &glyph::INFO,
         }
     }
 
@@ -66,12 +70,14 @@ pub struct EngineBank {
     fm: fm::Fm,
     pluck: pluck::Strand,
     prism: prism::Prism,
+    glyph: glyph::Glyph,
 }
 
 impl EngineBank {
     pub fn new(sample_rate: f32, max_block: usize) -> Self {
         let mut b = Self { sine: sine::Sine::default(), analog: analog::Analog::default(), fm: fm::Fm::default(), pluck: pluck::Strand::default(),
             prism: prism::Prism::default(),
+            glyph: glyph::Glyph::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -90,6 +96,7 @@ impl EngineBank {
             EngineKind::Fm => &mut self.fm,
             EngineKind::Pluck => &mut self.pluck,
             EngineKind::Prism => &mut self.prism,
+            EngineKind::Glyph => &mut self.glyph,
         }
     }
 }
