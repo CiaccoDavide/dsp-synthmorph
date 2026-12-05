@@ -4,7 +4,7 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 10] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat"];
+pub const PHRASES: [&str; 12] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -195,6 +195,18 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
             }
             hit(32, KICK, 1.0);
             hit(32, CRASH, 0.9);
+        }
+        // a few low hits, spaced so each rings out: C2, G1, D2 and a hard C1
+        "hits" => {
+            for (k, &(n, v)) in [(36u8, 0.8), (31, 0.7), (38, 0.75), (24, 1.0)].iter().enumerate() {
+                note(&mut out, 1.6 * k as f32, 0.4, n, v);
+            }
+        }
+        // two long notes a fifth apart (A2 and E3), each held 6 s: for sounds that move
+        // while they are held
+        "drone" => {
+            note(&mut out, 0.0, 6.0, 45, 0.75);
+            note(&mut out, 0.5, 6.0, 52, 0.7);
         }
         _ => return None,
     }

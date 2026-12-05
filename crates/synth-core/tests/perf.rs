@@ -9,7 +9,8 @@
 //! The README's performance table comes from its output. Prism also gets a row at 64
 //! partials (with a check that 16 such voices run at least 3x faster than real time),
 //! and Chorale with Ensemble at full. Kit, whose drums end on their own, is measured on
-//! its costliest drum: every voice on a cymbal, at its longest.
+//! its costliest drum: every voice on a cymbal, at its longest. Hollow is measured bowed (16
+//! modes), for the same reason.
 
 use std::time::Instant;
 use synth_core::envelope::Adsr;
@@ -43,6 +44,11 @@ fn cost_with(kind: EngineKind, parts: usize, voices: usize, fx: bool, tweak: imp
             // Kit's drums end on their own: measure its costliest, the cymbal (six squares,
             // three filters), at its longest (5 s), so every voice rings throughout
             p.macros[12] = 1.0;
+        }
+        if kind == EngineKind::Hollow {
+            // struck notes ring out and free their voices: measure the bow (Exciter is
+            // its first macro, 0..2), which sustains and runs its friction every sample
+            p.macros[0] = 0.5;
         }
         tweak(&mut p.macros);
         p.voices = voices.max(1);

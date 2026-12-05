@@ -100,6 +100,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "house-kit", preset: "House Kit", phrase: "beat" },
     Sample { stem: "electro-kit", preset: "Electro Kit", phrase: "beat" },
     Sample { stem: "sub-kick", preset: "Sub Kick", phrase: "beat" },
+    Sample { stem: "wood-marimba", preset: "Wood Marimba", phrase: "arp" },
+    Sample { stem: "glass-bowl", preset: "Glass Bowl", phrase: "chords" },
+    Sample { stem: "bowed-metal", preset: "Bowed Metal", phrase: "drone" },
+    Sample { stem: "steel-flute", preset: "Steel Flute", phrase: "lead" },
+    Sample { stem: "gong-hit", preset: "Gong Hit", phrase: "hits" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

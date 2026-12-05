@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Organ, Pluck, Prism, Sine};
+    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Prism, Sine};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -1208,6 +1208,78 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Release, 5.0)
             .part(0, Pp::Level, -5.0),
+        // Hollow: a small wooden bar, struck with a soft mallet
+        Preset::init("Wood Marimba")
+            .engine(0, Hollow)
+            .macro_value(0, "material", 0.0)
+            .macro_value(0, "size", 0.3)
+            .macro_value(0, "hardness", 0.35)
+            .macro_value(0, "position", 0.25)
+            .macro_value(0, "damp", 0.6)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.2),
+        // Hollow: a big glass bowl struck in its centre, ringing long
+        Preset::init("Glass Bowl")
+            .engine(0, Hollow)
+            .macro_value(0, "material", 0.5)
+            .macro_value(0, "size", 0.9)
+            .macro_value(0, "decay", 2.5)
+            .macro_value(0, "position", 0.5)
+            .macro_value(0, "hardness", 0.4)
+            .macro_value(0, "damp", 0.3)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 6.0)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.35),
+        // Hollow: a bowed metal plate whose material drifts (LFO 1, slow, to Material)
+        Preset::init("Bowed Metal")
+            .engine(0, Hollow)
+            .macro_value(0, "exciter", 1.0)
+            .macro_value(0, "material", 0.7)
+            .macro_value(0, "pressure", 0.75)
+            .macro_value(0, "size", 0.7)
+            .macro_value(0, "damp", 0.4)
+            .part(0, Pp::Attack, 0.4)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::lfo(0, 1), 0.07)
+            .part(0, Pp::lfo(0, 3), 1.0) // Global
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 2.0) // -> Material
+            .part(0, Pp::route(0, 2), 0.3)
+            .part(0, Pp::SendReverb, 0.4),
+        // Hollow: a blown steel tube, metallic and airy
+        Preset::init("Steel Flute")
+            .engine(0, Hollow)
+            .macro_value(0, "exciter", 2.0)
+            .macro_value(0, "material", 0.8)
+            .macro_value(0, "breath", 0.4)
+            .macro_value(0, "damp", 0.7)
+            .part(0, Pp::Attack, 0.05)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.4)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // Hollow: a big gong, its modes pushed far from harmonic
+        Preset::init("Gong Hit")
+            .engine(0, Hollow)
+            .macro_value(0, "material", 1.0)
+            .macro_value(0, "inharm", 0.8)
+            .macro_value(0, "size", 0.95)
+            .macro_value(0, "decay", 3.0)
+            .macro_value(0, "hardness", 0.6)
+            .macro_value(0, "position", 0.15)
+            .macro_value(0, "damp", 0.2)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 6.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.3),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

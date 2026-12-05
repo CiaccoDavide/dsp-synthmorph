@@ -84,6 +84,6 @@ All three are interpolated between three built-in tables (`const`, 24 entries ea
 - **Morph:** a full-range Material jump between render calls has no step above the click threshold.
 - **Release damp:** damp 1 silences to −60 dB within 300 ms after key-up; damp 0 lets the note keep ringing (under 6 dB lost in that time).
 
-## Open questions
-- Is a second, coupled resonator (a body, such as a tube under a marimba bar) worth adding later?
-- Should Blow have its own pitch-lock (a jet model like a flute), or is the band-limited breath enough?
+## Open questions (resolved, D50)
+- ~~A coupled body resonator?~~ Later, in its own plan.
+- ~~A jet model for Blow?~~ No: the band-limited breath is enough for now.
