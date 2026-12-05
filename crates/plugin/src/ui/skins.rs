@@ -632,6 +632,25 @@ const ETHER: Skin = Skin {
     live: None,
 };
 
+/// Jawari: a sitar's neck. Dark, oiled tun wood with bone inlay lines and a thin brass
+/// one, bone chicken-head knobs and a saffron accent.
+const JAWARI: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x3e1a0e), rgb(0x1f0c06)),
+    border: rgb(0x120603),
+    title: rgb(0xf4e6cc),
+    label: rgb(0xf0e2c6),
+    value: rgb(0xf0b04a),
+    accent: rgb(0xf0a030),
+    knob: KnobStyle { cap: Cap::Chicken, body: rgb(0xeee0c4), rim: rgb(0x7a4a22), pointer: rgb(0x2a1206), track: rgb(0x1a0904), caps: &[], arc_from_cap: false },
+    ornaments: &[
+        Ornament::Grain(rgb(0x4a2214)),
+        Ornament::Stripe { color: rgb(0xe8dcc2), y: 26.0, h: 2.0 },
+        Ornament::Stripe { color: rgb(0xc89a48), y: 30.0, h: 1.0 },
+        Ornament::Stripe { color: rgb(0xe8dcc2), y: -8.0, h: 2.0 },
+    ],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -664,6 +683,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Chip => &PIXEL,
         EngineKind::Speech => &LEXI,
         EngineKind::Theremin => &ETHER,
+        EngineKind::Sitar => &JAWARI,
     }
 }
 

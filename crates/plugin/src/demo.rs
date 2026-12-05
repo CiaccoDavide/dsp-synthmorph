@@ -4,10 +4,20 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 19] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop"];
+pub const PHRASES: [&str; 20] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop", "meend"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
+
+/// A pitch-bend slide from `from` to `to` (bend values, -1..1) over `len` seconds, in
+/// 20 ms steps.
+fn slide(out: &mut Vec<Timed>, start: f32, len: f32, from: f32, to: f32) {
+    let steps = (len / 0.02).round().max(1.0) as usize;
+    for k in 1..=steps {
+        let t = k as f32 / steps as f32;
+        out.push((start + len * t, Msg::PitchBend { channel: 0, value: from + (to - from) * t }));
+    }
+}
 
 fn note(out: &mut Vec<Timed>, start: f32, len: f32, note: u8, velocity: f32) {
     out.push((start, Msg::note_on(0, note, velocity)));
@@ -330,6 +340,25 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                 note(&mut out, at, end, n, 0.7);
             }
         }
+        // an alap-like sitar line at 70 BPM in Yaman on C#, for a Bend range of 5: long
+        // notes pulled up 2, 1 and 4 semitones and let back (meend), one legato step
+        // between overlapping notes, and a held last note
+        "meend" => {
+            let beat = 60.0 / 70.0;
+            let semis = |s: f32| s / 5.0;
+            note(&mut out, 0.0, 2.0 * beat, 61, 0.8);
+            slide(&mut out, 1.0 * beat, 0.4, 0.0, semis(2.0));
+            slide(&mut out, 1.0 * beat + 0.7, 0.3, semis(2.0), 0.0);
+            // a legato step: 65 overlaps 67
+            note(&mut out, 2.0 * beat, 1.0 * beat + 0.05, 65, 0.75);
+            note(&mut out, 3.0 * beat, 1.5 * beat, 67, 0.75);
+            slide(&mut out, 3.5 * beat, 0.3, 0.0, semis(1.0));
+            slide(&mut out, 4.2 * beat, 0.2, semis(1.0), 0.0);
+            note(&mut out, 4.5 * beat, 1.0 * beat, 70, 0.8);
+            note(&mut out, 5.5 * beat, 2.5 * beat, 68, 0.8);
+            slide(&mut out, 6.0 * beat, 0.6, 0.0, semis(4.0));
+            slide(&mut out, 6.0 * beat + 0.9, 0.5, semis(4.0), 0.0);
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -350,6 +379,7 @@ pub fn tempo(name: &str) -> f32 {
         "steps" => 100.0,
         "count" => 120.0,
         "swoop" => 60.0,
+        "meend" => 70.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths
@@ -467,6 +497,28 @@ mod tests {
         assert_eq!(slurred, 2, "two slurs");
         let last = notes.last().unwrap();
         assert!(last.1 - last.0 >= 3.0, "the last note lasts {:.2} s", last.1 - last.0);
+    }
+
+    #[test]
+    fn the_meend_phrase_bends_up_and_back_and_steps_legato_once() {
+        let p = phrase("meend").unwrap();
+        let bends: Vec<f32> = p.iter().filter_map(|e| if let Msg::PitchBend { value, .. } = e.1 { Some(value) } else { None }).collect();
+        assert_eq!(bends.last().copied(), Some(0.0), "the bend comes back to 0");
+        let most = bends.iter().fold(0.0f32, |m, &b| m.max(b));
+        assert!((most * 5.0 - 4.0).abs() < 1e-4, "the widest slide is {} semitones", most * 5.0);
+        let mut notes: Vec<(f32, f32)> = Vec::new();
+        for (i, e) in p.iter().enumerate() {
+            if let Msg::NoteOn { note, .. } = e.1 {
+                let end = p[i..].iter().find(|f| matches!(f.1, Msg::NoteOff { note: m, .. } if m == note)).unwrap().0;
+                notes.push((e.0, end));
+            }
+        }
+        let overlaps = notes.windows(2).filter(|w| w[0].1 > w[1].0).count();
+        assert_eq!(overlaps, 1, "one legato step");
+        // every bend happens while a note sounds
+        for e in p.iter().filter(|e| matches!(e.1, Msg::PitchBend { .. })) {
+            assert!(notes.iter().any(|n| n.0 <= e.0 && e.0 <= n.1), "a bend at {:.2} s with no note", e.0);
+        }
     }
 
     #[test]

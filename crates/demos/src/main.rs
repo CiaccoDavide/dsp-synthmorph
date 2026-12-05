@@ -197,6 +197,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "ondes-palm", preset: "Ondes Palm", phrase: "lead" },
     Sample { stem: "gong-ondes", preset: "Gong Ondes", phrase: "lead" },
     Sample { stem: "nasal-ondes", preset: "Nasal Ondes", phrase: "lead" },
+    Sample { stem: "sitar", preset: "Sitar", phrase: "meend" },
+    Sample { stem: "bright-jawari", preset: "Bright Jawari", phrase: "lead" },
+    Sample { stem: "taraf-drone", preset: "Taraf Drone", phrase: "drone" },
+    Sample { stem: "raga-arp", preset: "Raga Arp", phrase: "arp" },
+    Sample { stem: "dark-surbahar", preset: "Dark Surbahar", phrase: "bass" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

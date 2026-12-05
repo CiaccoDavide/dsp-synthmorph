@@ -605,3 +605,14 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **A 20 Hz DC blocker sits after Warmth,** before the speakers: Warmth's lopsided curve adds DC, the combs and spring loops resonate at 0 Hz, and the result was a low band under the Palm and Gong demos.
   - **Ringing speakers end their voices themselves (D34):** with Gong or Palm, key-up fades the dry tone over 0.1 s and the voice reports `finished` under −90 dB, so the long part releases (2.5 and 3 s) don't hold voices.
   - **Memory:** the delay lines have exact lengths (not powers of two): about 8 300 floats a voice at 48 kHz.
+
+## D71. Jawari: a resting bridge, a bloom, DC taken out of the pull, and a brighter meend
+- **What:** Jawari (`sitar`), a sitar. The user chose **a per-voice taraf** (as Ether's Palm: a part-wide one needs an engine-API change and stays open), **a small brightening while the string is pulled up**, and **11 taraf strings**.
+- **Details:**
+  - **The pluck is the string's shape, not a pick impulse:** one period of a triangle peaking at Position. The jawari acts on the displacement at the bridge, and a short impulse sat near zero for most of the period, so the bridge barely touched it. The triangle also gives Position its comb of missing harmonics by itself.
+  - **The string rests on the bridge:** the curve starts 0.3 below rest (the spec: "past a threshold"), and the shortening is gentle (1 sample per unit of displacement, capped at 2 as the spec asks). Deeper settings measured less buzz: they throw the energy up so hard that the loop's losses (the interpolator's and the loss filter's) eat it. The spec's +12 dB above 8 × f0 measures 13.5 dB.
+  - **The buzz blooms through an 80 ms grip:** the jawari grows in after the pluck. Without it the highs were there from the first period, and the centroid fell rather than rose.
+  - **The DC the pull adds is cancelled at its source,** not by a high-pass in the loop: the read with the shortening, less the read without, is averaged (2 Hz) and taken out. A high-pass inside the loop, even at 0.5 Hz, turned the loop's DC mode into a slow mode a few Hz up and left a band under every note; the taraf, which rings at 0 Hz, made the pull's DC worse still. A test keeps everything below 40 Hz 45 dB under the fundamental.
+  - **Meend brightening:** above the played key (bend, or a Pitch route), the extra high loss falls by up to 60 % at +2 semitones. The test holds a 300 ms meend: with Damping 0.4, the highs fall against the fundamental at least 3 dB less than unbent.
+  - **Note names use "#"** (C#, F#), as the rest of the app does.
+  - **The voice ends after key-up once it is under −90 dB** (D34), so the long part releases (4 to 6 s) don't hold voices.
