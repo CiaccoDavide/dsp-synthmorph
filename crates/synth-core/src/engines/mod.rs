@@ -23,6 +23,7 @@ pub mod organ;
 pub mod pluck;
 pub mod prism;
 pub mod sine;
+pub mod strings;
 pub mod swarm;
 
 /// The engines, in parameter order. Append only.
@@ -43,10 +44,11 @@ pub enum EngineKind {
     Hollow,
     Swarm,
     Orbit,
+    Strings,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 14] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit];
+    pub const ALL: [EngineKind; 15] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings];
 
     pub fn index(self) -> usize {
         self as usize
@@ -72,6 +74,7 @@ impl EngineKind {
             EngineKind::Hollow => &hollow::INFO,
             EngineKind::Swarm => &swarm::INFO,
             EngineKind::Orbit => &orbit::INFO,
+            EngineKind::Strings => &strings::INFO,
         }
     }
 
@@ -105,6 +108,7 @@ pub struct EngineBank {
     hollow: hollow::Hollow,
     swarm: swarm::Swarm,
     orbit: orbit::Orbit,
+    strings: strings::Velvet,
 }
 
 impl EngineBank {
@@ -120,6 +124,7 @@ impl EngineBank {
             hollow: hollow::Hollow::default(),
             swarm: swarm::Swarm::default(),
             orbit: orbit::Orbit::default(),
+            strings: strings::Velvet::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -147,6 +152,7 @@ impl EngineBank {
             EngineKind::Hollow => &mut self.hollow,
             EngineKind::Swarm => &mut self.swarm,
             EngineKind::Orbit => &mut self.orbit,
+            EngineKind::Strings => &mut self.strings,
         }
     }
 
@@ -167,6 +173,7 @@ impl EngineBank {
             EngineKind::Hollow => &self.hollow,
             EngineKind::Swarm => &self.swarm,
             EngineKind::Orbit => &self.orbit,
+            EngineKind::Strings => &self.strings,
         }
     }
 }

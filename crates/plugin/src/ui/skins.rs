@@ -351,6 +351,35 @@ const ORBIT: Skin = Skin {
 };
 
 /// The skin of an engine's card. Exhaustive: a new engine doesn't build without one.
+const VV_IVORY: Color32 = rgb(0xeee4cc);
+const VV_AMBER: Color32 = rgb(0xe89a3a);
+const VV_BROWN: Color32 = rgb(0x7a4428);
+const VV_SILVER: Color32 = rgb(0x8e9196);
+const VV_DARK: Color32 = rgb(0x2a2626);
+
+/// Velvet: a 70s string machine. A black brushed panel over walnut cheeks, a silver
+/// legend strip, and flat rocker-like caps tinted per register (ivory violin, amber
+/// viola, brown cello; silver for the rest).
+const VELVET: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x1f1b1b), rgb(0x121010)),
+    border: rgb(0x3e3533),
+    title: rgb(0xf3ead6),
+    label: rgb(0xe2d8c2),
+    value: rgb(0xa89c86),
+    accent: VV_AMBER,
+    knob: KnobStyle {
+        cap: Cap::Flat,
+        body: VV_DARK,
+        rim: rgb(0x4a4240),
+        pointer: rgb(0x151212),
+        track: rgb(0x34302e),
+        caps: &[VV_IVORY, VV_AMBER, VV_BROWN, VV_SILVER, VV_SILVER, VV_SILVER, VV_SILVER, VV_SILVER, VV_SILVER, VV_AMBER],
+        arc_from_cap: false,
+    },
+    ornaments: &[Ornament::WoodCheeks, Ornament::Grain(rgb(0x262121)), Ornament::Stripe { color: rgb(0xb8bcc2), y: 27.0, h: 2.0 }],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -367,6 +396,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Hollow => &HOLLOW,
         EngineKind::Swarm => &SWARM,
         EngineKind::Orbit => &ORBIT,
+        EngineKind::Strings => &VELVET,
     }
 }
 

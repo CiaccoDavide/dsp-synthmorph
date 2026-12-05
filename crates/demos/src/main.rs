@@ -114,6 +114,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "butterfly-lead", preset: "Butterfly Lead", phrase: "lead" },
     Sample { stem: "circuit-drone", preset: "Circuit Drone", phrase: "drone" },
     Sample { stem: "period-doubling", preset: "Period Doubling", phrase: "chords" },
+    Sample { stem: "velvet-ensemble", preset: "Velvet Ensemble", phrase: "chords" },
+    Sample { stem: "slow-swell", preset: "Slow Swell", phrase: "drone" },
+    Sample { stem: "bright-section", preset: "Bright Section", phrase: "chords" },
+    Sample { stem: "cello-bass", preset: "Cello Bass", phrase: "bass" },
+    Sample { stem: "solo-viola", preset: "Solo Viola", phrase: "lead" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

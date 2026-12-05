@@ -759,6 +759,9 @@ pub mod tests {
             for m in kind.info().macros {
                 let w = super::super::knob::fitted_label(&ctx, m.name, room, theme::MUTED).size().x;
                 assert!(w <= room, "{} on {}: the label is {w:.0} px, the cell {room:.0}", m.name, kind.info().name);
+                let font = egui::FontId::proportional(9.5);
+                let missing: Vec<char> = m.name.to_uppercase().chars().filter(|&c| !ctx.fonts(|f| f.has_glyph(&font, c))).collect();
+                assert!(missing.is_empty(), "{} on {}: the label font has no {missing:?}", m.name, kind.info().name);
             }
         }
     }

@@ -418,3 +418,14 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Orbit's trail is spread over four note cycles** (a point every `sr·4 / (f0·32)` samples) rather than one point per render call: once locked, the shape stands still (a Lorenz figure-8 in x and z) instead of aliasing into a zigzag. Lorenz shows x and z because its x and y move together.
   - **Glyph keeps a 48-column history in the UI** (egui temp memory), so the picture it draws on the spectrogram also scrolls across the card; the audio thread still sends one column.
 - **Consequence:** classic engines report nothing and draw no backdrop (tested). A new engine with a `Live` skin implements `scope`; `tests/scope.rs` checks that every engine's scope is finite, that a live engine reports while a note sounds and goes quiet after it fades, and both no_alloc tests call it.
+
+## D55. Velvet: a per-voice ensemble at the spec's depths, a Viola width knob, swing measured at the fundamental
+- **What:** Velvet (`strings`), a divide-down string machine. The user chose a per-voice ensemble (not one shared per part: the engine has no clock shared across voices, and the master chorus already gives a global wash), three registers (no Contrabass or Horn), and a 10th macro, **Viola PW** (10–50 %, default 35 %), so the matrix can animate it.
+- **Details:**
+  - **Tone is a 4-pole Butterworth (two SVF sections)**, not the spec's 12 dB/oct: one section puts the 10th harmonic of note 57 only 14 dB lower at 1 kHz than at 16 kHz, and the spec's own test asks for 20.
+  - **Ensemble 1 keeps 60 % of the dry signal** (the taps add on top). With the dry signal gone, the taps briefly cancel each other's fundamental and the sound turns into a flanger.
+  - **The ensemble's swing and its rate are measured at the fundamental**, not the 4th harmonic. At ±2.5 ms the sweep turns the 4th harmonic's phase by about 10 radians, so its level swings at multiples of the rate (mostly the third, as the three taps are symmetric); at the fundamental the rate is exactly 0.6 Hz at Speed 1 and 1.2 Hz at Speed 2. The 4th harmonic is still checked to swing at least 3 dB, and less than 0.3 dB at Ensemble 0.
+  - **The level series uses 2048-sample frames** (43 ms, not 20): with 1024 the Blackman-Harris main lobe reaches the neighbouring harmonics of a 220 Hz note, and a static note read as a 0.46 dB swing.
+  - **"No audible vibrato" is measured as the autocorrelation pitch of 100 ms frames**, which follows the whole waveform as the ear does. The FFT peak of the fundamental alone wanders by up to 70 cents whenever the taps nearly cancel it, and smaller depths made that reading worse, not better: it reads the cancellation, not a pitch change. The autocorrelation pitch stays within ±8 cents at Ensemble 1.
+  - **The knob is called "Vel bright"**, not "Vel → bright": the knob label font has no arrow glyph. A layout test now checks that every macro name's characters exist in the label font.
+

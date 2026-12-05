@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Prism, Sine, Swarm};
+    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Prism, Sine, Strings, Swarm};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -1429,6 +1429,83 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 1.0)
             .part(0, Pp::Level, -8.0)
             .part(0, Pp::SendReverb, 0.2),
+        // Velvet: violin and cello through the full ensemble: the classic string machine
+        Preset::init("Velvet Ensemble")
+            .engine(0, Strings)
+            .macro_value(0, "violin", 0.8)
+            .macro_value(0, "viola", 0.0)
+            .macro_value(0, "cello", 0.6)
+            .macro_value(0, "ensemble", 0.8)
+            .part(0, Pp::Attack, 0.3)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // Velvet: viola and cello behind a dark Tone, swelling in and dying away slowly
+        Preset::init("Slow Swell")
+            .engine(0, Strings)
+            .macro_value(0, "violin", 0.0)
+            .macro_value(0, "viola", 0.7)
+            .macro_value(0, "cello", 0.8)
+            .macro_value(0, "tone", 2500.0)
+            .macro_value(0, "ensemble", 0.8)
+            .macro_value(0, "speed", 0.8)
+            .part(0, Pp::Attack, 1.5)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // Velvet: violin and viola, Body up and Tone open, a quicker bow
+        Preset::init("Bright Section")
+            .engine(0, Strings)
+            .macro_value(0, "violin", 1.0)
+            .macro_value(0, "viola", 0.6)
+            .macro_value(0, "cello", 0.0)
+            .macro_value(0, "tone", 12_000.0)
+            .macro_value(0, "body", 0.7)
+            .macro_value(0, "ensemble", 0.7)
+            .macro_value(0, "velbright", 0.4)
+            .part(0, Pp::Attack, 0.08)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.8)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.25),
+        // Velvet: the cello register alone, dark and round, mono with a short glide (up an
+        // octave, so the 16′ register plays the bass line where it was written)
+        Preset::init("Cello Bass")
+            .engine(0, Strings)
+            .macro_value(0, "violin", 0.0)
+            .macro_value(0, "viola", 0.0)
+            .macro_value(0, "cello", 1.0)
+            .macro_value(0, "tone", 1500.0)
+            .macro_value(0, "ensemble", 0.3)
+            .part(0, Pp::Transpose, 12.0) // the 16′ register sounds an octave down: back to bass
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Glide, 0.05)
+            .part(0, Pp::Attack, 0.02)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -3.0),
+        // Velvet: the viola alone, narrow, with a soloist's vibrato from LFO 1
+        Preset::init("Solo Viola")
+            .engine(0, Strings)
+            .macro_value(0, "violin", 0.0)
+            .macro_value(0, "viola", 1.0)
+            .macro_value(0, "cello", 0.0)
+            .macro_value(0, "ensemble", 0.5)
+            .macro_value(0, "width", 0.3)
+            .macro_value(0, "pw", 0.3)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.03)
+            .part(0, Pp::Attack, 0.12)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::lfo(0, 1), 5.0)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(0, 2), 0.0083) // ±10 cents
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::SendReverb, 0.3),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)
