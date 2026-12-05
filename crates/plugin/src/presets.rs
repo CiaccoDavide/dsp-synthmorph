@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Prism, Sine, Strings, Swarm};
+    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Prism, Sine, Strings, Swarm, Wavetable};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -1506,6 +1506,110 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::route(0, 2), 0.0083) // ±10 cents
             .part(0, Pp::Level, -5.0)
             .part(0, Pp::SendReverb, 0.3),
+        // Scan: Classic swept from sine toward saw by a slow Env 1, Osc 2 a little ahead
+        Preset::init("Scan Pad")
+            .engine(0, Wavetable)
+            .macro_value(0, "bank", 0.0)
+            .macro_value(0, "position", 0.1)
+            .macro_value(0, "mix", 0.5)
+            .macro_value(0, "detune", 7.0)
+            .macro_value(0, "offset", 0.2)
+            .macro_value(0, "cutoff", 6000.0)
+            .macro_value(0, "velcut", 0.2)
+            .part(0, Pp::env(0, 0), 2.0)
+            .part(0, Pp::env(0, 1), 1.0)
+            .part(0, Pp::env(0, 2), 1.0)
+            .part(0, Pp::env(0, 3), 3.0)
+            .part(0, Pp::route(0, 0), 8.0) // Env 1
+            .part(0, Pp::route(0, 1), 2.0) // -> Position
+            .part(0, Pp::route(0, 2), 0.75)
+            .part(0, Pp::Attack, 0.6)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.5)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.35),
+        // Scan: the Formant bank thrown through its vowels by a fast Env 1; Env 2 opens
+        // the filter on each note
+        Preset::init("Vowel Bass")
+            .engine(0, Wavetable)
+            .macro_value(0, "bank", 3.0)
+            .macro_value(0, "position", 0.0)
+            .macro_value(0, "sub", 0.4)
+            .macro_value(0, "cutoff", 400.0)
+            .macro_value(0, "reso", 0.3)
+            .macro_value(0, "keytrack", 0.3)
+            .part(0, Pp::env(0, 0), 0.002)
+            .part(0, Pp::env(0, 1), 0.3)
+            .part(0, Pp::env(0, 2), 0.0)
+            .part(0, Pp::env(1, 0), 0.002)
+            .part(0, Pp::env(1, 1), 0.25)
+            .part(0, Pp::env(1, 2), 0.1)
+            .part(0, Pp::route(0, 0), 8.0) // Env 1
+            .part(0, Pp::route(0, 1), 2.0) // -> Position
+            .part(0, Pp::route(0, 2), 0.9)
+            .part(0, Pp::route(1, 0), 9.0) // Env 2
+            .part(0, Pp::route(1, 1), 8.0) // -> Cutoff
+            .part(0, Pp::route(1, 2), 0.35)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.12)
+            .part(0, Pp::Level, -4.0),
+        // Scan: the Harmonic bank in Step mode, harder notes picking brighter waves
+        Preset::init("Digital Bells")
+            .engine(0, Wavetable)
+            .macro_value(0, "bank", 4.0)
+            .macro_value(0, "frames", 1.0)
+            .macro_value(0, "position", 0.15)
+            .macro_value(0, "cutoff", 14_000.0)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 2.0) // -> Position
+            .part(0, Pp::route(0, 2), 0.8)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 1.2)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::SendDelay, 0.25)
+            .part(0, Pp::SendReverb, 0.25),
+        // Scan: the Sync bank swept by a slow LFO, Osc 2 detuned, mono with glide
+        Preset::init("Sync Lead")
+            .engine(0, Wavetable)
+            .macro_value(0, "bank", 2.0)
+            .macro_value(0, "position", 0.4)
+            .macro_value(0, "mix", 0.4)
+            .macro_value(0, "detune", 12.0)
+            .macro_value(0, "cutoff", 7000.0)
+            .macro_value(0, "reso", 0.15)
+            .part(0, Pp::lfo(0, 1), 0.3)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 2.0) // -> Position
+            .part(0, Pp::route(0, 2), 0.35)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Glide, 0.06)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::SendDelay, 0.2),
+        // Scan: the Fold bank breathing on a very slow, free-running LFO
+        Preset::init("Fold Sweep")
+            .engine(0, Wavetable)
+            .macro_value(0, "bank", 5.0)
+            .macro_value(0, "position", 0.45)
+            .macro_value(0, "mix", 0.3)
+            .macro_value(0, "offset", -0.15)
+            .macro_value(0, "cutoff", 5000.0)
+            .part(0, Pp::lfo(0, 1), 0.1)
+            .part(0, Pp::lfo(0, 3), 1.0) // Global: runs on across notes
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 2.0) // -> Position
+            .part(0, Pp::route(0, 2), 0.45)
+            .part(0, Pp::Attack, 1.5)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.4),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

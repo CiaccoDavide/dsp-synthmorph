@@ -25,6 +25,7 @@ pub mod prism;
 pub mod sine;
 pub mod strings;
 pub mod swarm;
+pub mod wavetable;
 
 /// The engines, in parameter order. Append only.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -45,10 +46,11 @@ pub enum EngineKind {
     Swarm,
     Orbit,
     Strings,
+    Wavetable,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 15] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings];
+    pub const ALL: [EngineKind; 16] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable];
 
     pub fn index(self) -> usize {
         self as usize
@@ -75,6 +77,7 @@ impl EngineKind {
             EngineKind::Swarm => &swarm::INFO,
             EngineKind::Orbit => &orbit::INFO,
             EngineKind::Strings => &strings::INFO,
+            EngineKind::Wavetable => &wavetable::INFO,
         }
     }
 
@@ -109,6 +112,7 @@ pub struct EngineBank {
     swarm: swarm::Swarm,
     orbit: orbit::Orbit,
     strings: strings::Velvet,
+    wavetable: wavetable::Scan,
 }
 
 impl EngineBank {
@@ -125,6 +129,7 @@ impl EngineBank {
             swarm: swarm::Swarm::default(),
             orbit: orbit::Orbit::default(),
             strings: strings::Velvet::default(),
+            wavetable: wavetable::Scan::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -153,6 +158,7 @@ impl EngineBank {
             EngineKind::Swarm => &mut self.swarm,
             EngineKind::Orbit => &mut self.orbit,
             EngineKind::Strings => &mut self.strings,
+            EngineKind::Wavetable => &mut self.wavetable,
         }
     }
 
@@ -174,6 +180,7 @@ impl EngineBank {
             EngineKind::Swarm => &self.swarm,
             EngineKind::Orbit => &self.orbit,
             EngineKind::Strings => &self.strings,
+            EngineKind::Wavetable => &self.wavetable,
         }
     }
 }

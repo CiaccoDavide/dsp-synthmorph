@@ -7,6 +7,7 @@ pub mod ladder;
 pub mod partials;
 pub mod string;
 pub mod svf;
+pub mod wavetable;
 
 /// Below this a filter state is flushed to zero, so a decaying tail never turns
 /// into denormals (which are very slow on some CPUs).

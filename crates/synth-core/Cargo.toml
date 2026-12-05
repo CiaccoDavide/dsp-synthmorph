@@ -6,7 +6,8 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+# the inverse FFT for building wavetables, in `reset` only (D37)
+realfft = "3"
 
 [dev-dependencies]
-realfft = "3"
 assert_no_alloc = "1"

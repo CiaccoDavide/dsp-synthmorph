@@ -380,6 +380,20 @@ const VELVET: Skin = Skin {
     live: None,
 };
 
+/// Scan: an 80s wavetable synth. A deep blue panel, a pale blue membrane strip with a
+/// red line, flat grey caps, and a bright cyan display colour for the values.
+const SCAN: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x16233a), rgb(0x0d1626)),
+    border: rgb(0x2d4466),
+    title: rgb(0xe8eef8),
+    label: rgb(0xcfdaea),
+    value: rgb(0x5fe0f0),
+    accent: rgb(0x48c8e8),
+    knob: KnobStyle { cap: Cap::Flat, body: rgb(0x9aa3ae), rim: rgb(0x5a6573), pointer: rgb(0x121820), track: rgb(0x26364f), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Stripe { color: rgb(0x9fb8d8), y: 25.5, h: 2.5 }, Ornament::Stripe { color: rgb(0xd8423a), y: 29.0, h: 1.2 }, Ornament::Scanlines],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -397,6 +411,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Swarm => &SWARM,
         EngineKind::Orbit => &ORBIT,
         EngineKind::Strings => &VELVET,
+        EngineKind::Wavetable => &SCAN,
     }
 }
 

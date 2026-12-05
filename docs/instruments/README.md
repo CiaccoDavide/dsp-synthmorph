@@ -27,7 +27,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Orbit | `orbit` | new: a chaotic attractor locked to the note | `orbit.md` | `docs/plans/engine-orbit.md` | done, `engines/orbit.rs` |
 | Chorale | `chorale` | new: a formant voice that sings words | `chorale.md` | `docs/plans/engine-chorale.md` | done, `engines/chorale.rs` |
 | Velvet | `strings` | classic: string machine | `strings.md` | `docs/plans/engine-strings.md` | done, `engines/strings.rs` |
-| Scan | `wavetable` | classic: wavetable scanning | `wavetable.md` | `docs/plans/engine-wavetable.md` | spec drafted |
+| Scan | `wavetable` | classic: wavetable scanning | `wavetable.md` | `docs/plans/engine-wavetable.md` | done, `engines/wavetable.rs` |
 | Kink | `pd` | classic: phase distortion | `pd.md` | `docs/plans/engine-pd.md` | spec drafted |
 | Compass | `vector` | classic: vector synthesis | `vector.md` | `docs/plans/engine-vector.md` | spec drafted |
 | Hammer | `piano` | classic: acoustic piano model | `piano.md` | `docs/plans/engine-piano.md` | spec drafted |
@@ -102,3 +102,4 @@ Add a row for each new spec. The "classic" engines follow well-known synthesis d
 Engines built since the manual was last updated (with Orbit). In the final manual step each needs an intro page, a knob page (a `<!-- BEGIN:engine:ID -->` block) and a shot line in `scripts/build-manual-media.sh`.
 
 - Velvet (`strings`)
+- Scan (`wavetable`)
