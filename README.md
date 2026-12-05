@@ -6,7 +6,7 @@ A multi-timbral software synthesizer. Eight parts, each on its own MIDI channel 
 
 It runs as a **CLAP / VST3 instrument**, a **standalone app**, and a **live app** for any output device, MIDI keyboard or your computer keyboard.
 
-**Version 1.0.0**, plus the engines added since (see the [changelog](CHANGELOG.md)): Analog, Opal (FM), Strand (plucked string), Prism (additive), Glyph (pictures on the spectrogram), Drawbar (tonewheel organ), Squelch (acid bassline), Chorale (a singing formant voice), Tine (electric piano), Kit (analog drum machine), Hollow (modal objects: wood, glass and metal), Swarm (a flock of oscillators per note), Orbit (a chaotic attractor tamed to the note) and Sine, modulation, effects and 75 factory presets. More instruments are added one spec at a time (see [Roadmap](#roadmap)). Read the [manual (PDF)](docs/Synthmorph-Manual.pdf) and the [changelog](CHANGELOG.md).
+**Version 1.0.0**, plus the engines added since (see the [changelog](CHANGELOG.md)): Analog, Opal (FM), Strand (plucked string), Prism (additive), Glyph (pictures on the spectrogram), Drawbar (tonewheel organ), Squelch (acid bassline), Chorale (a singing formant voice), Tine (electric piano), Kit (analog drum machine), Hollow (modal objects: wood, glass and metal), Swarm (a flock of oscillators per note), Orbit (a chaotic attractor tamed to the note) and Sine, modulation, effects and 75 factory presets. More instruments are added one spec at a time (see [Roadmap](#roadmap)). Read the [manual (PDF)](docs/Synthmorph-Manual.pdf) (it covers the engines up to Orbit, and is brought up to date once every instrument is built) and the [changelog](CHANGELOG.md).
 
 ![Synthmorph](docs/media/screenshot.png)
 

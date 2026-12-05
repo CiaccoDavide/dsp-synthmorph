@@ -34,7 +34,8 @@ The minimal model is `crates/synth-core/src/engines/sine.rs`; the full reference
    - The engine choice list comes from `EngineKind::ALL` automatically, and so do the macro labels. Run `cargo test -p synthmorph`: the specs, presets and UI tests must all pass. The engine range grows, and hosts store plain values, so that's fine.
    - Take a demo-mode screenshot of the Engine card with a preset using it (`run-and-screenshot` skill, `--card Engine`) and look at it. More than 8 macros wrap to a second row.
 6. **Presets and demos:** 4–6 factory presets (`add-factory-preset` skill), each with a README sample in `crates/demos/src/main.rs::SAMPLES`. Render them and look at the spectrograms.
-7. **Docs:** add the engine row in `docs/instruments/README.md` and the engine list in `docs/BLUEPRINT.md`, and update the README features. Append any decision to `docs/DECISIONS.md`.
+7. **Skin:** add the engine's `Skin` in `crates/plugin/src/ui/skins.rs` (D53). A classic design recalls the original's colours, materials and knob caps, with no names, logos or copied panels; a new idea gets a fictional look and a `Live` backdrop fed by `Instrument::scope` (D54). Screenshot the Engine card and look at it: labels readable, the part-colour dot and edge visible.
+8. **Docs:** set the engine row in `docs/instruments/README.md` to done and add it to its **Manual backlog**, add the engine list in `docs/BLUEPRINT.md`, and update the README and CHANGELOG. Append any decision to `docs/DECISIONS.md`. **No manual pages** (D53): only the presets' one-line `DESCRIPTIONS` in `scripts/manual_modules.py`.
 
 ## Pitfalls
 - Phase must be in cycles, wrapped with `ph -= ph.floor()`. Don't accumulate radians in f32 for long notes.

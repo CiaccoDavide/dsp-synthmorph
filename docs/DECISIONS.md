@@ -401,3 +401,10 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **The start points are found in `reset`** (8 points over one cycle of each attractor at Chaos 0.3) instead of a stored table; the result is the same and survives a change of constants.
   - **No soft clamp inside the box:** a state that leaves it (or isn't finite) is reset and counted, and the count is zero at every corner of Chaos, Order, Speed and Drive on keys 24, 60 and 108 for 10 s.
   - **Circuit Drone uses Order 0.25** (the spec says 0.2): at 0.2 the double scroll stays noise with no pitch; at 0.25 it opens in chaos and settles into a pitched drone.
+
+## D53. The manual waits for the last instrument; every engine gets its own skin
+- **What:** the user chose two changes for the instruments still to come.
+  - **The manual is one final step.** New engines don't add manual pages, manual screenshots or a new PDF; each adds its presets' one-line `DESCRIPTIONS` and joins the manual backlog in `docs/instruments/README.md`. The plans' manual items wait for that step.
+  - **A skin per engine, on the Engine card only** (`crates/plugin/src/ui/skins.rs`). The spectrogram, Parts, Voice, Part and Master cards keep the shared look, so eight parts on eight engines don't clash. The part colour stays in the card's title dot and a thin inner edge, so you always know which part you're editing. Classic designs recall the original (colours, materials, knob caps) with no names, logos or copied panels; new ideas are fictional, and draw a live backdrop from the engine's state (D54).
+- **Why:** rebuilding the manual for every engine repeated slow work the next engine would redo, and one look for every instrument made them hard to tell apart.
+- **Consequence:** `skin()` is an exhaustive match on `EngineKind`, so a new engine doesn't compile without a skin; a headless test checks every skin's labels are readable against its card.

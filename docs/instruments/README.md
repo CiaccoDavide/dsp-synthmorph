@@ -76,6 +76,8 @@ Add a row for each new spec. The "classic" engines follow well-known synthesis d
   - **D38, Flat velocity curve:** a fourth part Velocity curve that plays every note at full velocity (Drawbar, Quill).
   - **D39, the sustain pedal in `VoiceCtx`:** `sustain: bool`, for Hammer's pedal resonance.
   - **D40, demo phrases:** the first engine that needs a planned phrase adds it.
+  - **D53, the manual waits:** an engine no longer adds manual pages, manual screenshots or a new PDF. Skip the manual items in the plans; write the presets' one-line `DESCRIPTIONS` in `scripts/manual_modules.py` and add the engine to the backlog below. The manual is rebuilt once, when every instrument is built.
+  - **D53, a skin per engine:** every engine's card has its own look in `crates/plugin/src/ui/skins.rs` (an exhaustive match: a new engine doesn't compile without one). Classic designs recall the original (colours, materials, knob caps) with no names, logos or copied panels; new ideas are fictional and inventive, and draw a live backdrop from the engine's state (`Instrument::scope`, D54).
 - **Shared building blocks.** The first engine that needs one creates it in `crates/synth-core/src/dsp/`:
   - `string.rs`: a string delay line (Strand, Snap, Quill, Jawari, Bow, Bloom);
   - `partials.rs`: a bank of partials (Prism, Glyph, Spiral, Fern, Life);
@@ -95,3 +97,8 @@ Add a row for each new spec. The "classic" engines follow well-known synthesis d
    - **Hollow:** its modes serve Vibe, Hammer and Mesh.
    - **Chorale:** its formant filters serve Lexi.
    Then the new ideas, one at a time.
+
+### Manual backlog
+Engines built since the manual was last updated (with Orbit). In the final manual step each needs an intro page, a knob page (a `<!-- BEGIN:engine:ID -->` block) and a shot line in `scripts/build-manual-media.sh`.
+
+- (none yet)
