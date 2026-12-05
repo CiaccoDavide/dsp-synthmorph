@@ -110,6 +110,10 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "calm-choir", preset: "Calm Choir", phrase: "chords" },
     Sample { stem: "starling-drone", preset: "Starling Drone", phrase: "drone" },
     Sample { stem: "dispersal-pad", preset: "Dispersal Pad", phrase: "chords" },
+    Sample { stem: "strange-bass", preset: "Strange Bass", phrase: "bass" },
+    Sample { stem: "butterfly-lead", preset: "Butterfly Lead", phrase: "lead" },
+    Sample { stem: "circuit-drone", preset: "Circuit Drone", phrase: "drone" },
+    Sample { stem: "period-doubling", preset: "Period Doubling", phrase: "chords" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

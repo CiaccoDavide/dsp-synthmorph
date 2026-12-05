@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Prism, Sine, Swarm};
+    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Orbit, Prism, Sine, Swarm};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -1365,6 +1365,70 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 3.0)
             .part(0, Pp::Level, -8.0)
             .part(0, Pp::SendReverb, 0.35),
+        // Orbit: Rössler, a little chaos held on a short lead: a gritty, alive bass
+        Preset::init("Strange Bass")
+            .engine(0, Orbit)
+            .macro_value(0, "system", 1.0)
+            .macro_value(0, "chaos", 0.4)
+            .macro_value(0, "order", 0.8)
+            .macro_value(0, "drive", 0.35)
+            .macro_value(0, "tone", 2500.0)
+            .macro_value(0, "jitter", 0.4)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -4.0),
+        // Orbit: Lorenz, half tamed and driven: an unstable, vocal lead
+        Preset::init("Butterfly Lead")
+            .engine(0, Orbit)
+            .macro_value(0, "system", 0.0)
+            .macro_value(0, "chaos", 0.4)
+            .macro_value(0, "order", 0.5)
+            .macro_value(0, "drive", 0.5)
+            .macro_value(0, "tone", 5000.0)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendDelay, 0.2),
+        // Orbit: the double scroll barely held, its Chaos drifting on a slow LFO
+        Preset::init("Circuit Drone")
+            .engine(0, Orbit)
+            .macro_value(0, "system", 2.0)
+            .macro_value(0, "chaos", 0.5)
+            .macro_value(0, "order", 0.25)
+            .macro_value(0, "tone", 3000.0)
+            .part(0, Pp::lfo(0, 1), 0.1)
+            .part(0, Pp::lfo(0, 3), 1.0) // Global: runs on across notes
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 2.0) // -> Chaos
+            .part(0, Pp::route(0, 2), 0.5)
+            .part(0, Pp::Attack, 1.5)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 4.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // Orbit: Rössler loosely held; Env 1 raises Chaos as a note holds, so it splits
+        // into sub-harmonics
+        Preset::init("Period Doubling")
+            .engine(0, Orbit)
+            .macro_value(0, "system", 1.0)
+            .macro_value(0, "chaos", 0.0)
+            .macro_value(0, "order", 0.3)
+            .macro_value(0, "tone", 4000.0)
+            .part(0, Pp::env(0, 0), 1.2)
+            .part(0, Pp::env(0, 1), 1.0)
+            .part(0, Pp::env(0, 2), 1.0)
+            .part(0, Pp::route(0, 0), 8.0) // Env 1
+            .part(0, Pp::route(0, 1), 2.0) // -> Chaos
+            .part(0, Pp::route(0, 2), 0.5)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.2),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

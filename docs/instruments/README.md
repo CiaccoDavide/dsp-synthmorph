@@ -24,7 +24,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Glyph | `glyph` | new: draws pictures on the spectrogram | `glyph.md` | `docs/plans/engine-glyph.md` | done, `engines/glyph.rs` |
 | Swarm | `swarm` | new: flocking oscillators | `swarm.md` | `docs/plans/engine-swarm.md` | done, `engines/swarm.rs` |
 | Hollow | `hollow` | new: modal objects that morph material | `hollow.md` | `docs/plans/engine-hollow.md` | done, `engines/hollow.rs` |
-| Orbit | `orbit` | new: a chaotic attractor locked to the note | `orbit.md` | `docs/plans/engine-orbit.md` | spec drafted |
+| Orbit | `orbit` | new: a chaotic attractor locked to the note | `orbit.md` | `docs/plans/engine-orbit.md` | done, `engines/orbit.rs` |
 | Chorale | `chorale` | new: a formant voice that sings words | `chorale.md` | `docs/plans/engine-chorale.md` | done, `engines/chorale.rs` |
 | Velvet | `strings` | classic: string machine | `strings.md` | `docs/plans/engine-strings.md` | spec drafted |
 | Scan | `wavetable` | classic: wavetable scanning | `wavetable.md` | `docs/plans/engine-wavetable.md` | spec drafted |

@@ -18,6 +18,7 @@ pub mod glyph;
 pub mod glyph_data;
 pub mod hollow;
 pub mod hollow_modes;
+pub mod orbit;
 pub mod organ;
 pub mod pluck;
 pub mod prism;
@@ -41,10 +42,11 @@ pub enum EngineKind {
     Drums,
     Hollow,
     Swarm,
+    Orbit,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 13] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm];
+    pub const ALL: [EngineKind; 14] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit];
 
     pub fn index(self) -> usize {
         self as usize
@@ -69,6 +71,7 @@ impl EngineKind {
             EngineKind::Drums => &drums::INFO,
             EngineKind::Hollow => &hollow::INFO,
             EngineKind::Swarm => &swarm::INFO,
+            EngineKind::Orbit => &orbit::INFO,
         }
     }
 
@@ -101,6 +104,7 @@ pub struct EngineBank {
     drums: drums::Drums,
     hollow: hollow::Hollow,
     swarm: swarm::Swarm,
+    orbit: orbit::Orbit,
 }
 
 impl EngineBank {
@@ -115,6 +119,7 @@ impl EngineBank {
             drums: drums::Drums::default(),
             hollow: hollow::Hollow::default(),
             swarm: swarm::Swarm::default(),
+            orbit: orbit::Orbit::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -141,6 +146,7 @@ impl EngineBank {
             EngineKind::Drums => &mut self.drums,
             EngineKind::Hollow => &mut self.hollow,
             EngineKind::Swarm => &mut self.swarm,
+            EngineKind::Orbit => &mut self.orbit,
         }
     }
 }

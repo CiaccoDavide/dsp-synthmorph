@@ -62,6 +62,6 @@ An oscillator that is a dynamical system. It runs a strange attractor (Lorenz, R
 - **Sample rate:** the same note at 44.1, 48 and 96 kHz measures the same locked pitch ±5 cents.
 - **Determinism:** the same phrase renders identically twice.
 
-## Open questions
-- Should Order lock to f0 or to f0 × Speed? The first keeps the pitch stable while Speed changes the timbre; the second keeps the system's shape.
-- Are three systems enough, or should a fourth (Duffing, a driven pendulum) replace Output?
+## Open questions (resolved, D52)
+- ~~Lock to f0 or to f0 × Speed?~~ To f0: the pitch stays put, and Speed changes the timbre.
+- ~~A fourth system instead of Output?~~ No: three systems and Output.

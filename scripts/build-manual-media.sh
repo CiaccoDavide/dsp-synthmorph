@@ -37,6 +37,7 @@ shot engine-epiano --demo chords --preset "Suitcase" --card Engine
 shot engine-drums --demo beat --preset "House Kit" --card Engine
 shot engine-hollow --demo chords --preset "Glass Bowl" --card Engine
 shot engine-swarm --demo chords --preset "Murmuration" --card Engine
+shot engine-orbit --demo bass --preset "Strange Bass" --card Engine
 shot voice         --demo lead --preset "Saw Lead" --card Voice
 shot part          --demo split --preset "Bass + Pad" --card Part
 shot range         --demo split --preset "Bass + Pad" --card Range
