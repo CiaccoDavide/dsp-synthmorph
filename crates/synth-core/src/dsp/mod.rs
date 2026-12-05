@@ -3,6 +3,7 @@
 
 pub mod blep;
 pub mod ladder;
+pub mod string;
 pub mod svf;
 
 /// Below this a filter state is flushed to zero, so a decaying tail never turns

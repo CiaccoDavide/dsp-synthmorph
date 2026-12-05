@@ -49,6 +49,12 @@ DESCRIPTIONS = {
     "Marimba": "A 1 : 4 mallet: a short, woody tick over a quickly fading tone.",
     "Crystal Pad": "Four slightly detuned sines side by side (algorithm 8), slow and wide, through chorus and reverb.",
     "Metal Clang": "Operator 4 fixed at 1128 Hz over three carriers: the same metallic clang on every key.",
+    "Nylon": "A soft pulse plucked over the middle of the string, through the body: a classical guitar.",
+    "Steel Pick": "A noisy pick near the bridge that rings for seconds: an acoustic steel-string guitar.",
+    "Harp": "The softest pick, round and long, left to ring after the key is let go; no body.",
+    "Koto": "A bright pluck near the bridge, doubled by a second string 6 cents sharp.",
+    "Muted Bass": "Short, dark and Mono: a picked, palm-muted bass.",
+    "Kalimba": "A stiff, metallic tine: its overtones run sharp (Stiffness), with no body.",
     "Bass + Pad": "A split with a layer: an Analog bass below C4; above it a chorused saw pad and a sine bell an octave up.",
     "Velocity Keys": "A velocity layer: soft notes play sine keys, notes at velocity 90 and up an Analog brass stab.",
 }

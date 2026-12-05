@@ -272,3 +272,13 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **C.Decay** reaches −60 dB in its time; the top of its range (30 s) holds. Op 1 never decays: the part's envelope shapes it.
   - **Level:** the carriers' sum is normalised to at most 1, so algorithm 8 at full levels stays at the same peak as one carrier.
   - **DC:** a two-pole 10 Hz high-pass on the output. One pole at 5 Hz left a detuned 1:1 pair's sub-audio wobble only 23 dB down; two at 10 Hz take it below −40 dB and cost about 1 dB at 27.5 Hz.
+
+## D42. Strand: a fixed body, no strumming, the position comb on the output
+- **What:** Strand keeps the spec's nine knobs. The body is one fixed set of three peaks (100, 220, 420 Hz) with a Body amount, not a choice of body sizes. Strumming stays out of the engine: notes start when they arrive, and staggered chords belong to the player or the phrase.
+- **Why:** the user chose both (the spec's two open questions). A body-size choice would have added a knob for a small colour change. In-engine strumming would need held-key tracking and would delay chords.
+- **Details:**
+  - **Pluck position** is a comb on each string's output, delayed by position × the true period (`dsp::string::Comb`), not a comb on the burst. The burst fills only the integer part of the period, so a comb on it put its notches off the harmonics: only 11 dB deep at the 8th. On the output (the same filter, since the string is linear) they are over 20 dB deep.
+  - **Loss** follows the f² law of real strings: Damping adds up to 200 dB/s per kHz² (cubed on the knob), through a one-pole loss filter whose pole is worked out per note. The loop gain is set so the fundamental falls 60 dB in Sustain; it never exceeds 0.99999, so very high, damped notes decay faster than Sustain.
+  - **Stiffness** is four first-order all-passes whose corner moves from 256 × f0 down to 4 × f0 (it stops at a quarter of the sample rate, so the top notes lose it). At full, a mid note's 10th partial is about 340 cents sharp.
+  - **Detune** is read at note start: the second string runs only when it is above zero then (half the cost otherwise). The two strings are spread slightly left and right.
+  - **Pitch bend:** when the delay length changes by a sample, the fractional all-pass is re-seeded so the output stays continuous. The engine outputs the all-pass's output, not the raw tap, which would skip a sample.

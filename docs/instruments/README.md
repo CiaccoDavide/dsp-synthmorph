@@ -18,7 +18,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Squelch | `acid` | classic: acid bassline | `acid.md` | `docs/plans/engine-acid.md` | spec drafted |
 | Drawbar | `organ` | classic: tonewheel organ | `organ.md` | `docs/plans/engine-organ.md` | spec drafted |
 | Tine | `epiano` | classic: electric piano | `epiano.md` | `docs/plans/engine-epiano.md` | spec drafted |
-| Strand | `pluck` | classic: plucked string | `pluck.md` | `docs/plans/engine-pluck.md` | spec drafted |
+| Strand | `pluck` | classic: plucked string | `pluck.md` | `docs/plans/engine-pluck.md` | done, `engines/pluck.rs` |
 | Kit | `drums` | classic: analog drum machine | `drums.md` | `docs/plans/engine-drums.md` | spec drafted |
 | Prism | `prism` | new: additive with a moving comb | `prism.md` | `docs/plans/engine-prism.md` | spec drafted |
 | Glyph | `glyph` | new: draws pictures on the spectrogram | `glyph.md` | `docs/plans/engine-glyph.md` | spec drafted |

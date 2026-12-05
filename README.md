@@ -6,7 +6,7 @@ A multi-timbral software synthesizer. Eight parts, each on its own MIDI channel 
 
 It runs as a **CLAP / VST3 instrument**, a **standalone app**, and a **live app** for any output device, MIDI keyboard or your computer keyboard.
 
-**Version 1.0.0**, plus the engines added since (see the [changelog](CHANGELOG.md)): Analog, Opal (FM) and Sine, modulation, effects and 23 factory presets. More instruments are added one spec at a time (see [Roadmap](#roadmap)). Read the [manual (PDF)](docs/Synthmorph-Manual.pdf) and the [changelog](CHANGELOG.md).
+**Version 1.0.0**, plus the engines added since (see the [changelog](CHANGELOG.md)): Analog, Opal (FM), Strand (plucked string) and Sine, modulation, effects and 29 factory presets. More instruments are added one spec at a time (see [Roadmap](#roadmap)). Read the [manual (PDF)](docs/Synthmorph-Manual.pdf) and the [changelog](CHANGELOG.md).
 
 ![Synthmorph](docs/media/screenshot.png)
 
@@ -37,6 +37,12 @@ Every sample is a MIDI phrase played through the real engine with a factory pres
 | **Marimba** (Opal) | arp | [<img src="docs/media/marimba.png" width="420">](docs/media/marimba.mp3) |
 | **Crystal Pad** (Opal) | chords | [<img src="docs/media/crystal-pad.png" width="420">](docs/media/crystal-pad.mp3) |
 | **Metal Clang** (Opal) | arp | [<img src="docs/media/metal-clang.png" width="420">](docs/media/metal-clang.mp3) |
+| **Nylon** (Strand) | arp | [<img src="docs/media/nylon.png" width="420">](docs/media/nylon.mp3) |
+| **Steel Pick** (Strand) | chords | [<img src="docs/media/steel-pick.png" width="420">](docs/media/steel-pick.mp3) |
+| **Harp** (Strand) | arp | [<img src="docs/media/harp.png" width="420">](docs/media/harp.mp3) |
+| **Koto** (Strand) | lead | [<img src="docs/media/koto.png" width="420">](docs/media/koto.mp3) |
+| **Muted Bass** (Strand) | bass | [<img src="docs/media/muted-bass.png" width="420">](docs/media/muted-bass.mp3) |
+| **Kalimba** (Strand) | arp | [<img src="docs/media/kalimba.png" width="420">](docs/media/kalimba.mp3) |
 | **Bass + Pad** (split and layer) | split | [<img src="docs/media/bass-pad.png" width="420">](docs/media/bass-pad.mp3) |
 | **Velocity Keys** (velocity layer) | dynamics | [<img src="docs/media/velocity-keys.png" width="420">](docs/media/velocity-keys.mp3) |
 
@@ -51,6 +57,7 @@ Every sample is a MIDI phrase played through the real engine with a factory pres
 - **Engines.** One instrument per part, chosen from a list that grows. Each engine names up to 16 macro knobs.
   - **Analog:** two band-limited oscillators (saw, square with pulse width, triangle), a sub an octave down and noise, into a resonant filter (12 dB low-pass, band-pass or high-pass, or a 24 dB ladder low-pass) with its own envelope and key tracking.
   - **Opal:** four-operator FM in eight algorithms, with feedback, fine tuning per operator, a shared modulator envelope, a carrier decay and a fixed-frequency operator 4: electric pianos, bells, mallets, slap basses and metallic hits.
+  - **Strand:** a plucked string with exact tuning on every key: the pick (noise to a soft pulse), where it's plucked, its hardness, how the highs die, how long it rings and how fast key-up mutes it, stiffness for metallic overtones, a guitar-like body and a second, detuned string: nylon and steel guitars, harp, koto, muted bass and kalimba.
   - **Sine:** a sine with a touch of harmonics, the simplest engine.
 - **Clean voices.**
   - Sample-accurate notes.
@@ -61,7 +68,7 @@ Every sample is a MIDI phrase played through the real engine with a factory pres
 - **Modulation.** Each part has 2 mod envelopes, 2 LFOs (sine, triangle, saw, square, sample & hold; free in Hz or synced to the tempo; per note or free-running) and an 8-slot matrix. Route velocity, key, wheel, pressure, brightness, the LFOs, the envelopes or a random value per note to any macro, level, pan, pitch (±12 semitones) or the amp envelope's times.
 - **Effects.** A master chorus, a stereo delay (free or synced to the tempo, with feedback, damping and ping-pong) and a reverb (size, decay, damping, pre-delay). Each part has a send to each effect. Put the effects in any order: each one also hears the effects before it, so a reverb after the delay reverberates its echoes.
 - **The spectrogram.** A live log-frequency spectrogram of the output in three palettes (Magma, Aurora, Ember), with a hover readout. The **Parts** chip colours it by part: each frequency takes the colour of the part loudest there.
-- **Presets.** 17 factory presets, four of them multis with splits and layers. Factory and user multi presets (JSON in `~/Library/Application Support/Synthmorph/Presets`), and part presets loaded into the selected part.
+- **Presets.** 29 factory presets, four of them multis with splits and layers. Factory and user multi presets (JSON in `~/Library/Application Support/Synthmorph/Presets`), and part presets loaded into the selected part.
 - **Play without a keyboard.** On-screen keys (Shift-click holds a note), plus the computer keys A W S E D F T G Y H U J K, with Z and X for octaves and 1–8 to pick a part. Notes from MIDI or the host light up on the keys in their part's colour.
 - **Tooltips** on every knob say what it does.
 
@@ -78,7 +85,7 @@ scripts/install-macos.sh                          # install the plugins into ~/L
 | Card | Controls |
 |---|---|
 | **Parts** | For each part: the power dot (**On**), engine, channel, **M**ute (Mute), **S**olo (Solo) (Cmd/Ctrl-click solos only that part), a level fader with the peak meter inside, and active voices. Click a row to edit that part; right-click it to copy, paste, load a part preset or save one. Part presets and paste bring the sound and keep the part's channel, ranges, mute and solo. |
-| **Engine** | Titled with the part and its engine ("1 · Sine"). The engine choice and its macros, six to a row. Sine has Tone (adds the 2nd and 3rd harmonics) and Fine (±50 cents). Route the mod wheel, pressure or brightness to Tone in the Matrix to play it. Analog has Wave 1 and Wave 2 (Saw, Square, Triangle), PW (the squares' pulse width), Detune (oscillator 2, ±24 semitones; Shift-drag for cents), Mix (oscillator 1 to 2), Sub, Noise, Filter (LP 12, BP, HP, LP 24), Cutoff (at C4), Reso, Env amt (±8 octaves), Keytrack, and the filter envelope's F.Attack, F.Decay, F.Sustain and F.Release. Opal has Algorithm (1 to 8), Ratio 1, Ratio 2, Ratio 3 and Ratio 4 (0.5× to 16×), Level 2, Level 3 and Level 4 (brightness when an operator modulates, loudness when it's heard), Feedback (operator 4 on itself), Fine 2, Fine 3 and Fine 4 (±50 cents), the modulators' M.Decay and M.Sustain, C.Decay (the carriers other than operator 1 fade) and Op 4 fixed (operator 4 plays Ratio 4 × 400 Hz on every key). |
+| **Engine** | Titled with the part and its engine ("1 · Sine"). The engine choice and its macros, six to a row. Sine has Tone (adds the 2nd and 3rd harmonics) and Fine (±50 cents). Route the mod wheel, pressure or brightness to Tone in the Matrix to play it. Analog has Wave 1 and Wave 2 (Saw, Square, Triangle), PW (the squares' pulse width), Detune (oscillator 2, ±24 semitones; Shift-drag for cents), Mix (oscillator 1 to 2), Sub, Noise, Filter (LP 12, BP, HP, LP 24), Cutoff (at C4), Reso, Env amt (±8 octaves), Keytrack, and the filter envelope's F.Attack, F.Decay, F.Sustain and F.Release. Opal has Algorithm (1 to 8), Ratio 1, Ratio 2, Ratio 3 and Ratio 4 (0.5× to 16×), Level 2, Level 3 and Level 4 (brightness when an operator modulates, loudness when it's heard), Feedback (operator 4 on itself), Fine 2, Fine 3 and Fine 4 (±50 cents), the modulators' M.Decay and M.Sustain, C.Decay (the carriers other than operator 1 fade) and Op 4 fixed (operator 4 plays Ratio 4 × 400 Hz on every key). Strand has Pick (noise to a soft pulse), Position (where the string is plucked, bridge to middle), Hardness (how bright the pluck is; velocity adds to it), Damping (how much faster the highs die), Sustain (how long a held note rings), Mute (how fast key-up silences it), Stiffness (metallic, sharp overtones), Body (a guitar-like box) and Detune (a second string up to 10 cents sharp, set before the note). |
 | **Voice** | Attack, Decay, Sustain, Release, Voices (polyphony), Transpose (±24 semitones). Mode (Poly, Mono: the newest key plays and releasing it returns to the one still held, Legato: overlapping notes don't restart the envelope). Glide (Off to 10 s; Poly glides from the last note played). Glide on (Always, or Legato: only while another key is held). Velocity (Soft, Linear, Hard). |
 | **Part** | Level (dB), Pan, Channel (Omni or 1–16). Bend (pitch-bend range in semitones). MPE (On: channel 1 is the master for every note, channels 2–16 play one note each) and MPE bend (their bend range). |
 | **Range** | Key low and Key high (the keys the part plays, before transpose), Vel low and Vel high (the velocities, 1–127). Two parts with ranges side by side make a split; overlapping key ranges make a layer. |
@@ -114,6 +121,7 @@ Microseconds of CPU per 512-sample block at 48 kHz, on one core of an Apple M2 P
 | Sine | 15 | 73 | 1077 (10 % of real time) |
 | Analog | 31 | 212 | 3313 (31 % of real time) |
 | Opal | 35 | 210 | 3360 (32 % of real time) |
+| Strand | 21 | 106 | 1604 (15 % of real time) |
 
 The three effects add about 33 µs per block while they play. Measure it with `cargo test --release -p synth-core --test perf -- --ignored --nocapture`.
 
@@ -159,7 +167,7 @@ scripts/            install, validate, build the icon and the manual
 6. ~~Master effects: chorus, delay and reverb, with sends.~~ Done.
 7. ~~Release: presets, manual, validation.~~ Done (1.0.0).
 
-Then the instruments, from the specs in [docs/instruments](docs/instruments/README.md): Opal (FM) is done.
+Then the instruments, from the specs in [docs/instruments](docs/instruments/README.md): Opal (FM) and Strand (plucked string) are done.
 
 ## License
 

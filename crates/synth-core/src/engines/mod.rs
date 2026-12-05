@@ -9,6 +9,7 @@ use crate::engine::{EngineInfo, Instrument, MACROS};
 
 pub mod analog;
 pub mod fm;
+pub mod pluck;
 pub mod sine;
 
 /// The engines, in parameter order. Append only.
@@ -18,10 +19,11 @@ pub enum EngineKind {
     Sine,
     Analog,
     Fm,
+    Pluck,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 3] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm];
+    pub const ALL: [EngineKind; 4] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck];
 
     pub fn index(self) -> usize {
         self as usize
@@ -36,6 +38,7 @@ impl EngineKind {
             EngineKind::Sine => &sine::INFO,
             EngineKind::Analog => &analog::INFO,
             EngineKind::Fm => &fm::INFO,
+            EngineKind::Pluck => &pluck::INFO,
         }
     }
 
@@ -58,11 +61,12 @@ pub struct EngineBank {
     sine: sine::Sine,
     analog: analog::Analog,
     fm: fm::Fm,
+    pluck: pluck::Strand,
 }
 
 impl EngineBank {
     pub fn new(sample_rate: f32, max_block: usize) -> Self {
-        let mut b = Self { sine: sine::Sine::default(), analog: analog::Analog::default(), fm: fm::Fm::default() };
+        let mut b = Self { sine: sine::Sine::default(), analog: analog::Analog::default(), fm: fm::Fm::default(), pluck: pluck::Strand::default() };
         b.reset(sample_rate, max_block);
         b
     }
@@ -78,6 +82,7 @@ impl EngineBank {
             EngineKind::Sine => &mut self.sine,
             EngineKind::Analog => &mut self.analog,
             EngineKind::Fm => &mut self.fm,
+            EngineKind::Pluck => &mut self.pluck,
         }
     }
 }

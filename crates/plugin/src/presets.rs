@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Analog, Fm, Sine};
+    use EngineKind::{Analog, Fm, Pluck, Sine};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -628,6 +628,100 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Sustain, 0.0)
             .part(0, Pp::Release, 0.5)
             .part(0, Pp::Level, -8.0),
+        // Strand: a soft pulse plucked over the middle, through the body: classical guitar
+        Preset::init("Nylon")
+            .engine(0, Pluck)
+            .macro_value(0, "pick", 0.85)
+            .macro_value(0, "position", 0.28)
+            .macro_value(0, "hardness", 0.4)
+            .macro_value(0, "damping", 0.5)
+            .macro_value(0, "sustain", 3.0)
+            .macro_value(0, "release", 0.12)
+            .macro_value(0, "body", 0.6)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.2),
+        // Strand: a noisy pick near the bridge that rings: an acoustic steel string
+        Preset::init("Steel Pick")
+            .engine(0, Pluck)
+            .macro_value(0, "pick", 0.0)
+            .macro_value(0, "position", 0.1)
+            .macro_value(0, "hardness", 0.75)
+            .macro_value(0, "damping", 0.25)
+            .macro_value(0, "sustain", 6.0)
+            .macro_value(0, "release", 0.15)
+            .macro_value(0, "body", 0.4)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendChorus, 0.2)
+            .part(0, Pp::SendReverb, 0.2),
+        // Strand: the softest pick, long and round, left to ring after key-up
+        Preset::init("Harp")
+            .engine(0, Pluck)
+            .macro_value(0, "pick", 0.95)
+            .macro_value(0, "position", 0.4)
+            .macro_value(0, "hardness", 0.3)
+            .macro_value(0, "damping", 0.35)
+            .macro_value(0, "sustain", 8.0)
+            .macro_value(0, "release", 1.0)
+            .macro_value(0, "body", 0.0)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.2)
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // Strand: a bright, doubled course plucked near the bridge
+        Preset::init("Koto")
+            .engine(0, Pluck)
+            .macro_value(0, "pick", 0.2)
+            .macro_value(0, "position", 0.08)
+            .macro_value(0, "hardness", 0.8)
+            .macro_value(0, "damping", 0.3)
+            .macro_value(0, "sustain", 2.0)
+            .macro_value(0, "release", 0.2)
+            .macro_value(0, "stiffness", 0.1)
+            .macro_value(0, "body", 0.2)
+            .macro_value(0, "detune", 6.0)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.25),
+        // Strand: short, dark and mono: a picked, palm-muted bass
+        Preset::init("Muted Bass")
+            .engine(0, Pluck)
+            .macro_value(0, "pick", 0.5)
+            .macro_value(0, "position", 0.2)
+            .macro_value(0, "hardness", 0.12)
+            .macro_value(0, "damping", 0.85)
+            .macro_value(0, "sustain", 0.6)
+            .macro_value(0, "release", 0.05)
+            .macro_value(0, "body", 0.3)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, -4.0),
+        // Strand: a stiff, metallic tine with no body
+        Preset::init("Kalimba")
+            .engine(0, Pluck)
+            .macro_value(0, "pick", 1.0)
+            .macro_value(0, "position", 0.2)
+            .macro_value(0, "hardness", 0.5)
+            .macro_value(0, "damping", 0.5)
+            .macro_value(0, "sustain", 1.2)
+            .macro_value(0, "release", 0.4)
+            .macro_value(0, "stiffness", 0.85)
+            .macro_value(0, "body", 0.0)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.3),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

@@ -17,10 +17,10 @@ It's for arpeggios, plucked chords, picked basslines and percussive melodic line
 ## How it works
 - **Excitation:** a short burst into a delay line one period long.
   - **Noise or a shaped pulse,** mixed by Pick.
-  - **Pluck position:** a comb on the burst cuts the harmonics at multiples of 1/position, so near the bridge sounds bright and thin, and the middle sounds round.
+  - **Pluck position:** a comb cuts the harmonics at multiples of 1/position, so near the bridge sounds bright and thin, and the middle sounds round. It sits on the string's output, delayed by position × the true period, so the notches land exactly (D42).
   - **Pick hardness:** a one-pole low-pass on the burst, opened by velocity.
 - **The loop:** a delay line with a Thiran all-pass for the fractional part, so tuning is exact. In the loop:
-  - a two-tap loss filter, whose brightness and decay set how fast high harmonics die (Damping) and how long the note rings (Sustain, as a T60 in seconds, converted to the loop gain per note);
+  - a one-pole loss filter (an f² law, D42), whose brightness and decay set how fast high harmonics die (Damping) and how long the note rings (Sustain, as a T60 in seconds, converted to the loop gain per note);
   - an optional all-pass for stiffness (inharmonicity), which makes it metallic and piano-like.
 - **Body:** a small fixed set of 3 resonant peaks (about 100, 220 and 420 Hz for a guitar-like box) on the voice output, mixed by Body.
 - **Mute:** key-up drops the loop gain to a short T60 (the Release macro), like lifting a finger.
@@ -71,5 +71,4 @@ It's for arpeggios, plucked chords, picked basslines and percussive melodic line
 - **Stability:** Sustain at maximum with Damping at 0 stays finite and below 0 dBFS over 30 s (the loop gain never reaches 1).
 
 ## Open questions
-- Are the body resonances fixed, or should there be a Body size choice (guitar, ukulele, bass)?
-- Strumming (staggered note starts within a chord) belongs in the phrase or the player, not the engine. Agreed?
+- None left: the body stays a fixed guitar-like set of three peaks, and strumming stays out of the engine (D42).
