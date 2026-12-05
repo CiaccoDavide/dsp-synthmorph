@@ -11,7 +11,7 @@
 //! Velocity reaches the timbre through the Mod matrix (Velocity -> Tilt), not here.
 
 use crate::dsp::partials::{Bank, MAX_PARTIALS};
-use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx};
+use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx, SCOPE};
 use crate::note_hz;
 use crate::voice::SLOTS;
 use std::f32::consts::{LOG2_E, TAU};
@@ -179,6 +179,16 @@ impl Instrument for Prism {
     fn info(&self) -> &'static EngineInfo {
         &INFO
     }
+
+    /// 32 bars: the louder of each pair of partials, lowest first.
+    fn scope(&self, voice: usize, out: &mut [f32; SCOPE]) -> usize {
+        let b = &self.voices[voice].bank;
+        for (k, o) in out.iter_mut().take(MAX_PARTIALS / 2).enumerate() {
+            *o = b.amplitude(2 * k).max(b.amplitude(2 * k + 1));
+        }
+        MAX_PARTIALS / 2
+    }
+
 
     fn reset(&mut self, sample_rate: f32, _max_block: usize) {
         self.sample_rate = sample_rate;

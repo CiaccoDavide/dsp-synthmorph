@@ -7,6 +7,8 @@
 
 /// Macro knobs per part. An engine uses the first `info().macros.len()`.
 pub const MACROS: usize = 16;
+/// Values an engine can hand the UI for its live backdrop (D54).
+pub const SCOPE: usize = 64;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum MacroScale {
@@ -163,6 +165,13 @@ pub trait Instrument: Send {
     /// Write (not add) `l.len()` samples of `voice` into `l` and `r`, before the amp
     /// envelope and velocity. Called only while the voice sounds.
     fn render(&mut self, voice: usize, ctx: &VoiceCtx, l: &mut [f32], r: &mut [f32]);
+    /// A snapshot of `voice`'s state for the Engine card's live backdrop (D54), written
+    /// into `out`; returns how many values it wrote (0: nothing to show). Called on the
+    /// audio thread once a block, for the selected part's newest voice: it must not
+    /// allocate. Each engine documents its layout.
+    fn scope(&self, _voice: usize, _out: &mut [f32; SCOPE]) -> usize {
+        0
+    }
 }
 
 #[cfg(test)]

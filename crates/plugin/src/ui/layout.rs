@@ -408,6 +408,13 @@ fn part_cards(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
     card_chrome_skinned(ui.painter(), rect, &engine_title(part, info), accent, skin);
     gui.cards.push(("Engine", rect));
     let chips = Rect::from_min_size(rect.min + vec2(CARD_PAD, CARD_PAD + TITLE_H + 4.0), vec2(engine_w - 2.0 * CARD_PAD, 20.0));
+    acc.meters().set_scope_part(part);
+    if let Some(kind) = skin.live {
+        let mut scope = [0.0; synth_core::SCOPE];
+        let len = acc.meters().scope(&mut scope);
+        let area = Rect::from_min_max(pos2(rect.left() + CARD_PAD, chips.bottom() + 6.0), pos2(rect.right() - CARD_PAD, rect.bottom() - CARD_PAD));
+        super::live::paint(&ui.painter().with_clip_rect(area), area, kind, &scope[..len], skin.accent, egui::Id::new(("live", part)));
+    }
     let open_menu = std::mem::take(&mut gui.open_engine_menu);
     if let Some(k) = engine_picker(ui, part, engine, Rect::from_min_size(chips.min, vec2(ENGINE_PICKER_W, chips.height())), skin.accent, open_menu) {
         set_engine(acc, part, k);
@@ -752,6 +759,22 @@ pub mod tests {
             for m in kind.info().macros {
                 let w = super::super::knob::fitted_label(&ctx, m.name, room, theme::MUTED).size().x;
                 assert!(w <= room, "{} on {}: the label is {w:.0} px, the cell {room:.0}", m.name, kind.info().name);
+            }
+        }
+    }
+
+    #[test]
+    fn every_engine_choice_fits_under_its_knob() {
+        let ctx = egui::Context::default();
+        let _ = ctx.run(egui::RawInput::default(), |_| {});
+        let room = CELL - super::super::knob::VALUE_MARGIN;
+        for kind in EngineKind::ALL {
+            for m in kind.info().macros {
+                let (synth_core::MacroScale::Choice(names) | synth_core::MacroScale::Morph(names)) = m.scale else { continue };
+                for name in names {
+                    let w = super::super::knob::fitted_value(&ctx, name, room, theme::TEXT).size().x;
+                    assert!(w <= room, "{name} ({} on {}): {w:.0} px, the cell {room:.0}", m.name, kind.info().name);
+                }
             }
         }
     }

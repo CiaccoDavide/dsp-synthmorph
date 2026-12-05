@@ -5,7 +5,7 @@
 
 use assert_no_alloc::{assert_no_alloc, AllocDisabler};
 use std::sync::Arc;
-use synth_core::{Event, Msg, Settings, PARTS};
+use synth_core::{EngineKind, Event, Msg, Settings, PARTS};
 use synthmorph::{Engine, Meters};
 
 #[global_allocator]
@@ -19,8 +19,10 @@ fn the_engine_never_allocates_with_or_without_part_colours() {
     let max_block = 512;
     let mut e = Engine::new(48_000.0, max_block, Some(tx), meters.clone(), Some(rx));
     let mut s = Settings::default();
-    for p in &mut s.parts {
+    // the last engines (the ones with a live scope) on the parts
+    for (i, p) in s.parts.iter_mut().enumerate() {
         p.on = true;
+        p.engine = EngineKind::ALL[EngineKind::ALL.len() - 1 - i % EngineKind::ALL.len()];
     }
     let (mut l, mut r) = (vec![0.0; 2 * max_block], vec![0.0; 2 * max_block]);
     for block in 0..300u32 {
@@ -36,6 +38,8 @@ fn the_engine_never_allocates_with_or_without_part_colours() {
         if block % 4 == 0 {
             while columns.pop().is_ok() {}
         }
+        // the scope of each part in turn, as the UI's part choice changes
+        meters.set_scope_part(block as usize % PARTS);
         assert_no_alloc(|| e.process(&events, &mut l[..n], &mut r[..n], &s, true));
     }
     assert!((0..PARTS).any(|p| meters.voices(p) > 0));

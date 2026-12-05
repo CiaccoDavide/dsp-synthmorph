@@ -8,7 +8,7 @@
 use realfft::{RealFftPlanner, RealToComplex};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering::Relaxed};
 use std::sync::Arc;
-use synth_core::{Event, Msg, Settings, Synth, PARTS};
+use synth_core::{Event, Msg, Settings, Synth, PARTS, SCOPE};
 
 /// Rows of a spectrogram column, log-spaced from [`VIEW_MIN_HZ`] to [`VIEW_MAX_HZ`].
 pub const ROWS: usize = 160;
@@ -40,14 +40,29 @@ impl Column {
     }
 }
 
-/// Audio ↔ UI atomics: per-part voice counts, peak levels and keys down from the
-/// audio thread; the part-colours switch from the UI.
+/// Audio ↔ UI atomics: per-part voice counts, peak levels, keys down and the shown
+/// part's engine scope from the audio thread; the part-colours switch and the shown
+/// part from the UI.
 #[derive(Default)]
 pub struct Meters {
     voices: [AtomicU32; PARTS],
     peak: [AtomicU32; PARTS],
     keys: [[AtomicU64; 2]; PARTS],
     part_colours: AtomicBool,
+    scope: Scope,
+}
+
+/// The newest voice's live state on the part the UI shows (`Instrument::scope`, D54).
+struct Scope {
+    part: AtomicU32,
+    len: AtomicU32,
+    values: [AtomicU32; SCOPE],
+}
+
+impl Default for Scope {
+    fn default() -> Self {
+        Self { part: AtomicU32::new(0), len: AtomicU32::new(0), values: std::array::from_fn(|_| AtomicU32::new(0)) }
+    }
 }
 
 impl Meters {
@@ -71,6 +86,33 @@ impl Meters {
         for (word, bits) in self.keys[part].iter().zip(mask) {
             word.store(bits, Relaxed);
         }
+    }
+
+    /// Which part's engine scope the audio thread publishes (the part the UI shows).
+    pub fn set_scope_part(&self, part: usize) {
+        self.scope.part.store(part.min(PARTS - 1) as u32, Relaxed);
+    }
+
+    pub fn scope_part(&self) -> usize {
+        self.scope.part.load(Relaxed) as usize
+    }
+
+    /// Publish a scope (the audio thread, and tests). Only `values[..len]` count.
+    pub fn store_scope(&self, values: &[f32; SCOPE], len: usize) {
+        let len = len.min(SCOPE);
+        for (a, v) in self.scope.values.iter().zip(&values[..len]) {
+            a.store(v.to_bits(), Relaxed);
+        }
+        self.scope.len.store(len as u32, Relaxed);
+    }
+
+    /// Copy the latest scope into `out` and return its length (0: no live data).
+    pub fn scope(&self, out: &mut [f32; SCOPE]) -> usize {
+        let len = (self.scope.len.load(Relaxed) as usize).min(SCOPE);
+        for (o, a) in out[..len].iter_mut().zip(&self.scope.values) {
+            *o = f32::from_bits(a.load(Relaxed));
+        }
+        len
     }
 
     pub fn voices(&self, part: usize) -> usize {
@@ -206,6 +248,7 @@ pub struct Engine {
     meters: Arc<Meters>,
     ui_notes: Option<rtrb::Consumer<Msg>>,
     events: Vec<Event>,
+    scope: [f32; SCOPE],
 }
 
 impl Engine {
@@ -218,6 +261,7 @@ impl Engine {
             meters,
             ui_notes,
             events: Vec::with_capacity(MAX_EVENTS),
+            scope: [0.0; SCOPE],
         }
     }
 
@@ -250,6 +294,8 @@ impl Engine {
             self.meters.peak[part].store(self.synth.take_peak(part).to_bits(), Relaxed);
             self.meters.store_keys(part, self.synth.keys_down(part));
         }
+        let len = self.synth.scope(self.meters.scope_part(), &mut self.scope);
+        self.meters.store_scope(&self.scope, len);
         if send_columns {
             if let Some(tx) = &mut self.columns {
                 let parts = self.meters.part_colours().then_some(&self.synth);

@@ -105,6 +105,7 @@ host transport tempo (else the Tempo param) ─> Settings.tempo
   ```
   - `VoiceCtx` gives the note (fractional: glide, bend, note tuning, scale, A4 and Pitch modulation applied, so `note_hz(note)` is the frequency), the velocity (after the curve) and `played_velocity` (before it, for thresholds such as Squelch's accent), `key` (the key as played plus transpose, before glide, bend and tuning: Kit picks its drum from it, and `note - key` is the bend), `clock` (the part's sample count at the start of the call, or at the note in `start`, counted through silences, for state timed across notes), `mod_wheel`, `pressure` and `brightness` (0..1, smoothed), the part's 16 normalized macros **after modulation** (`[f32; MACROS]` by value, clamped 0..1) and the sample rate. It has no lifetime.
   - **`Instrument::finished(voice)`** (D34, built with Kit) lets an engine end a voice whose output is already silent: `Part::render_chunk` frees the slot when the amp envelope is idle **or** the engine says so, key held or not (the allocator forgets the slot, so a later note-off does nothing).
+  - **`Instrument::scope(voice, out) -> usize`** (D54) copies up to `SCOPE` (64) numbers of a voice's live state for the Engine card's backdrop; the default is 0 (none). `Part::scope` asks the newest sounding voice, `Synth::scope(part, out)` the part. Prism: 32 partial-pair levels; Glyph: the 16 row levels; Chorale: five (Hz, level) formants; Hollow: Material, then each mode's amplitude; Swarm: (cents, pan, level) per bird; Orbit: 32 normalized trail points over four note cycles (x and z for Lorenz).
   - **Decided but not yet built:** `begin_chunk(len, busy)` gives cross-voice engines a per-chunk snapshot point (D35); it lands with the first engine that needs it. So does `VoiceCtx::sustain` (D39). The part's Flat velocity curve (D38) landed with Drawbar, and `played_velocity` and `clock` with Squelch (D46).
   - **The part owns the amp envelope, velocity, level, pan, bend, glide, play mode and tuning.** An engine only makes the raw voice signal.
   - The part calls `render` in pieces of at most `part::CONTROL` (32) samples, so pitch and controllers move at control rate. An engine reading a timbre control per call should ramp it across the call (the Sine does) so it never steps.
@@ -166,7 +167,7 @@ host transport tempo (else the Tempo param) ─> Settings.tempo
     1. Raise `PP_COUNT`, which renumbers every later index. That is fine, because hosts store ids, not indices.
     2. Append the id to `ids.txt` for every part.
 - **`engine.rs`:** `Engine` wraps `Synth` for both hosts. It gathers host events and UI notes, runs the analyzer (`Column`, `ROWS = 160`, 30 Hz–18 kHz) and updates the `Meters`.
-  - `Meters` (atomics): voices, peak and keys down per part from the audio thread; `set_part_colours` from the UI. While part colours are on, the analyzer keeps a ring per part and fills `Column::part` with the loudest part per row (`NO_PART` below −90 dB).
+  - `Meters` (atomics): voices, peak and keys down per part from the audio thread; `set_part_colours` and `set_scope_part` from the UI. After each block the engine stores the shown part's `Synth::scope` (`store_scope`; the UI reads it with `scope`). While part colours are on, the analyzer keeps a ring per part and fills `Column::part` with the loudest part per row (`NO_PART` below −90 dB).
   - `tests/no_alloc.rs` (debug) runs `Engine::process` with part colours on and off, oversized blocks included.
 - **`presets.rs`:**
   - JSON holds `params` (non-macro values by id) and `macros` (per part, keyed by **engine-local macro ids**, in engine units). That way presets survive engines gaining macros.
@@ -175,7 +176,9 @@ host transport tempo (else the Tempo param) ─> Settings.tempo
   - Each loader rejects the other kind.
 - **`demo.rs`:** the MIDI phrases (`chords`, `bass`, `lead`, `arp`, `split`, `dynamics`) used by demo mode and `render_demos`. `split` plays a bass line below C4 and chords from C4 up on one channel; `dynamics` plays each chord soft, then hard (velocity layers). `tempo(name)` is each phrase's BPM, which demos pass as the host tempo.
 - **`ui/`:** these files are shared by the plugin editor and the live app, through the `ParamAccess` trait (norm, set, meters, send note).
-  - `theme.rs` and `knob.rs` come from Spectromorph. `theme::PART_COLORS` gives one accent per part.
+  - `theme.rs` and `knob.rs` come from Spectromorph. `theme::PART_COLORS` gives one accent per part. Knob labels and values shrink to fit their cell (`fitted_label`, `fitted_value`, tested for every macro name and choice).
+  - `skins.rs` (D53): one `Skin` per engine (fill, border, text colours, accent, `KnobStyle` with cap shape and per-knob cap colours, ornaments, and an optional `Live` backdrop), an exhaustive match. `layout::card_chrome_skinned` draws the Engine card in it; the other cards keep the shared look.
+  - `live.rs` (D54): one painter per `Live` kind, drawn faintly below the engine picker from `Meters::scope`. Each checks the length it gets and draws nothing on a scope it doesn't know (a block after an engine change).
   - `layout.rs`:
     - **header:** wordmark, preset bar, Panic (which also lets go of the keys the UI holds);
     - **centre:** the Spectrogram card (palettes and the **Parts** chip for part colours) and the Parts card;

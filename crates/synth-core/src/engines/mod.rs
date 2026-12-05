@@ -149,4 +149,24 @@ impl EngineBank {
             EngineKind::Orbit => &mut self.orbit,
         }
     }
+
+    /// The same, read-only (for `scope`).
+    pub fn get_ref(&self, kind: EngineKind) -> &dyn Instrument {
+        match kind {
+            EngineKind::Sine => &self.sine,
+            EngineKind::Analog => &self.analog,
+            EngineKind::Fm => &self.fm,
+            EngineKind::Pluck => &self.pluck,
+            EngineKind::Prism => &self.prism,
+            EngineKind::Glyph => &self.glyph,
+            EngineKind::Organ => &self.organ,
+            EngineKind::Acid => &self.acid,
+            EngineKind::Chorale => &self.chorale,
+            EngineKind::Epiano => &self.epiano,
+            EngineKind::Drums => &self.drums,
+            EngineKind::Hollow => &self.hollow,
+            EngineKind::Swarm => &self.swarm,
+            EngineKind::Orbit => &self.orbit,
+        }
+    }
 }

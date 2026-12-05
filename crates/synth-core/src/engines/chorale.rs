@@ -20,7 +20,7 @@
 
 use super::chorale_formants::{blend, morph, vowel, Vowel, VOICES, VOWELS, WORDS, WORD_NAMES};
 use crate::dsp::{blep, prewarp, soft_limit, svf::Svf};
-use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx};
+use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx, SCOPE};
 use crate::note_hz;
 use crate::voice::SLOTS;
 use std::f32::consts::{PI, TAU};
@@ -200,6 +200,17 @@ impl Instrument for Chorale {
     fn info(&self) -> &'static EngineInfo {
         &INFO
     }
+
+    /// The five formants: each one's frequency (Hz) and level, in pairs.
+    fn scope(&self, voice: usize, out: &mut [f32; SCOPE]) -> usize {
+        let v = &self.voices[voice];
+        for i in 0..5 {
+            out[2 * i] = v.g[i].atan() * self.sample_rate / std::f32::consts::PI;
+            out[2 * i + 1] = v.level[i];
+        }
+        10
+    }
+
 
     fn reset(&mut self, sample_rate: f32, _max_block: usize) {
         self.sample_rate = sample_rate;

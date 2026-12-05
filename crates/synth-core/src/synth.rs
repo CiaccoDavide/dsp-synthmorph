@@ -103,6 +103,11 @@ impl Synth {
         self.parts[part].active_voices()
     }
 
+    /// `part`'s live state for its Engine card (D54): see [`crate::Instrument::scope`].
+    pub fn scope(&self, part: usize, out: &mut [f32; crate::SCOPE]) -> usize {
+        self.parts[part].scope(out)
+    }
+
     /// What `part` added to the last block, mono ((l + r) / 2) and before the master
     /// level. Covers the whole block when it was at most `max_block` long, else its start.
     pub fn part_output(&self, part: usize) -> &[f32] {

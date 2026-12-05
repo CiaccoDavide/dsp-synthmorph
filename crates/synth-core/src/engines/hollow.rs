@@ -25,7 +25,7 @@
 use super::hollow_modes::{mode, MODES};
 use crate::dsp::svf::Svf;
 use crate::dsp::{flush, prewarp, soft_limit};
-use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx};
+use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx, SCOPE};
 use crate::note_hz;
 use crate::voice::SLOTS;
 use std::f32::consts::{PI, TAU};
@@ -112,6 +112,8 @@ struct Voice {
     air_hp: Svf,
     rng: u32,
     done: bool,
+    /// The Material at the last call (for the live backdrop's tint).
+    material: f32,
 }
 
 impl Voice {
@@ -214,6 +216,17 @@ impl Instrument for Hollow {
         &INFO
     }
 
+    /// The Material (0..1), then each mode's amplitude as heard, lowest first.
+    fn scope(&self, voice: usize, out: &mut [f32; SCOPE]) -> usize {
+        let v = &self.voices[voice];
+        out[0] = v.material;
+        for (o, &(re, im)) in out[1..=MODES].iter_mut().zip(&v.z) {
+            *o = (re * re + im * im).sqrt() * v.out;
+        }
+        MODES + 1
+    }
+
+
     fn reset(&mut self, sample_rate: f32, _max_block: usize) {
         self.sample_rate = sample_rate;
         self.voices = (0..SLOTS).map(|i| Voice { rng: 0x2545_F491 ^ (i as u32 + 1).wrapping_mul(0x9E37_79B9), done: true, ..Voice::default() }).collect();
@@ -256,6 +269,7 @@ impl Instrument for Hollow {
         let exc = exciter(ctx);
         let v = &mut self.voices[voice];
         let b = bank(ctx, sr, v.released);
+        v.material = mac(ctx, m::MATERIAL);
         let power: f32 = b.w.iter().map(|w| w * w).sum::<f32>().max(1e-6);
         // the exciter for this call
         let f0 = note_hz(ctx.note);

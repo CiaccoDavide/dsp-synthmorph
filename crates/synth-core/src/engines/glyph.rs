@@ -12,7 +12,7 @@
 
 use super::glyph_data::{of_char, GLYPHS, GLYPH_NAMES, ROWS, WORDS};
 use crate::dsp::partials::{Bank, MAX_PARTIALS};
-use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx};
+use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx, SCOPE};
 use crate::note_hz;
 use crate::voice::SLOTS;
 use std::f32::consts::TAU;
@@ -122,6 +122,14 @@ impl Instrument for Glyph {
     fn info(&self) -> &'static EngineInfo {
         &INFO
     }
+
+    /// Each pixel row's level (0..1), bottom row first.
+    fn scope(&self, voice: usize, out: &mut [f32; SCOPE]) -> usize {
+        let v = &self.voices[voice];
+        out[..ROWS].copy_from_slice(&v.level);
+        ROWS
+    }
+
 
     fn reset(&mut self, sample_rate: f32, _max_block: usize) {
         self.sample_rate = sample_rate;

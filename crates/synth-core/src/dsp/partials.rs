@@ -38,6 +38,12 @@ impl Default for Bank {
 }
 
 impl Bank {
+    /// Partial `i`'s amplitude reached at the end of the last call (left and right
+    /// averaged): for the Engine card's live backdrop.
+    pub fn amplitude(&self, i: usize) -> f32 {
+        0.5 * (self.gl[i] + self.gr[i])
+    }
+
     /// Every partial back to sine phase 0 (the sum starts at exactly 0), at these
     /// amplitudes with no ramp.
     pub fn start(&mut self, gl: &[f32; MAX_PARTIALS], gr: &[f32; MAX_PARTIALS]) {

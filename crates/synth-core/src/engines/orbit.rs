@@ -26,13 +26,16 @@
 //! - **Note start:** the state starts on one of 8 points of the attractor (chosen by
 //!   the slot), kicked by Kick × velocity in a direction seeded by the slot and key.
 
-use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx};
+use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx, SCOPE};
 use crate::note_hz;
 use crate::voice::SLOTS;
 use std::f32::consts::TAU;
 
 const SYSTEMS: &[&str] = &["Lorenz", "Rössler", "Double scroll"];
 const OUTPUTS: &[&str] = &["X", "Y", "Z", "XY", "XZ"];
+/// Points in the live backdrop's trail, spread over [`TRAIL_CYCLES`] note cycles.
+const TRAIL: usize = 32;
+const TRAIL_CYCLES: f32 = 4.0;
 /// Start points per system.
 const STARTS: usize = 8;
 /// The fewest integration steps per cycle, and the most per sample.
@@ -194,6 +197,11 @@ struct Voice {
     /// The start point it goes back to if it ever escapes.
     start: [f32; 3],
     system: usize,
+    /// The last points seen, normalized (x and y; x and z for Lorenz, its butterfly), a ring.
+    trail: [[f32; 2]; TRAIL],
+    trail_at: usize,
+    /// Samples until the next trail point.
+    trail_wait: f32,
 }
 
 #[derive(Default)]
@@ -258,6 +266,18 @@ impl Instrument for Orbit {
     fn info(&self) -> &'static EngineInfo {
         &INFO
     }
+
+    /// The trail: the last 32 points' normalized pairs (see `trail`), oldest first.
+    fn scope(&self, voice: usize, out: &mut [f32; SCOPE]) -> usize {
+        let v = &self.voices[voice];
+        for k in 0..TRAIL {
+            let [x, y] = v.trail[(v.trail_at + k) % TRAIL];
+            out[2 * k] = x;
+            out[2 * k + 1] = y;
+        }
+        2 * TRAIL
+    }
+
 
     fn reset(&mut self, sample_rate: f32, _max_block: usize) {
         self.sample_rate = sample_rate;
@@ -343,6 +363,7 @@ impl Instrument for Orbit {
         let (mut rc, mut rs) = (v.ref_c, v.ref_s);
         let (mut dcx, mut dcy) = (v.dc_x, v.dc_y);
         let [mut l1, mut l2] = v.lp;
+        let trail_step = sr * TRAIL_CYCLES / (f0 * TRAIL as f32);
         for (ol, or) in l[..n].iter_mut().zip(r[..n].iter_mut()) {
             for _ in 0..sub {
                 let mid = rc * hc - rs * hs;
@@ -361,6 +382,12 @@ impl Instrument for Orbit {
                 self.escapes += 1;
             }
             let (nx, ny, nz) = (x / size[0], y / size[1], (z - z0) / size[2]);
+            v.trail_wait -= 1.0;
+            if v.trail_wait <= 0.0 {
+                v.trail_wait += trail_step;
+                v.trail[v.trail_at] = if sys == System::Lorenz { [nx, nz] } else { [nx, ny] };
+                v.trail_at = (v.trail_at + 1) % TRAIL;
+            }
             let s = match output {
                 0 => nx,
                 1 => ny,

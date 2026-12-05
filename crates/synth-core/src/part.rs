@@ -252,6 +252,8 @@ pub struct Part {
     /// notes and silences (`VoiceCtx::clock`).
     clock: u64,
     first_block: bool,
+    /// The voice started last (its state feeds the Engine card's live backdrop).
+    newest: Option<usize>,
 }
 
 impl Part {
@@ -292,6 +294,7 @@ impl Part {
             peak: 0.0,
             clock: 0,
             first_block: true,
+            newest: None,
         }
     }
 
@@ -308,13 +311,22 @@ impl Part {
         self.pedal = false;
         self.first_block = true;
         self.clock = 0;
+        self.newest = None;
     }
 
     pub fn active_voices(&self) -> usize {
         self.alloc.live_count()
     }
 
-    /// The loudest sample since the last call, then reset (for meters).
+    /// The newest sounding voice's live state, from its engine (D54); 0 when no voice
+    /// sounds. Allocation-free.
+    pub fn scope(&self, out: &mut [f32; crate::engine::SCOPE]) -> usize {
+        match self.newest {
+            Some(v) if !self.env[v].is_idle() => self.bank.get_ref(self.kind[v]).scope(v, out),
+            _ => 0,
+        }
+    }
+
     /// The keys held down on this part (the keys pressed, before transpose), as a
     /// 128-bit mask: bit `n % 64` of word `n / 64`. Keys outside the range never count;
     /// a note held only by the pedal does not either.
@@ -326,6 +338,7 @@ impl Part {
         m
     }
 
+    /// The loudest sample since the last call, then reset (for meters).
     pub fn take_peak(&mut self) -> f32 {
         std::mem::take(&mut self.peak)
     }
@@ -464,6 +477,7 @@ impl Part {
             self.env[v].kill();
         }
         let v = a.slot;
+        self.newest = Some(v);
         self.kind[v] = p.engine;
         self.velocity[v] = p.vel_curve.apply(key.velocity);
         self.played[v] = key.velocity;

@@ -22,7 +22,7 @@
 
 use crate::dsp::blep;
 use crate::dsp::soft_limit;
-use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx};
+use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx, SCOPE};
 use crate::note_hz;
 use crate::voice::SLOTS;
 use std::f32::consts::TAU;
@@ -244,6 +244,18 @@ impl Instrument for Swarm {
     fn info(&self) -> &'static EngineInfo {
         &INFO
     }
+
+    /// Each bird as (pitch offset in cents, pan -1..1, level 0..1).
+    fn scope(&self, voice: usize, out: &mut [f32; SCOPE]) -> usize {
+        let v = &self.voices[voice];
+        for i in 0..BIRDS {
+            out[3 * i] = v.off[i];
+            out[3 * i + 1] = v.pan[i];
+            out[3 * i + 2] = v.amp[i];
+        }
+        3 * BIRDS
+    }
+
 
     fn reset(&mut self, sample_rate: f32, _max_block: usize) {
         self.sample_rate = sample_rate;

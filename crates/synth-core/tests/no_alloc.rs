@@ -26,6 +26,7 @@ fn processing_never_allocates() {
             p.voices = 1 + i * 4;
             p.macros = [1.0; MACROS];
         }
+        let mut scope = [0.0f32; synth_core::SCOPE];
         let mut events = Vec::with_capacity(256);
         // twice max_block: an oversized block must play (its part outputs are only kept up to max_block)
         let (mut l, mut r) = (vec![0.0f32; 2 * max_block], vec![0.0f32; 2 * max_block]);
@@ -119,6 +120,7 @@ fn processing_never_allocates() {
                 for part in 0..PARTS {
                     sum += synth.part_output(part).iter().sum::<f32>();
                     sum += synth.keys_down(part)[0] as f32;
+                    sum += synth.scope(part, &mut scope) as f32 + scope[0];
                 }
                 assert!(sum.is_finite());
             });

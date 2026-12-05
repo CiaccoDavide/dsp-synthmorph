@@ -18,7 +18,7 @@ pub mod smoother;
 pub mod synth;
 pub mod voice;
 
-pub use engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx, MACROS};
+pub use engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx, MACROS, SCOPE};
 pub use engines::{EngineBank, EngineKind};
 pub use event::{Ctl, Event, Expr, Msg};
 pub use part::{GlideMode, Part, PartParams, PlayMode, VelCurve, GLIDE_OFF};

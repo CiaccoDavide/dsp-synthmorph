@@ -6,6 +6,7 @@
 pub mod keyboard;
 pub mod knob;
 pub mod layout;
+pub mod live;
 pub mod fxview;
 pub mod modview;
 pub mod parts;

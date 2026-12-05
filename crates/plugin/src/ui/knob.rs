@@ -17,6 +17,8 @@ pub const DRAG_PIXELS: f32 = 180.0;
 /// The space a knob's label leaves inside its cell (knob cells touch in a row), so two
 /// neighbouring labels never meet.
 pub const LABEL_MARGIN: f32 = 4.0;
+/// The same for values (mono, centred, with no letter spacing to spill).
+pub const VALUE_MARGIN: f32 = 2.0;
 
 /// A knob's label laid out to fit `width`: at its normal size, or smaller and tighter
 /// for a long name ("Snare decay"), so neighbouring labels never run into each other.
@@ -25,6 +27,20 @@ pub fn fitted_label(ctx: &egui::Context, text: &str, width: f32, color: Color32)
     let mut galley = None;
     for (size, spacing) in SIZES {
         let g = ctx.fonts(|f| f.layout_job(theme::spaced(text, size, color, spacing)));
+        let fits = g.size().x <= width;
+        galley = Some(g);
+        if fits {
+            break;
+        }
+    }
+    galley.expect("at least one size")
+}
+
+/// A knob's value laid out to fit `width`: smaller for a long choice ("Double scroll").
+pub fn fitted_value(ctx: &egui::Context, text: &str, width: f32, color: Color32) -> std::sync::Arc<egui::Galley> {
+    let mut galley = None;
+    for size in [10.0, 9.0, 8.0, 7.0] {
+        let g = ctx.fonts(|f| f.layout_no_wrap(text.to_owned(), theme::mono(size), color));
         let fits = g.size().x <= width;
         galley = Some(g);
         if fits {
@@ -219,13 +235,8 @@ impl Knob<'_> {
         let ly = rect.top() + self.diameter + 6.0;
         painter.galley(pos2(rect.center().x - label.size().x / 2.0, ly), label, self.label_color);
         let vcol = if active { arc } else { self.value_color };
-        painter.text(
-            pos2(rect.center().x, ly + 14.0),
-            egui::Align2::CENTER_TOP,
-            self.value_text,
-            theme::mono(10.0),
-            vcol,
-        );
+        let value = fitted_value(ui.ctx(), self.value_text, self.cell_width - VALUE_MARGIN, vcol);
+        painter.galley(pos2(rect.center().x - value.size().x / 2.0, ly + 14.0), value, vcol);
 
         if active {
             ui.ctx().set_cursor_icon(egui::CursorIcon::ResizeVertical);

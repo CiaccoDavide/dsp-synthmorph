@@ -1,0 +1,244 @@
+//! The live backdrops of the new engines' Engine cards (D54): the newest voice's
+//! state, read from [`crate::engine::Meters::scope`], drawn faintly behind the knobs.
+//! One painter per [`Live`] kind. Each one checks the length it gets and draws
+//! nothing on a scope it doesn't recognise (for example for a block after an
+//! engine change, while the old engine's voice still rings).
+
+use super::skins::Live;
+use nih_plug_egui::egui::{self, pos2, Color32, Id, Pos2, Rect, Stroke};
+
+/// The backdrop's overall strength: it sits behind labels and knobs.
+const ALPHA: f32 = 0.3;
+/// Glyph's remembered picture columns.
+const HISTORY: usize = 48;
+
+/// Draw `kind` from `scope` inside `area`. `accent` is the skin's accent.
+pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: Color32, id: Id) {
+    match kind {
+        Live::Bars => bars(p, area, scope),
+        Live::Pixels => pixels(p, area, scope, accent, id),
+        Live::Formants => formants(p, area, scope, accent),
+        Live::Modes => modes(p, area, scope),
+        Live::Birds => birds(p, area, scope, accent),
+        Live::Trail => trail(p, area, scope, accent),
+    }
+}
+
+fn fade(c: Color32, a: f32) -> Color32 {
+    let a = (a * ALPHA).clamp(0.0, 1.0);
+    Color32::from_rgba_unmultiplied(c.r(), c.g(), c.b(), (a * 255.0) as u8)
+}
+
+/// Heights 0..1 for amplitudes, in dB over the loudest (a 48 dB window).
+fn relative_db(levels: &[f32], out: &mut [f32]) {
+    let top = levels.iter().fold(1e-9_f32, |m, &a| m.max(a.abs()));
+    for (o, &a) in out.iter_mut().zip(levels) {
+        let db = 20.0 * (a.abs() / top).max(1e-6).log10();
+        *o = ((db + 48.0) / 48.0).clamp(0.0, 1.0);
+    }
+}
+
+/// A hue wheel (0..1 → a saturated colour), for Prism's rainbow.
+pub fn hue(h: f32) -> Color32 {
+    let h = h.rem_euclid(1.0) * 6.0;
+    let x = 1.0 - (h % 2.0 - 1.0).abs();
+    let (r, g, b) = match h as u32 {
+        0 => (1.0, x, 0.0),
+        1 => (x, 1.0, 0.0),
+        2 => (0.0, 1.0, x),
+        3 => (0.0, x, 1.0),
+        4 => (x, 0.0, 1.0),
+        _ => (1.0, 0.0, x),
+    };
+    Color32::from_rgb((r * 255.0) as u8, (g * 255.0) as u8, (b * 255.0) as u8)
+}
+
+/// Prism: each pair of partials as a bar, lowest on the left, in rainbow order.
+fn bars(p: &egui::Painter, area: Rect, scope: &[f32]) {
+    if scope.len() != 32 {
+        return;
+    }
+    let mut h = [0.0; 32];
+    relative_db(scope, &mut h);
+    let w = area.width() / 32.0;
+    for (i, &v) in h.iter().enumerate() {
+        if v <= 0.0 {
+            continue;
+        }
+        let x = area.left() + i as f32 * w;
+        let r = Rect::from_min_max(pos2(x + 2.0, area.bottom() - v * v * area.height() * 0.7), pos2(x + w - 2.0, area.bottom()));
+        p.rect_filled(r, 1.0, fade(hue(i as f32 / 32.0 * 0.8), 0.4));
+    }
+}
+
+/// Glyph: the rows' levels as a column of lit pixels, scrolling left, so the picture
+/// the engine draws on the spectrogram also crosses the card.
+fn pixels(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32, id: Id) {
+    let rows = scope.len();
+    if rows == 0 || rows > 32 {
+        return;
+    }
+    let mut col = [0.0_f32; 32];
+    col[..rows].copy_from_slice(scope);
+    let history = p.ctx().data_mut(|d| {
+        let h = d.get_temp_mut_or_insert_with::<Vec<[f32; 32]>>(id, Vec::new);
+        h.push(col);
+        if h.len() > HISTORY {
+            h.remove(0);
+        }
+        h.clone()
+    });
+    let cell = (area.height() / rows as f32).min(area.width() / HISTORY as f32);
+    let right = area.right();
+    for (age, c) in history.iter().rev().enumerate() {
+        let x = right - (age + 1) as f32 * cell;
+        if x < area.left() {
+            break;
+        }
+        for (row, &v) in c[..rows].iter().enumerate() {
+            if v <= 0.02 {
+                continue;
+            }
+            let y = area.bottom() - (row + 1) as f32 * cell;
+            let r = Rect::from_min_size(pos2(x + 0.5, y + 0.5), egui::vec2(cell - 1.0, cell - 1.0));
+            p.rect_filled(r, 0.0, fade(accent, v.min(1.0) * (1.0 - age as f32 / HISTORY as f32)));
+        }
+    }
+}
+
+/// Chorale: the five formants (Hz, level) as one curve over a log axis, 100 Hz–5 kHz.
+fn formants(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.len() != 10 {
+        return;
+    }
+    let (lo, hi) = (100f32.ln(), 5000f32.ln());
+    let top = (0..5).fold(1e-9_f32, |m, i| m.max(scope[2 * i + 1].abs()));
+    let n = 96;
+    let mut pts = [Pos2::ZERO; 96];
+    for (k, pt) in pts.iter_mut().enumerate() {
+        let t = k as f32 / (n - 1) as f32;
+        let f = lo + t * (hi - lo);
+        let mut y = 0.0_f32;
+        for i in 0..5 {
+            let c = scope[2 * i].max(1.0).ln();
+            let d = (f - c) / 0.12;
+            y += scope[2 * i + 1].abs() / top * (-d * d).exp();
+        }
+        *pt = pos2(area.left() + t * area.width(), area.bottom() - y.min(1.0) * area.height() * 0.9);
+    }
+    p.add(egui::Shape::line(pts.to_vec(), Stroke::new(2.0_f32, fade(accent, 1.0))));
+    for i in 0..5 {
+        let t = ((scope[2 * i].max(1.0).ln() - lo) / (hi - lo)).clamp(0.0, 1.0);
+        let x = area.left() + t * area.width();
+        p.line_segment([pos2(x, area.top()), pos2(x, area.bottom())], Stroke::new(1.0_f32, fade(accent, 0.35)));
+    }
+}
+
+/// Hollow's tint along Material: wood, then glass, then metal.
+pub fn material_tint(m: f32) -> Color32 {
+    let stops = [(0.0, [196.0, 128.0, 72.0]), (0.5, [150.0, 220.0, 235.0]), (1.0, [235.0, 215.0, 150.0])];
+    let m = m.clamp(0.0, 1.0);
+    let (a, b) = if m < 0.5 { (stops[0], stops[1]) } else { (stops[1], stops[2]) };
+    let t = (m - a.0) / (b.0 - a.0);
+    let c = |k: usize| (a.1[k] + t * (b.1[k] - a.1[k])) as u8;
+    Color32::from_rgb(c(0), c(1), c(2))
+}
+
+/// Hollow: the modes' amplitudes as thin ringing bars, tinted by Material.
+fn modes(p: &egui::Painter, area: Rect, scope: &[f32]) {
+    let n = scope.len().saturating_sub(1);
+    if n == 0 || n > 63 {
+        return;
+    }
+    let tint = material_tint(scope[0]);
+    let mut h = [0.0; 63];
+    relative_db(&scope[1..], &mut h[..n]);
+    let w = area.width() / n as f32;
+    for (i, &v) in h[..n].iter().enumerate() {
+        if v <= 0.0 {
+            continue;
+        }
+        let x = area.left() + (i as f32 + 0.5) * w;
+        let half = v * area.height() * 0.5;
+        let mid = area.center().y;
+        p.line_segment([pos2(x, mid - half), pos2(x, mid + half)], Stroke::new((w * 0.35).max(1.5), fade(tint, 0.9)));
+    }
+}
+
+/// Swarm: each bird as a dot, pan across, pitch up, size by level.
+fn birds(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.is_empty() || !scope.len().is_multiple_of(3) {
+        return;
+    }
+    let n = scope.len() / 3;
+    let span = (0..n).fold(150.0_f32, |m, i| m.max(scope[3 * i].abs())) * 1.15;
+    let mid = area.center();
+    p.line_segment([pos2(area.left(), mid.y), pos2(area.right(), mid.y)], Stroke::new(1.0_f32, fade(accent, 0.25)));
+    for i in 0..n {
+        let (off, pan, amp) = (scope[3 * i], scope[3 * i + 1], scope[3 * i + 2]);
+        if amp <= 0.01 {
+            continue;
+        }
+        let at = pos2(mid.x + pan.clamp(-1.0, 1.0) * area.width() * 0.45, mid.y - off / span * area.height() * 0.5);
+        let a = amp.min(1.0);
+        p.circle_filled(at, 5.0 + 4.0 * a, fade(accent, 0.25 * a));
+        p.circle_filled(at, 1.8 + 1.5 * a, fade(Color32::WHITE, 0.6 + 0.4 * a));
+    }
+}
+
+/// Orbit: the attractor's last points as a glowing line, oldest faintest.
+fn trail(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.len() < 4 || !scope.len().is_multiple_of(2) {
+        return;
+    }
+    let n = (scope.len() / 2).min(32);
+    let c = area.center();
+    // fit the points to the area: each system (and Chaos) has its own size
+    let (mut mx, mut my) = (0.2_f32, 0.2_f32);
+    for k in 0..n {
+        mx = mx.max(scope[2 * k].abs());
+        my = my.max(scope[2 * k + 1].abs());
+    }
+    let (sx, sy) = (area.width() * 0.46 / mx, area.height() * 0.46 / my);
+    let pt = |k: usize| egui::vec2(scope[2 * k] * sx, -scope[2 * k + 1] * sy);
+    // a Catmull-Rom curve through the points, four segments between each pair
+    const SUB: usize = 4;
+    let mut prev = c + pt(0);
+    for k in 1..n {
+        let (p0, p1, p2, p3) = (pt(k.saturating_sub(2)), pt(k - 1), pt(k), pt((k + 1).min(n - 1)));
+        let a = k as f32 / n as f32;
+        for j in 1..=SUB {
+            let t = j as f32 / SUB as f32;
+            let (t2, t3) = (t * t, t * t * t);
+            let q = 0.5 * ((2.0 * p1) + (p2 - p0) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (3.0 * p1 - p0 - 3.0 * p2 + p3) * t3);
+            let next = c + q;
+            p.line_segment([prev, next], Stroke::new(1.0 + 1.5 * a, fade(accent, a)));
+            prev = next;
+        }
+    }
+    p.circle_filled(c + pt(n - 1), 3.0, fade(Color32::WHITE, 1.0));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn material_runs_from_wood_to_glass_to_metal() {
+        let wood = material_tint(0.0);
+        let glass = material_tint(0.5);
+        let metal = material_tint(1.0);
+        assert!(wood.r() > wood.b(), "wood is warm");
+        assert!(glass.b() > glass.r(), "glass is cool");
+        assert!(metal.r() > metal.b() && metal.g() > 180, "metal is bright and warm");
+    }
+
+    #[test]
+    fn heights_are_relative_to_the_loudest() {
+        let mut h = [0.0; 3];
+        relative_db(&[1.0, 0.0, 0.1], &mut h);
+        assert_eq!(h[0], 1.0);
+        assert_eq!(h[1], 0.0);
+        assert!((h[2] - 28.0 / 48.0).abs() < 1e-3);
+    }
+}
