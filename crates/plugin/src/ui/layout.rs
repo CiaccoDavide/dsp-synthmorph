@@ -4,6 +4,7 @@
 //! Card chrome, chips and knobs follow Spectromorph's look; see `theme.rs`.
 
 use super::knob::Knob;
+use super::skins::{self, Fill, Ornament, Skin};
 use super::theme::{self, alpha};
 use super::view::Palette;
 use super::{keyboard, parts, preset_bar, Gui, Page};
@@ -158,10 +159,151 @@ pub fn card_chrome(p: &egui::Painter, rect: Rect, title: &str, accent: Color32) 
 }
 
 pub fn title_row(p: &egui::Painter, r: Rect, title: &str, accent: Color32) {
+    title_row_in(p, r, title, accent, theme::TEXT);
+}
+
+fn title_row_in(p: &egui::Painter, r: Rect, title: &str, accent: Color32, text: Color32) {
     p.circle_filled(pos2(r.left() + 4.0, r.center().y), 6.0, alpha(accent, 0.2));
     p.circle_filled(pos2(r.left() + 4.0, r.center().y), 3.0, accent);
-    let t = p.layout_job(theme::spaced(title, 10.0, theme::TEXT, 2.5));
-    p.galley(pos2(r.left() + 14.0, r.center().y - t.size().y / 2.0), t, theme::TEXT);
+    let t = p.layout_job(theme::spaced(title, 10.0, text, 2.5));
+    p.galley(pos2(r.left() + 14.0, r.center().y - t.size().y / 2.0), t, text);
+}
+
+/// The Engine card's frame in its engine's skin (D53): the fill and ornaments, a thin
+/// inner edge and the title dot in the part's colour. Returns the title row.
+pub fn card_chrome_skinned(p: &egui::Painter, rect: Rect, title: &str, part_accent: Color32, skin: &Skin) -> Rect {
+    let radius = CornerRadius::same(CARD_RADIUS);
+    match skin.fill {
+        Fill::Solid(c) => {
+            p.rect_filled(rect, radius, c);
+        }
+        Fill::Gradient(top, bottom) => {
+            // rounded ends in each stop, a vertical gradient between them
+            let rr = CARD_RADIUS as f32;
+            p.rect_filled(rect, radius, bottom);
+            let cap = Rect::from_min_size(rect.min, vec2(rect.width(), rr * 2.0));
+            p.rect_filled(cap, CornerRadius { nw: CARD_RADIUS, ne: CARD_RADIUS, sw: 0, se: 0 }, top);
+            let band = Rect::from_min_max(pos2(rect.left(), rect.top() + rr), pos2(rect.right(), rect.bottom() - rr));
+            let mut mesh = egui::Mesh::default();
+            mesh.colored_vertex(band.left_top(), top);
+            mesh.colored_vertex(band.right_top(), top);
+            mesh.colored_vertex(band.left_bottom(), bottom);
+            mesh.colored_vertex(band.right_bottom(), bottom);
+            mesh.add_triangle(0, 1, 2);
+            mesh.add_triangle(1, 3, 2);
+            p.add(egui::Shape::mesh(mesh));
+        }
+    }
+    let inner = p.with_clip_rect(rect.shrink(1.0));
+    for o in skin.ornaments {
+        ornament(&inner, rect, o);
+    }
+    p.rect_stroke(rect, radius, Stroke::new(1.0_f32, skin.border), StrokeKind::Inside);
+    p.rect_stroke(rect.shrink(1.0), CornerRadius::same(CARD_RADIUS - 1), Stroke::new(1.0_f32, alpha(part_accent, 0.45)), StrokeKind::Inside);
+    let row = Rect::from_min_size(rect.min + vec2(CARD_PAD, CARD_PAD - 2.0), vec2(rect.width() - 2.0 * CARD_PAD, TITLE_H));
+    title_row_in(p, row, title, part_accent, skin.title);
+    row
+}
+
+/// A small deterministic hash, for ornaments that scatter (grain, stars).
+fn scatter(i: u32) -> f32 {
+    let mut x = i.wrapping_mul(0x9E37_79B9) ^ 0x85EB_CA6B;
+    x ^= x >> 15;
+    x = x.wrapping_mul(0x2C1B_3C6D);
+    x ^= x >> 12;
+    (x & 0xFFFF) as f32 / 65535.0
+}
+
+fn ornament(p: &egui::Painter, rect: Rect, o: &Ornament) {
+    match *o {
+        Ornament::WoodCheeks => {
+            for x in [rect.left(), rect.right() - 7.0] {
+                let r = Rect::from_min_size(pos2(x, rect.top()), vec2(7.0, rect.height()));
+                p.rect_filled(r, 0.0, Color32::from_rgb(0x5a, 0x3a, 0x22));
+                for k in 0..6 {
+                    let gx = r.left() + 1.0 + k as f32 * 1.0;
+                    p.line_segment([pos2(gx, r.top()), pos2(gx + 0.5, r.bottom())], Stroke::new(0.6_f32, alpha(Color32::from_rgb(0x2e, 0x1c, 0x10), 0.35 + 0.3 * scatter(k))));
+                }
+            }
+        }
+        Ornament::Screws => {
+            for (x, y) in [(7.0, 7.0), (rect.width() - 7.0, 7.0), (7.0, rect.height() - 7.0), (rect.width() - 7.0, rect.height() - 7.0)] {
+                let c = rect.min + vec2(x, y);
+                p.circle_filled(c, 2.6, Color32::from_gray(0x70));
+                p.circle_stroke(c, 2.6, Stroke::new(0.6_f32, alpha(Color32::BLACK, 0.5)));
+                p.line_segment([c - vec2(1.7, 1.0), c + vec2(1.7, 1.0)], Stroke::new(0.8_f32, Color32::from_gray(0x30)));
+            }
+        }
+        Ornament::Stripe { color, y, h } => {
+            let top = if y >= 0.0 { rect.top() + y } else { rect.bottom() + y - h };
+            p.rect_filled(Rect::from_min_size(pos2(rect.left() + CARD_PAD, top), vec2(rect.width() - 2.0 * CARD_PAD, h)), 0.0, color);
+        }
+        Ornament::Grain(color) => {
+            let mut y = rect.top() + 2.0;
+            let mut i = 0;
+            while y < rect.bottom() {
+                p.line_segment([pos2(rect.left(), y), pos2(rect.right(), y + 0.5)], Stroke::new(0.7_f32, alpha(color, 0.25 + 0.35 * scatter(i))));
+                y += 2.0 + 3.0 * scatter(i + 977);
+                i += 1;
+            }
+        }
+        Ornament::Tolex => {
+            let step = 4.0;
+            let mut x = rect.left() - rect.height();
+            while x < rect.right() {
+                p.line_segment([pos2(x, rect.bottom()), pos2(x + rect.height(), rect.top())], Stroke::new(0.5_f32, alpha(Color32::WHITE, 0.025)));
+                p.line_segment([pos2(x, rect.top()), pos2(x + rect.height(), rect.bottom())], Stroke::new(0.5_f32, alpha(Color32::BLACK, 0.25)));
+                x += step;
+            }
+        }
+        Ornament::Grid(color) => {
+            let step = 6.0;
+            let mut x = rect.left();
+            while x < rect.right() {
+                p.line_segment([pos2(x, rect.top()), pos2(x, rect.bottom())], Stroke::new(1.0_f32, color));
+                x += step;
+            }
+            let mut y = rect.top();
+            while y < rect.bottom() {
+                p.line_segment([pos2(rect.left(), y), pos2(rect.right(), y)], Stroke::new(1.0_f32, color));
+                y += step;
+            }
+        }
+        Ornament::Scanlines => {
+            let mut y = rect.top();
+            while y < rect.bottom() {
+                p.line_segment([pos2(rect.left(), y), pos2(rect.right(), y)], Stroke::new(1.0_f32, alpha(Color32::BLACK, 0.18)));
+                y += 3.0;
+            }
+        }
+        Ornament::Stars => {
+            // few and faint, so they never compete with a label
+            for i in 0..40u32 {
+                let pos = rect.min + vec2(scatter(i) * rect.width(), scatter(i + 501) * rect.height());
+                let b = scatter(i + 1009);
+                p.circle_filled(pos, 0.4 + 0.6 * b, alpha(Color32::WHITE, 0.05 + 0.18 * b * b));
+            }
+        }
+        Ornament::SoundHole(color) => {
+            // beside the engine picker, at the card's top right
+            let c = pos2(rect.right() - CARD_PAD - 22.0, rect.top() + CARD_PAD + TITLE_H + 6.0);
+            p.circle_filled(c, 15.0, alpha(color, 0.85));
+            for (rad, w) in [(17.5, 1.2_f32), (19.5, 0.8), (21.5, 1.6), (23.5, 0.6)] {
+                p.circle_stroke(c, rad, Stroke::new(w, alpha(color, 0.6)));
+            }
+        }
+        Ornament::Rainbow => {
+            let y = rect.top() + CARD_PAD + TITLE_H - 1.0;
+            let (x0, x1) = (rect.left() + CARD_PAD, rect.right() - CARD_PAD);
+            let n = 48;
+            for k in 0..n {
+                let t = k as f32 / n as f32;
+                let col = egui::ecolor::Hsva::new(t * 0.85, 0.75, 1.0, 0.7);
+                let a = x0 + (x1 - x0) * t;
+                p.line_segment([pos2(a, y), pos2(a + (x1 - x0) / n as f32, y)], Stroke::new(1.5_f32, Color32::from(col)));
+            }
+        }
+    }
 }
 
 fn spectrogram_card(ui: &mut egui::Ui, gui: &mut Gui, rect: Rect) {
@@ -262,15 +404,16 @@ fn part_cards(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
     }
     // engine: the engine choice, then its macros
     let rect = next(engine_w);
-    card_chrome(ui.painter(), rect, &engine_title(part, info), accent);
+    let skin = skins::skin(engine);
+    card_chrome_skinned(ui.painter(), rect, &engine_title(part, info), accent, skin);
     gui.cards.push(("Engine", rect));
     let chips = Rect::from_min_size(rect.min + vec2(CARD_PAD, CARD_PAD + TITLE_H + 4.0), vec2(engine_w - 2.0 * CARD_PAD, 20.0));
     let open_menu = std::mem::take(&mut gui.open_engine_menu);
-    if let Some(k) = engine_picker(ui, part, engine, Rect::from_min_size(chips.min, vec2(ENGINE_PICKER_W, chips.height())), accent, open_menu) {
+    if let Some(k) = engine_picker(ui, part, engine, Rect::from_min_size(chips.min, vec2(ENGINE_PICKER_W, chips.height())), skin.accent, open_menu) {
         set_engine(acc, part, k);
     }
     if n_macros == 0 {
-        ui.painter().text(pos2(rect.left() + CARD_PAD, chips.bottom() + 14.0), egui::Align2::LEFT_CENTER, "No controls", egui::FontId::proportional(10.0), theme::DIM);
+        ui.painter().text(pos2(rect.left() + CARD_PAD, chips.bottom() + 14.0), egui::Align2::LEFT_CENTER, "No controls", egui::FontId::proportional(10.0), skin.value);
     }
     for r in 0..macro_rows {
         let top = chips.bottom() + 6.0 + r as f32 * row_h;
@@ -280,7 +423,7 @@ fn part_cards(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
             for (m, spec) in info.macros.iter().enumerate().take(((r + 1) * MACROS_PER_ROW).min(n_macros)).skip(r * MACROS_PER_ROW) {
                 let i = specs::index(P::Macro(part, m));
                 let text = spec.format(spec.map(acc.norm(i)));
-                knob_raw(ui, acc, i, spec.name, &text, spec.default_norm(), accent, spec.blurb);
+                knob_skinned(ui, acc, i, spec.name, &text, spec.default_norm(), skin, m, spec.blurb);
             }
         });
     }
@@ -407,9 +550,32 @@ pub fn card_width(knobs: usize) -> f32 {
 /// A knob wired to parameter `i`, with a tooltip.
 #[allow(clippy::too_many_arguments)]
 pub fn knob_raw(ui: &mut egui::Ui, acc: &impl ParamAccess, i: usize, label: &str, text: &str, default: f32, accent: Color32, tip: &str) {
+    let skin = Skin { accent, ..skins::DEFAULT };
+    knob_skinned(ui, acc, i, label, text, default, &skin, usize::MAX, tip);
+}
+
+/// A knob in an engine's skin; `cap` picks the skin's per-knob cap colour (the macro's
+/// index on the Engine card).
+#[allow(clippy::too_many_arguments)]
+pub fn knob_skinned(ui: &mut egui::Ui, acc: &impl ParamAccess, i: usize, label: &str, text: &str, default: f32, skin: &Skin, cap: usize, tip: &str) {
     let s = &specs()[i];
     let center = (s.min < 0.0 && s.max > 0.0).then(|| specs::to_norm(s, 0.0));
-    let ev = Knob { norm: acc.norm(i), default, center, label, value_text: text, accent, diameter: KNOB, cell_width: CELL, tip }.show(ui);
+    let ev = Knob {
+        norm: acc.norm(i),
+        default,
+        center,
+        label,
+        value_text: text,
+        accent: skin.accent,
+        diameter: KNOB,
+        cell_width: CELL,
+        tip,
+        style: &skin.knob,
+        cap: skin.knob.cap_color(cap),
+        label_color: skin.label,
+        value_color: skin.value,
+    }
+    .show(ui);
     if ev.started {
         acc.begin(i);
     }
@@ -543,6 +709,25 @@ pub mod tests {
     }
 
     #[test]
+    fn every_engine_card_draws_in_its_skin() {
+        let ctx = egui::Context::default();
+        let screen = || egui::RawInput { screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(crate::EDITOR_SIZE.0 as f32, crate::EDITOR_SIZE.1 as f32))), ..Default::default() };
+        for kind in EngineKind::ALL {
+            let acc = Fake::default();
+            set_engine(&acc, 0, kind);
+            let mut gui = Gui::with_presets(crate::presets::PresetBank::with_dir(None));
+            let _ = ctx.run(screen(), |ctx| draw(ctx, &acc, &mut gui, None));
+            let out = ctx.run(screen(), |ctx| draw(ctx, &acc, &mut gui, None));
+            let engine = gui.card_rects().into_iter().find(|c| c.0 == "Engine").unwrap().1;
+            assert!(engine.right() <= crate::EDITOR_SIZE.0 as f32 + 0.5, "{}: the Engine card overflows", kind.info().name);
+            // the skin's fill is painted somewhere in the frame
+            let fill = super::skins::skin(kind).fill.stops()[0];
+            let painted = format!("{:?}", out.shapes).contains(&format!("{fill:?}"));
+            assert!(painted, "{}: its card fill isn't drawn", kind.info().name);
+        }
+    }
+
+    #[test]
     fn every_card_title_fits_inside_its_card() {
         let acc = Fake::default();
         let mut gui = Gui::with_presets(crate::presets::PresetBank::with_dir(None));
@@ -565,7 +750,7 @@ pub mod tests {
         let room = CELL - super::super::knob::LABEL_MARGIN;
         for kind in EngineKind::ALL {
             for m in kind.info().macros {
-                let w = super::super::knob::fitted_label(&ctx, m.name, room).size().x;
+                let w = super::super::knob::fitted_label(&ctx, m.name, room, theme::MUTED).size().x;
                 assert!(w <= room, "{} on {}: the label is {w:.0} px, the cell {room:.0}", m.name, kind.info().name);
             }
         }

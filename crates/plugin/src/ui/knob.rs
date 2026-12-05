@@ -4,6 +4,7 @@
 //! Interaction: drag vertically to turn (Shift for fine control), double-click
 //! to reset, scroll to nudge.
 
+use super::skins::{pointer_on, Cap, KnobStyle};
 use super::theme::{self, alpha};
 use nih_plug_egui::egui::{self, pos2, vec2, Color32, Pos2, Sense, Shape, Stroke};
 use std::f32::consts::PI;
@@ -19,11 +20,11 @@ pub const LABEL_MARGIN: f32 = 4.0;
 
 /// A knob's label laid out to fit `width`: at its normal size, or smaller and tighter
 /// for a long name ("Snare decay"), so neighbouring labels never run into each other.
-pub fn fitted_label(ctx: &egui::Context, text: &str, width: f32) -> std::sync::Arc<egui::Galley> {
+pub fn fitted_label(ctx: &egui::Context, text: &str, width: f32, color: Color32) -> std::sync::Arc<egui::Galley> {
     const SIZES: [(f32, f32); 4] = [(9.5, 0.8), (8.5, 0.5), (7.5, 0.3), (7.0, 0.0)];
     let mut galley = None;
     for (size, spacing) in SIZES {
-        let g = ctx.fonts(|f| f.layout_job(theme::spaced(text, size, theme::MUTED, spacing)));
+        let g = ctx.fonts(|f| f.layout_job(theme::spaced(text, size, color, spacing)));
         let fits = g.size().x <= width;
         galley = Some(g);
         if fits {
@@ -55,6 +56,12 @@ pub struct Knob<'a> {
     pub cell_width: f32,
     /// Tooltip text (none when empty).
     pub tip: &'a str,
+    /// The cap's shape and colours (the engine's skin, or the shared look).
+    pub style: &'a KnobStyle,
+    /// This knob's cap colour (from the style's per-knob caps, or its body).
+    pub cap: Color32,
+    pub label_color: Color32,
+    pub value_color: Color32,
 }
 
 /// Angle on screen for a normalized value.
@@ -120,37 +127,98 @@ impl Knob<'_> {
         let c = pos2(rect.center().x, rect.top() + self.diameter / 2.0 + 2.0);
         let r = self.diameter / 2.0;
 
-        // body: a soft drop shadow, a rim and a slightly lit face
-        painter.circle_filled(c + vec2(0.0, 2.0), r * 0.80, alpha(Color32::BLACK, 0.5));
-        painter.circle_filled(c, r * 0.78, theme::KNOB_RIM);
-        painter.circle_filled(c, r * 0.72, theme::KNOB_BODY);
-        painter.circle_filled(c - vec2(0.0, r * 0.12), r * 0.52, alpha(Color32::WHITE, 0.025));
+        let st = self.style;
+        let to = angle(shown);
+        let dir = vec2(to.cos(), to.sin());
+        let pointer = pointer_on(self.cap, st.pointer);
+        let arc = if st.arc_from_cap { self.cap } else { self.accent };
+        // body
+        match st.cap {
+            Cap::Round => {
+                painter.circle_filled(c + vec2(0.0, 2.0), r * 0.80, alpha(Color32::BLACK, 0.5));
+                painter.circle_filled(c, r * 0.78, st.rim);
+                painter.circle_filled(c, r * 0.72, self.cap);
+                painter.circle_filled(c - vec2(0.0, r * 0.12), r * 0.52, alpha(Color32::WHITE, 0.025));
+            }
+            Cap::Skirted => {
+                // a wide skirt with ticks, a small cap on top
+                painter.circle_filled(c + vec2(0.0, 2.0), r * 0.84, alpha(Color32::BLACK, 0.55));
+                painter.circle_filled(c, r * 0.82, st.rim);
+                for k in 0..11 {
+                    let a = START + SWEEP * k as f32 / 10.0;
+                    let d = vec2(a.cos(), a.sin());
+                    painter.line_segment([c + d * r * 0.66, c + d * r * 0.80], Stroke::new(1.0_f32, alpha(st.pointer, 0.35)));
+                }
+                painter.circle_filled(c, r * 0.56, self.cap);
+                painter.circle_filled(c - vec2(0.0, r * 0.1), r * 0.40, alpha(Color32::WHITE, 0.04));
+            }
+            Cap::Chicken => {
+                painter.circle_filled(c + vec2(0.0, 2.0), r * 0.80, alpha(Color32::BLACK, 0.45));
+                painter.circle_filled(c, r * 0.76, st.rim);
+                // a pointed head along the value direction
+                let side = vec2(-dir.y, dir.x);
+                let head = vec![c + dir * r * 0.70, c + side * r * 0.30 - dir * r * 0.10, c - dir * r * 0.55 + side * r * 0.16, c - dir * r * 0.55 - side * r * 0.16, c - side * r * 0.30 - dir * r * 0.10];
+                painter.add(Shape::convex_polygon(head, self.cap, Stroke::new(1.0_f32, alpha(Color32::BLACK, 0.35))));
+            }
+            Cap::Flat => {
+                let half = vec2(r * 0.62, r * 0.62);
+                painter.rect_filled(egui::Rect::from_center_size(c + vec2(0.0, 2.0), half * 2.0 + vec2(2.0, 2.0)), 3.0, alpha(Color32::BLACK, 0.5));
+                painter.rect_filled(egui::Rect::from_center_size(c, half * 2.0 + vec2(2.0, 2.0)), 3.0, st.rim);
+                painter.rect_filled(egui::Rect::from_center_size(c, half * 2.0), 2.0, self.cap);
+            }
+            Cap::Ring => {
+                painter.circle_stroke(c, r * 0.62, Stroke::new(1.5_f32, alpha(self.cap, 0.55)));
+                painter.circle_filled(c, r * 0.56, alpha(st.body, 0.85));
+            }
+            Cap::Pixel => {
+                let px = (r * 0.18).max(2.0);
+                let half = (r * 0.62 / px).round() * px;
+                painter.rect_filled(egui::Rect::from_center_size(c, vec2(2.0 * half + px, 2.0 * half + px)), 0.0, st.rim);
+                painter.rect_filled(egui::Rect::from_center_size(c, vec2(2.0 * half, 2.0 * half)), 0.0, self.cap);
+            }
+        }
 
         // track
-        painter.add(Shape::line(arc_points(c, r, START, START + SWEEP), Stroke::new(3.0_f32, theme::TRACK)));
+        painter.add(Shape::line(arc_points(c, r, START, START + SWEEP), Stroke::new(3.0_f32, st.track)));
 
         // value arc, drawn over a soft wide glow
         let from = angle(self.center.unwrap_or(0.0));
-        let to = angle(shown);
         if (to - from).abs() > 1e-3 {
             let glow = if active { 0.28 } else { 0.16 };
-            painter.add(Shape::line(arc_points(c, r, from, to), Stroke::new(9.0_f32, alpha(self.accent, glow * 0.5))));
-            painter.add(Shape::line(arc_points(c, r, from, to), Stroke::new(5.0_f32, alpha(self.accent, glow))));
-            painter.add(Shape::line(arc_points(c, r, from, to), Stroke::new(2.5_f32, self.accent)));
+            painter.add(Shape::line(arc_points(c, r, from, to), Stroke::new(9.0_f32, alpha(arc, glow * 0.5))));
+            painter.add(Shape::line(arc_points(c, r, from, to), Stroke::new(5.0_f32, alpha(arc, glow))));
+            painter.add(Shape::line(arc_points(c, r, from, to), Stroke::new(2.5_f32, arc)));
         }
-        let tip = c + vec2(to.cos(), to.sin()) * r;
-        painter.circle_filled(tip, 3.2, self.accent);
-        painter.circle_filled(tip, 6.0, alpha(self.accent, 0.18));
+        let tip = c + dir * r;
+        painter.circle_filled(tip, 3.2, arc);
+        painter.circle_filled(tip, 6.0, alpha(arc, 0.18));
 
         // pointer
-        let dir = vec2(to.cos(), to.sin());
-        painter.line_segment([c + dir * r * 0.22, c + dir * r * 0.62], Stroke::new(2.0_f32, theme::TEXT));
+        match st.cap {
+            Cap::Chicken => {}
+            Cap::Skirted => {
+                painter.line_segment([c + dir * r * 0.10, c + dir * r * 0.78], Stroke::new(2.0_f32, pointer));
+            }
+            Cap::Pixel => {
+                let px = (r * 0.18).max(2.0);
+                for k in 1..4 {
+                    let p = c + dir * (k as f32 * px * 1.1);
+                    painter.rect_filled(egui::Rect::from_center_size(pos2(p.x.round(), p.y.round()), vec2(px, px)), 0.0, pointer);
+                }
+            }
+            Cap::Ring => {
+                painter.circle_filled(c + dir * r * 0.40, 2.6, pointer);
+            }
+            Cap::Round | Cap::Flat => {
+                painter.line_segment([c + dir * r * 0.22, c + dir * r * 0.62], Stroke::new(2.0_f32, pointer));
+            }
+        }
 
         // label, then value
-        let label = fitted_label(ui.ctx(), self.label, self.cell_width - LABEL_MARGIN);
+        let label = fitted_label(ui.ctx(), self.label, self.cell_width - LABEL_MARGIN, self.label_color);
         let ly = rect.top() + self.diameter + 6.0;
-        painter.galley(pos2(rect.center().x - label.size().x / 2.0, ly), label, theme::MUTED);
-        let vcol = if active { self.accent } else { theme::DIM };
+        painter.galley(pos2(rect.center().x - label.size().x / 2.0, ly), label, self.label_color);
+        let vcol = if active { arc } else { self.value_color };
         painter.text(
             pos2(rect.center().x, ly + 14.0),
             egui::Align2::CENTER_TOP,

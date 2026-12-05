@@ -10,6 +10,7 @@ pub mod fxview;
 pub mod modview;
 pub mod parts;
 pub mod preset_bar;
+pub mod skins;
 pub mod theme;
 pub mod view;
 

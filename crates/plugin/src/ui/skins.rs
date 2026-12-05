@@ -1,0 +1,425 @@
+//! Every engine's own look on its Engine card (D53): the card's fill, ornaments, text
+//! colours, knob style and, for the new ideas, a live backdrop (D54). The classic
+//! designs recall the instruments they are in the spirit of (colours, materials, knob
+//! caps) with no names, logos or copied panels; the new ideas are fictional.
+//!
+//! Only the Engine card is skinned: the spectrogram, Parts and the other cards keep the
+//! shared theme, and the card keeps the part's colour in its title dot and a thin edge.
+
+use super::theme;
+use nih_plug_egui::egui::Color32;
+use synth_core::EngineKind;
+
+const fn rgb(hex: u32) -> Color32 {
+    Color32::from_rgb((hex >> 16) as u8, (hex >> 8) as u8, hex as u8)
+}
+
+/// The card's background.
+#[derive(Clone, Copy, Debug)]
+pub enum Fill {
+    Solid(Color32),
+    /// Top to bottom.
+    Gradient(Color32, Color32),
+}
+
+impl Fill {
+    /// Both ends (the same colour twice for a solid fill).
+    pub fn stops(self) -> [Color32; 2] {
+        match self {
+            Fill::Solid(c) => [c, c],
+            Fill::Gradient(a, b) => [a, b],
+        }
+    }
+}
+
+/// The shape of a knob's cap.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cap {
+    /// The shared look: a lit round face.
+    Round,
+    /// A wide skirt with ticks round a small cap (70s monosynths).
+    Skirted,
+    /// A pointed "chicken-head" over a round skirt (amps, old radios).
+    Chicken,
+    /// A flat, squared cap (80s digital).
+    Flat,
+    /// No body: a glowing ring and a dot.
+    Ring,
+    /// A square, pixel-drawn cap.
+    Pixel,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct KnobStyle {
+    pub cap: Cap,
+    pub body: Color32,
+    pub rim: Color32,
+    pub pointer: Color32,
+    pub track: Color32,
+    /// Cap colours by macro index (drawbars, drum-machine rows); empty for `body`.
+    pub caps: &'static [Color32],
+    /// The value arc takes the knob's cap colour instead of the skin's accent.
+    pub arc_from_cap: bool,
+}
+
+impl KnobStyle {
+    /// The cap colour of macro `i`.
+    pub fn cap_color(&self, i: usize) -> Color32 {
+        self.caps.get(i).copied().unwrap_or(self.body)
+    }
+}
+
+/// Decoration drawn on the card, under the knobs.
+#[derive(Clone, Copy, Debug)]
+pub enum Ornament {
+    /// Wooden end cheeks on both sides.
+    WoodCheeks,
+    /// A screw in each corner.
+    Screws,
+    /// A band across the card, `y` px from the top (negative: from the bottom).
+    Stripe { color: Color32, y: f32, h: f32 },
+    /// Faint horizontal grain (wood, brushed metal).
+    Grain(Color32),
+    /// A fine crosshatch (tolex).
+    Tolex,
+    /// A pixel grid.
+    Grid(Color32),
+    /// Faint horizontal scanlines.
+    Scanlines,
+    /// A scatter of tiny stars.
+    Stars,
+    /// A rosette of rings beside the engine picker (a guitar's sound hole).
+    SoundHole(Color32),
+    /// A thin spectrum line under the title.
+    Rainbow,
+}
+
+/// A live backdrop drawn from the engine's state (D54).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Live {
+    /// Partial levels as spectral bars (Prism).
+    Bars,
+    /// The picture column lighting a pixel grid (Glyph).
+    Pixels,
+    /// The formant peaks as a curve (Chorale).
+    Formants,
+    /// Mode energies as ringing bars, tinted by material (Hollow).
+    Modes,
+    /// Birds as dots in pitch × pan (Swarm).
+    Birds,
+    /// The attractor's trail (Orbit).
+    Trail,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct Skin {
+    pub fill: Fill,
+    pub border: Color32,
+    pub title: Color32,
+    pub label: Color32,
+    pub value: Color32,
+    /// The knob arcs and highlights.
+    pub accent: Color32,
+    pub knob: KnobStyle,
+    pub ornaments: &'static [Ornament],
+    pub live: Option<Live>,
+}
+
+/// The shared look (Sine, and anything shown without an engine).
+pub const DEFAULT: Skin = Skin {
+    fill: Fill::Solid(theme::CARD),
+    border: theme::CARD_BORDER,
+    title: theme::TEXT,
+    label: theme::MUTED,
+    value: theme::DIM,
+    accent: theme::VIOLET,
+    knob: KnobStyle { cap: Cap::Round, body: theme::KNOB_BODY, rim: theme::KNOB_RIM, pointer: theme::TEXT, track: theme::TRACK, caps: &[], arc_from_cap: false },
+    ornaments: &[],
+    live: None,
+};
+
+/// Analog: a 70s monosynth. Black panel, a white legend line, skirted knobs, orange.
+const ANALOG: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x1e1e20), rgb(0x111112)),
+    border: rgb(0x3a3a3d),
+    title: rgb(0xf2f2f2),
+    label: rgb(0xdcdcdc),
+    value: rgb(0x8a8a8a),
+    accent: rgb(0xff8a2a),
+    knob: KnobStyle { cap: Cap::Skirted, body: rgb(0x141414), rim: rgb(0x2f2f31), pointer: rgb(0xf2f2f2), track: rgb(0x2a2a2c), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Stripe { color: rgb(0xe8e8e8), y: 27.0, h: 1.5 }, Ornament::Screws],
+    live: None,
+};
+
+/// Opal: 80s digital FM. Warm charcoal membrane, flat caps, thin coloured stripes and a
+/// green, display-like value.
+const OPAL: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x2c2823), rgb(0x1f1c19)),
+    border: rgb(0x433d35),
+    title: rgb(0xece5d6),
+    label: rgb(0xcfc7b6),
+    value: rgb(0x6fd99a),
+    accent: rgb(0x5fd3a5),
+    knob: KnobStyle { cap: Cap::Flat, body: rgb(0x3b362f), rim: rgb(0x4d463d), pointer: rgb(0xece5d6), track: rgb(0x3a352e), caps: &[], arc_from_cap: false },
+    ornaments: &[
+        Ornament::Stripe { color: rgb(0x9a3344), y: 27.0, h: 2.0 },
+        Ornament::Stripe { color: rgb(0x2f8f86), y: 30.0, h: 2.0 },
+        Ornament::Stripe { color: rgb(0xb79a3c), y: 33.0, h: 2.0 },
+    ],
+    live: None,
+};
+
+/// Squelch: a small silver bassline box. A light brushed panel, dark legends, small
+/// black knobs, red.
+const SQUELCH: Skin = Skin {
+    fill: Fill::Gradient(rgb(0xcfd2d7), rgb(0xa8acb3)),
+    border: rgb(0x8a8e95),
+    title: rgb(0x1e1f22),
+    label: rgb(0x26272b),
+    value: rgb(0x4a4c52),
+    accent: rgb(0xd8342c),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x161616), rim: rgb(0x2c2c2e), pointer: rgb(0xf0f0f0), track: rgb(0x8d9198), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grain(rgb(0xbfc3c9)), Ornament::Screws],
+    live: None,
+};
+
+const DB_BROWN: Color32 = rgb(0x7a4a26);
+const DB_WHITE: Color32 = rgb(0xece4d2);
+const DB_BLACK: Color32 = rgb(0x1a1a1a);
+const DB_GREY: Color32 = rgb(0x3a3430);
+
+/// Drawbar: a tonewheel organ. Wood cheeks, a cream line, and caps coloured like
+/// drawbars by footage (brown subharmonics, white octaves, black the rest).
+const DRAWBAR: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x2a1d14), rgb(0x18110b)),
+    border: rgb(0x4a3424),
+    title: rgb(0xf0e4c8),
+    label: rgb(0xe6d8ba),
+    value: rgb(0xa8967a),
+    accent: rgb(0xf0b04a),
+    knob: KnobStyle {
+        cap: Cap::Round,
+        body: DB_GREY,
+        rim: rgb(0x4a3e34),
+        pointer: rgb(0xf0e4c8),
+        track: rgb(0x3a2a1e),
+        caps: &[DB_BROWN, DB_BROWN, DB_WHITE, DB_WHITE, DB_BLACK, DB_WHITE, DB_BLACK, DB_BLACK, DB_WHITE],
+        arc_from_cap: false,
+    },
+    ornaments: &[Ornament::WoodCheeks, Ornament::Stripe { color: rgb(0xe8dcc0), y: 27.0, h: 1.5 }],
+    live: None,
+};
+
+/// Tine: a 70s electric piano. Black tolex, a brushed aluminium strip, red.
+const TINE: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x171717), rgb(0x0e0e0e)),
+    border: rgb(0x343434),
+    title: rgb(0xeeeeee),
+    label: rgb(0xd2d2d2),
+    value: rgb(0x8c8c8c),
+    accent: rgb(0xe0393e),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x121212), rim: rgb(0x3a3a3a), pointer: rgb(0xeeeeee), track: rgb(0x2c2c2c), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Tolex, Ornament::Stripe { color: rgb(0xb4b8be), y: -10.0, h: 5.0 }],
+    live: None,
+};
+
+/// Strand: a plucked string. Spruce, cream chicken-heads, a rosette.
+const STRAND: Skin = Skin {
+    fill: Fill::Gradient(rgb(0xdcbb84), rgb(0xb98f50)),
+    border: rgb(0x8a6636),
+    title: rgb(0x2a1c0b),
+    label: rgb(0x34240f),
+    value: rgb(0x5a4222),
+    accent: rgb(0x7a3410),
+    knob: KnobStyle { cap: Cap::Chicken, body: rgb(0xf1e6cc), rim: rgb(0x6e4e26), pointer: rgb(0x2a1c0b), track: rgb(0xa47c45), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grain(rgb(0xc9a368)), Ornament::SoundHole(rgb(0x3a2410))],
+    live: None,
+};
+
+const KIT_RED: Color32 = rgb(0xd93a2b);
+const KIT_ORANGE: Color32 = rgb(0xf08a24);
+const KIT_YELLOW: Color32 = rgb(0xf2cf3a);
+const KIT_CREAM: Color32 = rgb(0xece3cc);
+
+/// Kit: an analog drum machine. Dark grey, caps in warm rows (red, orange, yellow,
+/// cream) along the knobs.
+const KIT: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x2b2b2d), rgb(0x1d1d1f)),
+    border: rgb(0x46464a),
+    title: rgb(0xf0f0f0),
+    label: rgb(0xe2e2e2),
+    value: rgb(0x9c9c9c),
+    accent: rgb(0xf08a24),
+    knob: KnobStyle {
+        cap: Cap::Round,
+        body: rgb(0x202022),
+        rim: rgb(0x3c3c40),
+        pointer: rgb(0x111111),
+        track: rgb(0x3a3a3e),
+        caps: &[
+            KIT_RED, KIT_RED, KIT_RED, KIT_RED, KIT_ORANGE, KIT_ORANGE, KIT_ORANGE, KIT_ORANGE,
+            KIT_YELLOW, KIT_YELLOW, KIT_YELLOW, KIT_YELLOW, KIT_CREAM, KIT_CREAM, KIT_CREAM, KIT_CREAM,
+        ],
+        arc_from_cap: true,
+    },
+    ornaments: &[Ornament::Screws],
+    live: None,
+};
+
+/// A spectrum, one hue per knob.
+const RAINBOW: [Color32; 16] = [
+    rgb(0xff5a5a), rgb(0xff8a3d), rgb(0xffb83d), rgb(0xffe14d), rgb(0xc8f04d), rgb(0x7ee66a), rgb(0x4de0a0), rgb(0x45d8d8),
+    rgb(0x4dbaf0), rgb(0x5a96ff), rgb(0x7a7aff), rgb(0x9a6aff), rgb(0xbe5ff0), rgb(0xe05ad8), rgb(0xff5aaa), rgb(0xff6a80),
+];
+
+/// Prism: black glass that splits light, a hue per knob.
+const PRISM: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x0d0b16), rgb(0x06050b)),
+    border: rgb(0x2c2742),
+    title: rgb(0xeee9ff),
+    label: rgb(0xcfc8ef),
+    value: rgb(0x8d86b0),
+    accent: rgb(0xc9b8ff),
+    knob: KnobStyle { cap: Cap::Ring, body: rgb(0x14111f), rim: rgb(0x2a2540), pointer: rgb(0xeee9ff), track: rgb(0x221e33), caps: &RAINBOW, arc_from_cap: true },
+    ornaments: &[Ornament::Rainbow],
+    live: Some(Live::Bars),
+};
+
+/// Glyph: a phosphor pixel screen.
+const GLYPH: Skin = Skin {
+    fill: Fill::Solid(rgb(0x081008)),
+    border: rgb(0x1d3a1d),
+    title: rgb(0xb6f5b6),
+    label: rgb(0x9be89b),
+    value: rgb(0x5aa85a),
+    accent: rgb(0x6dff6d),
+    knob: KnobStyle { cap: Cap::Pixel, body: rgb(0x0f230f), rim: rgb(0x245024), pointer: rgb(0xb6f5b6), track: rgb(0x173317), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grid(rgb(0x0f220f)), Ornament::Scanlines],
+    live: Some(Live::Pixels),
+};
+
+/// Chorale: velvet at dusk, soft caps.
+const CHORALE: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x2c1033), rgb(0x120817)),
+    border: rgb(0x4a2552),
+    title: rgb(0xfde8f6),
+    label: rgb(0xf0d6ea),
+    value: rgb(0xb48cab),
+    accent: rgb(0xff8fc8),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x3a1a42), rim: rgb(0x5c3064), pointer: rgb(0xffe6f4), track: rgb(0x3a1d40), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Stars],
+    live: Some(Live::Formants),
+};
+
+/// Hollow: an object on a dark plinth; the live backdrop tints with its material.
+const HOLLOW: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x17150f), rgb(0x0c0b09)),
+    border: rgb(0x3a352b),
+    title: rgb(0xf2ecdf),
+    label: rgb(0xe6dfd1),
+    value: rgb(0x9c9486),
+    accent: rgb(0xdcc79a),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x26221c), rim: rgb(0x3e382e), pointer: rgb(0xf2ecdf), track: rgb(0x2e2a22), caps: &[], arc_from_cap: false },
+    ornaments: &[],
+    live: Some(Live::Modes),
+};
+
+/// Swarm: a twilight sky, a flock against it.
+const SWARM: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x2c2452), rgb(0x0d0c18)),
+    border: rgb(0x433a6e),
+    title: rgb(0xf1eeff),
+    label: rgb(0xe4e0ff),
+    value: rgb(0x9b95c2),
+    accent: rgb(0xffc36b),
+    knob: KnobStyle { cap: Cap::Ring, body: rgb(0x1f1a3a), rim: rgb(0x3d3566), pointer: rgb(0xfff1d6), track: rgb(0x2c2650), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Stars],
+    live: Some(Live::Birds),
+};
+
+/// Orbit: deep space, a glowing trajectory.
+const ORBIT: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x080616), rgb(0x020208)),
+    border: rgb(0x22264a),
+    title: rgb(0xe6edff),
+    label: rgb(0xc9d6ff),
+    value: rgb(0x7f8ab0),
+    accent: rgb(0x6ad8ff),
+    knob: KnobStyle { cap: Cap::Ring, body: rgb(0x0e1024), rim: rgb(0x23284d), pointer: rgb(0xe6edff), track: rgb(0x1a1d38), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Stars],
+    live: Some(Live::Trail),
+};
+
+/// The skin of an engine's card. Exhaustive: a new engine doesn't build without one.
+pub fn skin(kind: EngineKind) -> &'static Skin {
+    match kind {
+        EngineKind::Sine => &DEFAULT,
+        EngineKind::Analog => &ANALOG,
+        EngineKind::Fm => &OPAL,
+        EngineKind::Pluck => &STRAND,
+        EngineKind::Prism => &PRISM,
+        EngineKind::Glyph => &GLYPH,
+        EngineKind::Organ => &DRAWBAR,
+        EngineKind::Acid => &SQUELCH,
+        EngineKind::Chorale => &CHORALE,
+        EngineKind::Epiano => &TINE,
+        EngineKind::Drums => &KIT,
+        EngineKind::Hollow => &HOLLOW,
+        EngineKind::Swarm => &SWARM,
+        EngineKind::Orbit => &ORBIT,
+    }
+}
+
+/// WCAG relative luminance (0..1).
+pub fn luminance(c: Color32) -> f32 {
+    let lin = |v: u8| {
+        let s = v as f32 / 255.0;
+        if s <= 0.039_28 { s / 12.92 } else { ((s + 0.055) / 1.055).powf(2.4) }
+    };
+    0.2126 * lin(c.r()) + 0.7152 * lin(c.g()) + 0.0722 * lin(c.b())
+}
+
+/// WCAG contrast ratio between two colours (1..21).
+pub fn contrast(a: Color32, b: Color32) -> f32 {
+    let (la, lb) = (luminance(a), luminance(b));
+    (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
+}
+
+/// A pointer colour that shows on `cap`.
+pub fn pointer_on(cap: Color32, pointer: Color32) -> Color32 {
+    if contrast(cap, pointer) >= 3.0 { pointer } else if luminance(cap) > 0.3 { rgb(0x141414) } else { rgb(0xf2f2f2) }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_skin_keeps_its_text_readable_on_its_card() {
+        for kind in EngineKind::ALL {
+            let s = skin(kind);
+            for bg in s.fill.stops() {
+                let name = kind.info().name;
+                assert!(contrast(s.title, bg) >= 4.5, "{name}: title contrast {:.2}", contrast(s.title, bg));
+                assert!(contrast(s.label, bg) >= 4.5, "{name}: label contrast {:.2}", contrast(s.label, bg));
+                // values are dim until hovered, as in the shared look
+                assert!(contrast(s.value, bg) >= 2.4, "{name}: value contrast {:.2}", contrast(s.value, bg));
+            }
+        }
+    }
+
+    #[test]
+    fn the_shared_look_is_the_default_skin() {
+        assert_eq!(skin(EngineKind::Sine).accent, theme::VIOLET);
+    }
+
+    #[test]
+    fn classic_designs_have_no_live_backdrop_and_new_ideas_do() {
+        for kind in [EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Organ, EngineKind::Acid, EngineKind::Epiano, EngineKind::Drums] {
+            assert!(skin(kind).live.is_none(), "{}", kind.info().name);
+        }
+        for kind in [EngineKind::Prism, EngineKind::Glyph, EngineKind::Chorale, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit] {
+            assert!(skin(kind).live.is_some(), "{}", kind.info().name);
+        }
+    }
+}
