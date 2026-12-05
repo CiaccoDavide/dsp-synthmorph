@@ -192,6 +192,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "ooh-machine", preset: "Ooh Machine", phrase: "chords" },
     Sample { stem: "speak-keys", preset: "Speak Keys", phrase: "arp" },
     Sample { stem: "morph-scrub", preset: "Morph Scrub", phrase: "drone" },
+    Sample { stem: "theremin", preset: "Theremin", phrase: "swoop" },
+    Sample { stem: "space-signal", preset: "Space Signal", phrase: "swoop" },
+    Sample { stem: "ondes-palm", preset: "Ondes Palm", phrase: "lead" },
+    Sample { stem: "gong-ondes", preset: "Gong Ondes", phrase: "lead" },
+    Sample { stem: "nasal-ondes", preset: "Nasal Ondes", phrase: "lead" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

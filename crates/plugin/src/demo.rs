@@ -4,7 +4,7 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 18] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count"];
+pub const PHRASES: [&str; 19] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -319,6 +319,17 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                 }
             }
         }
+        // a slow theremin line at 60 BPM: every key overlaps the next (a legato part
+        // slides into it), with an octave leap up and a sixth down, the long notes held
+        // 1.5 s so the hand's overshoot and the late vibrato both show
+        "swoop" => {
+            // (beat, note, length in beats)
+            let line: [(f32, u8, f32); 7] = [(0.0, 69, 1.5), (1.5, 81, 1.5), (3.0, 79, 0.4), (3.4, 77, 0.4), (3.8, 76, 0.4), (4.2, 67, 1.5), (5.7, 69, 1.75)];
+            for (k, &(at, n, len)) in line.iter().enumerate() {
+                let end = if k + 1 < line.len() { len + 0.05 } else { len };
+                note(&mut out, at, end, n, 0.7);
+            }
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -338,6 +349,7 @@ pub fn tempo(name: &str) -> f32 {
         "bowing" => 72.0,
         "steps" => 100.0,
         "count" => 120.0,
+        "swoop" => 60.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths
@@ -455,6 +467,25 @@ mod tests {
         assert_eq!(slurred, 2, "two slurs");
         let last = notes.last().unwrap();
         assert!(last.1 - last.0 >= 3.0, "the last note lasts {:.2} s", last.1 - last.0);
+    }
+
+    #[test]
+    fn the_swoop_phrase_slides_legato_through_wide_leaps_and_long_notes() {
+        let p = phrase("swoop").unwrap();
+        assert!(p.windows(2).all(|w| w[0].0 <= w[1].0), "sorted");
+        let mut notes: Vec<(f32, f32, u8)> = Vec::new();
+        for (i, e) in p.iter().enumerate() {
+            if let Msg::NoteOn { note, .. } = e.1 {
+                let end = p[i..].iter().find(|f| matches!(f.1, Msg::NoteOff { note: m, .. } if m == note)).unwrap().0;
+                notes.push((e.0, end, note));
+            }
+        }
+        assert!(notes.windows(2).all(|w| w[0].1 > w[1].0), "every key overlaps the next");
+        let leaps: Vec<i32> = notes.windows(2).map(|w| i32::from(w[1].2) - i32::from(w[0].2)).collect();
+        assert!(leaps.contains(&12), "an octave up: {leaps:?}");
+        assert!(leaps.iter().any(|l| (-9..=-8).contains(l)), "a sixth down: {leaps:?}");
+        let long = notes.iter().filter(|n| n.1 - n.0 >= 1.5).count();
+        assert!(long >= 3, "{long} notes of 1.5 s or more");
     }
 
     #[test]

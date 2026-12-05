@@ -594,3 +594,14 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **The lattice goes into a soft limit** (half of it is Crunch's full scale) rather than a hard clamp.
   - **The coefficients on Crunch bits and the pitch step are set once an interpolation step and once a render call** (pitch bend and glide on a held sound still move it): 16 voices at Rate 24 kHz cost about 1.9 % of real time (the budget is 2 %).
   - **Recognisability is not tested by machine:** there is no speech recogniser here. The spectrograms show the formant moves and the "s" and "f" noise, and the words need a listen.
+
+## D70. Ether: a hand on the pitch's error, a vibrato that waits, and per-voice speakers
+- **What:** Ether (`theremin`), theremin and ondes leads. The spec's open questions were settled on their recommended answers: **no ribbon or intensity key** (Pressure → Level in the matrix plays the volume; the Nasal Ondes preset routes it), and **Palm stays per voice** (each voice has its own twelve strings; a part-wide resonator stays open).
+- **Details:**
+  - **The hand filters the pitch's error, not the pitch:** the error from the note takes up every move of the note when Hand is above 0, then rings out as a second-order system. At Hand 0 the error ignores moves (the pitch follows the note exactly, as the spec asks) but the Scoop still rises, at Hand 0's speed (about 20 ms), rather than vanishing. The overshoot is proportional to the leap: about 4 % of it at Hand 1 (46 cents on an octave).
+  - **Vib delay waits, then grows over the same time** (a smoothstep). The spec's check (under 5 cents in the first 300 ms with a 0.5 s delay) rules out a fade that starts at the note.
+  - **Bowed is a narrow pulse over half a saw:** a pulse alone has spectral nulls every f0 / width, and at width 0.18 one sat on 1.45 kHz for notes 48 and 60, so the body formant couldn't show there. The pulse stops' low-passes have floors (1.2 and 3 kHz), so low notes keep an edge.
+  - **The gong's modes are boosted by 1/sqrt(k):** a narrow mode at unit centre gain gathered almost nothing from a tone that misses it (the gong was 40 dB under the dry tone). A harmonic right on a mode is then very loud, so the gong goes into a tanh. A pure sine barely rings the gong (it has nothing near the modes): that's what a plate does, and the Gong preset uses the Hollow stop.
+  - **A 20 Hz DC blocker sits after Warmth,** before the speakers: Warmth's lopsided curve adds DC, the combs and spring loops resonate at 0 Hz, and the result was a low band under the Palm and Gong demos.
+  - **Ringing speakers end their voices themselves (D34):** with Gong or Palm, key-up fades the dry tone over 0.1 s and the voice reports `finished` under −90 dB, so the long part releases (2.5 and 3 s) don't hold voices.
+  - **Memory:** the delay lines have exact lengths (not powers of two): about 8 300 floats a voice at 48 kHz.

@@ -118,6 +118,13 @@ fn cost_per_block_for_every_engine() {
     let fast = |m: &mut [f32; 16]| m[10] = 1.0;
     let row = [cost_with(EngineKind::Speech, 1, 1, false, fast), cost_with(EngineKind::Speech, 1, 8, false, fast), cost_with(EngineKind::Speech, 8, 16, false, fast)];
     println!("| Lexi, Rate 24 kHz | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Ether through its costliest speaker, the twelve Palm strings (Speaker 3 of 0..3)
+    let palm = |m: &mut [f32; 16]| {
+        m[11] = 1.0;
+        m[12] = 1.0;
+    };
+    let row = [cost_with(EngineKind::Theremin, 1, 1, false, palm), cost_with(EngineKind::Theremin, 1, 8, false, palm), cost_with(EngineKind::Theremin, 8, 16, false, palm)];
+    println!("| Ether, Palm speaker | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

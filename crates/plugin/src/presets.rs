@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Speech, Sync, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -2677,6 +2677,97 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::route(0, 0), 6.0) // LFO 1
             .part(0, Pp::route(0, 1), 5.0) // -> Start
             .part(0, Pp::route(0, 2), 0.3)
+            .part(0, Pp::SendReverb, 0.2),
+        // the theremin: a hand that swoops and overshoots each leap, a vibrato that
+        // grows in after half a second; the wheel widens it
+        Preset::init("Theremin")
+            .engine(0, Theremin)
+            .macro_value(0, "hand", 0.5)
+            .macro_value(0, "vibrato", 40.0)
+            .macro_value(0, "vibdelay", 0.5)
+            .part(0, Pp::Mode, 2.0) // Legato
+            .part(0, Pp::Glide, 0.08)
+            .part(0, Pp::VelCurve, 0.0) // Soft
+            .part(0, Pp::Attack, 0.08)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.4)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::route(0, 0), 3.0) // Wheel
+            .part(0, Pp::route(0, 1), 9.0) // -> Vibrato
+            .part(0, Pp::route(0, 2), 0.4)
+            .part(0, Pp::SendReverb, 0.25),
+        // the 1950s flying saucer: a thick, warm theremin with a wide, fast vibrato
+        // through dripping springs
+        Preset::init("Space Signal")
+            .engine(0, Theremin)
+            .macro_value(0, "warmth", 0.6)
+            .macro_value(0, "hand", 0.6)
+            .macro_value(0, "scoop", 60.0)
+            .macro_value(0, "vibrato", 120.0)
+            .macro_value(0, "vibrate", 7.0)
+            .macro_value(0, "vibdelay", 0.2)
+            .macro_value(0, "diffuser", 1.0) // Springs
+            .macro_value(0, "diffmix", 0.4)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.15)
+            .part(0, Pp::VelCurve, 0.0)
+            .part(0, Pp::Attack, 0.1)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::SendDelay, 0.2)
+            .part(0, Pp::SendReverb, 0.3),
+        // the ondes' sine with its octave stop, into a palm of strings that ring along
+        Preset::init("Ondes Palm")
+            .engine(0, Theremin)
+            .macro_value(0, "wave", 1.0) // Sine
+            .macro_value(0, "octave", 0.2)
+            .macro_value(0, "hand", 0.2)
+            .macro_value(0, "scoop", 20.0)
+            .macro_value(0, "vibrato", 25.0)
+            .macro_value(0, "vibdelay", 0.3)
+            .macro_value(0, "diffuser", 3.0) // Palm
+            .macro_value(0, "diffmix", 0.5)
+            .part(0, Pp::VelCurve, 0.0)
+            .part(0, Pp::Attack, 0.03)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.5)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::SendReverb, 0.2),
+        // the hollow stop through a metal gong that rings on at its own pitches
+        Preset::init("Gong Ondes")
+            .engine(0, Theremin)
+            .macro_value(0, "wave", 2.0) // Hollow
+            .macro_value(0, "hand", 0.2)
+            .macro_value(0, "scoop", 20.0)
+            .macro_value(0, "vibrato", 30.0)
+            .macro_value(0, "diffuser", 2.0) // Gong
+            .macro_value(0, "diffmix", 0.6)
+            .part(0, Pp::VelCurve, 0.0)
+            .part(0, Pp::Attack, 0.03)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.15),
+        // the nasal stop, thin and reedy, with a body at 1.4 kHz; pressing harder swells it
+        Preset::init("Nasal Ondes")
+            .engine(0, Theremin)
+            .macro_value(0, "wave", 4.0) // Nasal
+            .macro_value(0, "formant", 1400.0)
+            .macro_value(0, "formantamt", 0.5)
+            .macro_value(0, "hand", 0.25)
+            .macro_value(0, "scoop", 25.0)
+            .macro_value(0, "vibrato", 30.0)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Glide, 0.03)
+            .part(0, Pp::VelCurve, 0.0)
+            .part(0, Pp::Attack, 0.04)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::route(0, 0), 4.0) // Pressure
+            .part(0, Pp::route(0, 1), 17.0) // -> Level
+            .part(0, Pp::route(0, 2), 0.5)
             .part(0, Pp::SendReverb, 0.2),
         Preset::init("Bass + Pad")
             .engine(0, Analog)

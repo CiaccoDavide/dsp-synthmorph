@@ -613,6 +613,25 @@ const LEXI: Skin = Skin {
     live: None,
 };
 
+/// Ether: an early electronic cabinet. Polished mahogany, thin brass art-deco lines top
+/// and bottom, ivory bakelite knobs and a warm valve-glow amber.
+const ETHER: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x5c2a18), rgb(0x34160c)),
+    border: rgb(0x1e0c06),
+    title: rgb(0xf6e8c8),
+    label: rgb(0xf3e4c4),
+    value: rgb(0xe6be7a),
+    accent: rgb(0xf2b45a),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0xe6d8bc), rim: rgb(0x8a6a3a), pointer: rgb(0x3a1a0c), track: rgb(0x2a1008), caps: &[], arc_from_cap: false },
+    ornaments: &[
+        Ornament::Grain(rgb(0x6e3420)),
+        Ornament::Stripe { color: rgb(0xc9a050), y: 26.0, h: 1.0 },
+        Ornament::Stripe { color: rgb(0xc9a050), y: 29.0, h: 1.0 },
+        Ornament::Stripe { color: rgb(0xc9a050), y: -6.0, h: 1.0 },
+    ],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -644,6 +663,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Granular => &GRAIN,
         EngineKind::Chip => &PIXEL,
         EngineKind::Speech => &LEXI,
+        EngineKind::Theremin => &ETHER,
     }
 }
 

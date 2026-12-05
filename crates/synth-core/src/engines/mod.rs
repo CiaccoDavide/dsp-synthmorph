@@ -40,6 +40,7 @@ pub mod granular_tables;
 pub mod speech;
 pub mod speech_words;
 pub mod sync;
+pub mod theremin;
 pub mod west;
 
 /// The engines, in parameter order. Append only.
@@ -75,10 +76,11 @@ pub enum EngineKind {
     Granular,
     Chip,
     Speech,
+    Theremin,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 29] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip, EngineKind::Speech];
+    pub const ALL: [EngineKind; 30] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip, EngineKind::Speech, EngineKind::Theremin];
 
     pub fn index(self) -> usize {
         self as usize
@@ -119,6 +121,7 @@ impl EngineKind {
             EngineKind::Granular => &granular::INFO,
             EngineKind::Chip => &chip::INFO,
             EngineKind::Speech => &speech::INFO,
+            EngineKind::Theremin => &theremin::INFO,
         }
     }
 
@@ -167,6 +170,7 @@ pub struct EngineBank {
     granular: granular::Grainer,
     chip: chip::Pixel,
     speech: speech::Lexi,
+    theremin: theremin::Ether,
 }
 
 impl EngineBank {
@@ -197,6 +201,7 @@ impl EngineBank {
             granular: granular::Grainer::default(),
             chip: chip::Pixel::default(),
             speech: speech::Lexi::default(),
+            theremin: theremin::Ether::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -239,6 +244,7 @@ impl EngineBank {
             EngineKind::Granular => &mut self.granular,
             EngineKind::Chip => &mut self.chip,
             EngineKind::Speech => &mut self.speech,
+            EngineKind::Theremin => &mut self.theremin,
         }
     }
 
@@ -274,6 +280,7 @@ impl EngineBank {
             EngineKind::Granular => &self.granular,
             EngineKind::Chip => &self.chip,
             EngineKind::Speech => &self.speech,
+            EngineKind::Theremin => &self.theremin,
         }
     }
 }
