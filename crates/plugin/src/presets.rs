@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Analog, Fm, Glyph, Organ, Pluck, Prism, Sine};
+    use EngineKind::{Acid, Analog, Fm, Glyph, Organ, Pluck, Prism, Sine};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -927,6 +927,76 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Release, 0.03)
             .part(0, Pp::Level, -3.0),
+        // Squelch: the classic acid line: saw, high resonance, accents that squeal, slides
+        Preset::init("Acid Line")
+            .engine(0, Acid)
+            .macro_value(0, "cutoff", 300.0)
+            .macro_value(0, "reso", 0.85)
+            .macro_value(0, "envmod", 0.5)
+            .macro_value(0, "decay", 0.35)
+            .macro_value(0, "accent", 0.7)
+            .macro_value(0, "drive", 0.3)
+            .part(0, Pp::Mode, 2.0) // Legato: overlapping notes slide
+            .part(0, Pp::Glide, 0.06)
+            .part(0, Pp::GlideMode, 1.0) // Legato
+            .part(0, Pp::VelCurve, 3.0) // Flat: the accent does the dynamics
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.02)
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::SendDelay, 0.15),
+        // Squelch: the square, lower resonance: rounder and darker
+        Preset::init("Square Acid")
+            .engine(0, Acid)
+            .macro_value(0, "wave", 1.0)
+            .macro_value(0, "cutoff", 250.0)
+            .macro_value(0, "reso", 0.55)
+            .macro_value(0, "envmod", 0.45)
+            .macro_value(0, "decay", 0.5)
+            .macro_value(0, "accent", 0.5)
+            .macro_value(0, "drive", 0.25)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.06)
+            .part(0, Pp::GlideMode, 1.0)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.02)
+            .part(0, Pp::Level, -7.0),
+        // Squelch: low resonance and a short decay, no accents: a plain, tight bass
+        Preset::init("Rubber Bass")
+            .engine(0, Acid)
+            .macro_value(0, "cutoff", 200.0)
+            .macro_value(0, "reso", 0.2)
+            .macro_value(0, "envmod", 0.4)
+            .macro_value(0, "decay", 0.15)
+            .macro_value(0, "accent", 0.0)
+            .macro_value(0, "drive", 0.2)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.03)
+            .part(0, Pp::Level, -6.0),
+        // Squelch: full resonance and drive, strong accents: lead territory
+        Preset::init("Acid Scream")
+            .engine(0, Acid)
+            .macro_value(0, "cutoff", 500.0)
+            .macro_value(0, "reso", 1.0)
+            .macro_value(0, "envmod", 0.7)
+            .macro_value(0, "decay", 0.5)
+            .macro_value(0, "accent", 1.0)
+            .macro_value(0, "drive", 1.0)
+            .macro_value(0, "keytrack", 0.5)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.05)
+            .part(0, Pp::GlideMode, 1.0)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.03)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendDelay, 0.25),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

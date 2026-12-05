@@ -4,7 +4,7 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 8] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp"];
+pub const PHRASES: [&str; 9] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -129,6 +129,31 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
             // the left hand holds F2 under the Fmaj7 bar
             note(&mut out, 8.0 * beat, 3.9 * beat, 41, 0.7);
         }
+        // a two-bar acid line in sixteenths at 130 BPM, played twice: A1 to E3, accents
+        // (velocity 120) on about one note in four, three slides (a note held into the next)
+        // and a few rests
+        "acid" => {
+            // (note, accented, slides into the next); 0 is a rest
+            const A: bool = true;
+            const N: bool = false;
+            let line: [(u8, bool, bool); 32] = [
+                (33, A, N), (33, N, N), (45, N, N), (0, N, N), (33, N, N), (36, N, A), (38, N, N), (33, A, N),
+                (45, N, N), (0, N, N), (43, A, N), (33, N, N), (40, N, A), (45, A, N), (33, N, N), (31, N, N),
+                (33, A, N), (33, N, N), (48, N, N), (45, N, N), (0, N, N), (36, A, N), (38, N, A), (41, N, N),
+                (33, N, N), (45, A, N), (57, N, N), (33, N, N), (43, N, N), (0, N, N), (52, A, N), (40, N, N),
+            ];
+            let six = 60.0 / 130.0 / 4.0;
+            for pass in 0..2 {
+                for (k, &(n, accent, slide)) in line.iter().enumerate() {
+                    if n == 0 {
+                        continue;
+                    }
+                    let t = (pass * 32 + k) as f32 * six;
+                    let len = if slide { 1.3 * six } else { 0.5 * six };
+                    note(&mut out, t, len, n, if accent { 120.0 / 127.0 } else { 80.0 / 127.0 });
+                }
+            }
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -141,6 +166,7 @@ pub fn tempo(name: &str) -> f32 {
     match name {
         "bass" | "split" => 110.0,
         "comp" => 160.0,
+        "acid" => 130.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths
@@ -216,6 +242,31 @@ mod tests {
         }
         assert!(strikes >= 5, "{strikes} chords start with no key held");
         assert!(covered >= 3, "{covered} chords start under a held key");
+    }
+
+    #[test]
+    fn the_acid_phrase_has_accents_and_three_slides_a_pass() {
+        let p = phrase("acid").unwrap();
+        let vels: Vec<f32> = p.iter().filter_map(|e| if let Msg::NoteOn { velocity, .. } = e.1 { Some(velocity) } else { None }).collect();
+        let accents = vels.iter().filter(|&&v| (v * 127.0).round() == 120.0).count();
+        let plain = vels.iter().filter(|&&v| (v * 127.0).round() == 80.0).count();
+        assert_eq!(accents + plain, vels.len(), "every note is accented (120) or plain (80)");
+        let share = accents as f32 / vels.len() as f32;
+        assert!((0.2..=0.35).contains(&share), "{accents} accents in {} notes", vels.len());
+        // a slide is a note that starts while another is still held
+        let mut held = 0usize;
+        let mut slides = 0;
+        for (_, msg) in &p {
+            match msg {
+                Msg::NoteOn { .. } => {
+                    slides += (held > 0) as usize;
+                    held += 1;
+                }
+                Msg::NoteOff { .. } => held -= 1,
+                _ => {}
+            }
+        }
+        assert_eq!(slides, 6, "three slides in each of the two passes");
     }
 
     #[test]

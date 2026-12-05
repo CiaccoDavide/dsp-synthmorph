@@ -7,6 +7,7 @@
 
 use crate::engine::{EngineInfo, Instrument, MACROS};
 
+pub mod acid;
 pub mod analog;
 pub mod fm;
 pub mod glyph;
@@ -27,10 +28,11 @@ pub enum EngineKind {
     Prism,
     Glyph,
     Organ,
+    Acid,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 7] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ];
+    pub const ALL: [EngineKind; 8] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid];
 
     pub fn index(self) -> usize {
         self as usize
@@ -49,6 +51,7 @@ impl EngineKind {
             EngineKind::Prism => &prism::INFO,
             EngineKind::Glyph => &glyph::INFO,
             EngineKind::Organ => &organ::INFO,
+            EngineKind::Acid => &acid::INFO,
         }
     }
 
@@ -75,6 +78,7 @@ pub struct EngineBank {
     prism: prism::Prism,
     glyph: glyph::Glyph,
     organ: organ::Organ,
+    acid: acid::Acid,
 }
 
 impl EngineBank {
@@ -83,6 +87,7 @@ impl EngineBank {
             prism: prism::Prism::default(),
             glyph: glyph::Glyph::default(),
             organ: organ::Organ::default(),
+            acid: acid::Acid::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -103,6 +108,7 @@ impl EngineBank {
             EngineKind::Prism => &mut self.prism,
             EngineKind::Glyph => &mut self.glyph,
             EngineKind::Organ => &mut self.organ,
+            EngineKind::Acid => &mut self.acid,
         }
     }
 }

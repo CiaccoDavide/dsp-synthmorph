@@ -209,6 +209,8 @@ pub struct Part {
     kind: [EngineKind; SLOTS],
     /// After the velocity curve.
     velocity: [f32; SLOTS],
+    /// Each voice's velocity as played, before the curve (for engines with a threshold).
+    played: [f32; SLOTS],
     /// The host's note id for each voice.
     id: [Option<i32>; SLOTS],
     /// Each voice's pitch before bend and concert tuning (glide and the scale table).
@@ -246,6 +248,9 @@ pub struct Part {
     max_block: usize,
     /// Loudest output sample since the last `take_peak`.
     peak: f32,
+    /// Samples rendered since the last reset, for engines that time things across
+    /// notes and silences (`VoiceCtx::clock`).
+    clock: u64,
     first_block: bool,
 }
 
@@ -258,6 +263,7 @@ impl Part {
             env: [Envelope::new(sample_rate); SLOTS],
             kind: [EngineKind::default(); SLOTS],
             velocity: [0.0; SLOTS],
+            played: [0.0; SLOTS],
             id: [None; SLOTS],
             glide: [Glide::jump(60.0); SLOTS],
             expr: [NoteExpr::default(); SLOTS],
@@ -284,6 +290,7 @@ impl Part {
             sample_rate,
             max_block,
             peak: 0.0,
+            clock: 0,
             first_block: true,
         }
     }
@@ -300,6 +307,7 @@ impl Part {
         self.last_pitch = None;
         self.pedal = false;
         self.first_block = true;
+        self.clock = 0;
     }
 
     pub fn active_voices(&self) -> usize {
@@ -458,6 +466,7 @@ impl Part {
         let v = a.slot;
         self.kind[v] = p.engine;
         self.velocity[v] = p.vel_curve.apply(key.velocity);
+        self.played[v] = key.velocity;
         self.id[v] = key.id;
         self.expr[v] = NoteExpr::default();
         self.glide[v] = match from {
@@ -552,6 +561,8 @@ impl Part {
         VoiceCtx {
             note: self.glide[v].current() + pitch + m.semitones() + t.offset(),
             velocity: self.velocity[v],
+            played_velocity: self.played[v],
+            clock: self.clock,
             mod_wheel,
             pressure,
             brightness,
@@ -606,6 +617,7 @@ impl Part {
             // nothing sounds: let the smoothers settle without work
             self.level.snap(level);
             self.pan.snap(p.pan);
+            self.clock += n as u64;
             return;
         }
         self.bus_l[..n].fill(0.0);
@@ -628,7 +640,8 @@ impl Part {
                 }
                 self.glide[v].advance(m as u32);
                 let mods = self.mods(v, p, [self.glfo_at[0][piece], self.glfo_at[1][piece]]);
-                let ctx = self.ctx(v, p, t, &mods);
+                let mut ctx = self.ctx(v, p, t, &mods);
+                ctx.clock = self.clock + i as u64;
                 let (vl, vr) = (&mut self.voice_l[i..i + m], &mut self.voice_r[i..i + m]);
                 self.bank.get(self.kind[v]).render(v, &ctx, vl, vr);
                 // the amp envelope with modulated times, and the voice's gain ramped
@@ -678,6 +691,7 @@ impl Part {
             peak = peak.max(l.abs()).max(r.abs());
         }
         self.peak = peak;
+        self.clock += n as u64;
     }
 }
 

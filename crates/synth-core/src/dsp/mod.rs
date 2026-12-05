@@ -2,6 +2,7 @@
 //! zero-delay-feedback filters. Plain structs with no heap, safe on the audio thread.
 
 pub mod blep;
+pub mod diode;
 pub mod ladder;
 pub mod partials;
 pub mod string;

@@ -104,6 +104,12 @@ pub struct VoiceCtx {
     pub note: f32,
     /// 0..1, after the part's velocity curve.
     pub velocity: f32,
+    /// 0..1, as played, before the velocity curve: for engines that compare it with a
+    /// threshold (Squelch's accent), whatever curve sets the loudness (D46).
+    pub played_velocity: f32,
+    /// The part's sample count at the start of this call (or at the note, in `start`),
+    /// counted through silences too: for state an engine times across notes (D46).
+    pub clock: u64,
     /// Mod wheel, 0..1, smoothed.
     pub mod_wheel: f32,
     /// The larger of channel and per-note pressure, 0..1, smoothed.

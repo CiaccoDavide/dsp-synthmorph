@@ -76,6 +76,6 @@ The rubbery, squelchy acid bassline, in the spirit of the Roland TB-303 and the 
 - **Slide:** in Legato with glide, a second overlapping note shows no filter envelope retrigger (the centroid doesn't jump up), and the pitch glides.
 - **Drive** at maximum stays below 0 dBFS after `soft_limit`.
 
-## Open questions
-- Should Accent at be a macro, or a fixed velocity of 100 (saving a knob)?
-- Is a built-in step sequencer wanted later? That's not an engine feature: it would be its own plan.
+## Open questions (resolved, D46)
+- ~~Should Accent at be a macro?~~ Yes, a knob (1–127, default 100).
+- ~~A built-in step sequencer?~~ Later, in a plan of its own.

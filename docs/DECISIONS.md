@@ -320,3 +320,14 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Level:** a drawbar at 8 is a 0.28 sine, so registrations get louder as drawbars come out, as on the real organ; Drive bounds the output below 1.
   - **The `comp` phrase** is 160 BPM at velocity 0.7 (0.8 pushed Wide Layer just over 0 dBFS on the overlapping chords).
   - **CPU:** about 2× Sine per voice; 16 voices take 2.5 % of an M2 Pro core (the spec's budget is 4 %).
+
+## D46. Squelch: Accent at is a knob; engines see the played velocity and a part clock
+- **What:** Squelch (`acid`) keeps Accent at as a knob (1–127, default 100), and ships no step sequencer (a later plan of its own). `VoiceCtx` gains two fields: `played_velocity` (0..1, before the part's velocity curve) and `clock` (the part's sample count, counted through silences: at the start of each render call, or at the note in `start`).
+- **Why:** the user chose the knob and to leave the sequencer for later. The accent compares the velocity as played: `ctx.velocity` comes after the curve, so on the Flat curve every note would be accented, and on Hard the threshold would move. The accent sweep must fall back over about a second even across a silence, when no engine call happens, and must not depend on which voice renders first; a level stored with the clock it was set at does both. Both fields are plain values filled by the part, so every engine gets them for free and none has to change.
+- **Details:**
+  - **The filter is its own module, `dsp/diode.rs`,** not a change to `Ladder`, so Analog's sound and tests don't move. Its "unequal stage gains" are unequal stage corners (1.2, 1.2, 1.2 and 4 × the cutoff): −7 dB at the cutoff, −18 dB an octave up. The resonant peak sits about 1.6 × above the Cutoff knob.
+  - **Resonance bound:** feedback is 0.93 × a fit of the self-oscillation point that is never above the true one (checked from ratio 1 to 4), and the feedback high-pass only adds margin. A unit test rings the filter at full resonance at six cutoffs and checks the tail falls 60 dB within 2 s.
+  - **The square** is `tanh(4(saw + 0.18))`: about 59 % duty, its 2nd harmonic about 12 dB under the 1st. A DC blocker sits between the filter and the drive (after the drive it overshot `soft_limit` on low notes).
+  - **The sweep's numbers:** each accent adds 40 % of the room left, at up to 2 octaves (× Accent); it falls with a 0.35 s time constant (down to 6 % after a second). The accent's own filter decay is 0.2 s, at up to 2.5 octaves.
+  - **The filter and oscillator don't reset at a note:** the oscillator is free-running per slot, and the filter state carries on so a mono retrigger doesn't jump. Only the two envelopes restart.
+  - **Presets use the Flat curve** (the spec allowed Hard or flat), so the accent alone sets the dynamics; slides come from Legato mode with Glide on Legato.
