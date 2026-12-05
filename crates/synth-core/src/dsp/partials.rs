@@ -2,7 +2,7 @@
 //! oscillator (a sine/cosine pair rotated once per sample), with its left and right
 //! amplitudes ramped across each render call. Silent partials cost nothing.
 //!
-//! Prism uses it; Glyph, Spiral, Fern and Life are meant to reuse it. Fixed-size
+//! Prism, Glyph and Drawbar use it; Spiral, Fern and Life are meant to reuse it. Fixed-size
 //! arrays, no heap: a `Bank` lives in an engine's per-voice state.
 
 /// Partials per bank.
@@ -43,6 +43,18 @@ impl Bank {
     pub fn start(&mut self, gl: &[f32; MAX_PARTIALS], gr: &[f32; MAX_PARTIALS]) {
         self.s = [0.0; MAX_PARTIALS];
         self.c = [1.0; MAX_PARTIALS];
+        self.gl = *gl;
+        self.gr = *gr;
+    }
+
+    /// The same, but partial k starts at sine phase `phase[k]` (radians): free-running
+    /// oscillators caught mid-turn, as on a tonewheel organ.
+    pub fn start_at(&mut self, phase: &[f32; MAX_PARTIALS], gl: &[f32; MAX_PARTIALS], gr: &[f32; MAX_PARTIALS]) {
+        for (k, &p) in phase.iter().enumerate() {
+            let (s, c) = p.sin_cos();
+            self.s[k] = s;
+            self.c[k] = c;
+        }
         self.gl = *gl;
         self.gr = *gr;
     }

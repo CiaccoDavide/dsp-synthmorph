@@ -8,6 +8,8 @@ All notable changes to Synthmorph. Parameter ids are append-only, so projects an
 - **Strand**, a plucked-string engine (a waveguide tuned exactly on every key): Pick, Position, Hardness (velocity adds to it), Damping, Sustain, Mute, Stiffness, a guitar-like Body and a second, detuned string (Detune). Six presets: Nylon, Steel Pick, Harp, Koto, Muted Bass and Kalimba.
 - **Prism**, an additive engine of up to 64 partials: Tilt, Odd/Even, Stretch, a sliding comb (Comb, Density, Shift), a fixed formant, a brightness decay (B.Decay), per-partial drift and odd/even spread. Five presets: Hollow Reed, Glass Bells, Comb Sweep, Shimmer Pad and Spectral Pluck.
 - **Glyph**, an engine that draws on the spectrogram: each note plays one of 50 built-in pictures (A–Z, 0–9 and 14 shapes) as 16 sines, in Fixed, Spell (a word, a letter per note) or Key mode. Four presets: Spell Synthmorph, Heartbeat, Star Arp and Pixel Rain, and a new demo phrase, `spell`.
+- **Drawbar**, a tonewheel organ: nine drawbars (16' to 1', −3 dB a step), single-trigger percussion (2nd or 3rd, Fast or Slow), key click, scanner vibrato and chorus (V1–V3, C1–C3), leakage and drive. Five presets: Full Organ, Jazz Perc, Rock Organ, Flute and Gospel Bass, and a new demo phrase, `comp`.
+- **Flat velocity curve:** the part's Velocity knob gains a fourth choice that plays every note at full velocity (loudness, engines and the Velocity mod source alike). The Drawbar presets use it.
 
 ## 1.0.0 (2026-12-04)
 

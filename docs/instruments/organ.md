@@ -78,6 +78,6 @@ The electric tonewheel organ, in the spirit of the Hammond B-3 as heard in jazz,
 - **Vibrato:** V3 on a held note measures a pitch deviation of the expected depth at 6.9 Hz ±0.3 Hz. Off gives a steady pitch.
 - **Level:** all nine drawbars at 8 plus drive at 1 keep one voice below 0 dBFS.
 
-## Open questions
-- Is a rotary speaker wanted? It would be a separate plan (a master or per-part effect).
-- Should the drawbar registration be shown as one compact strip instead of nine knobs? That would be a UI change.
+## Open questions (resolved, D45)
+- ~~Is a rotary speaker wanted?~~ Later, in a plan of its own (a master or per-part effect).
+- ~~A compact drawbar strip instead of nine knobs?~~ Nine knobs: the Engine card fits 15 knobs in three rows.

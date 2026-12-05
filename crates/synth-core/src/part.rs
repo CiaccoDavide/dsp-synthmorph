@@ -102,6 +102,9 @@ pub enum VelCurve {
     Linear,
     /// squared: needs a firm touch.
     Hard,
+    /// Every note at full velocity, for loudness, engines and the Velocity source
+    /// alike: organs and harpsichords (D38). Appended: the index is a stored value.
+    Flat,
 }
 
 impl VelCurve {
@@ -111,6 +114,7 @@ impl VelCurve {
             VelCurve::Soft => v.sqrt(),
             VelCurve::Linear => v,
             VelCurve::Hard => v * v,
+            VelCurve::Flat => 1.0,
         }
     }
 }

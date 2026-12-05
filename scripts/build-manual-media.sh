@@ -30,6 +30,7 @@ shot engine-fm     --demo dynamics --preset "Glass EP" --card Engine
 shot engine-pluck  --demo arp --preset "Nylon" --card Engine
 shot engine-prism  --demo chords --preset "Comb Sweep" --card Engine
 shot engine-glyph  --demo spell --preset "Spell Synthmorph" --card Engine
+shot engine-organ  --demo chords --preset "Full Organ" --card Engine
 shot voice         --demo lead --preset "Saw Lead" --card Voice
 shot part          --demo split --preset "Bass + Pad" --card Part
 shot range         --demo split --preset "Bass + Pad" --card Range

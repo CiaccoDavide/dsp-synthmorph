@@ -4,7 +4,7 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 7] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell"];
+pub const PHRASES: [&str; 8] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -99,6 +99,36 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                 note(&mut out, 0.45 * k as f32, 0.5, 48 + 2 * k, 0.8);
             }
         }
+        // jazz comping at 160 BPM over Gm7 – C9 – Fmaj7 – D7b9: short detached chords
+        // (an organ's single-trigger percussion strikes on each), chords over a held bass
+        // note and one chord tied into the next (no strike)
+        "comp" => {
+            let gm7 = [55u8, 58, 62, 65];
+            let c9 = [52u8, 57, 58, 62];
+            let fmaj7 = [53u8, 57, 60, 64];
+            let d7b9 = [54u8, 57, 60, 63];
+            let beat = 60.0 / 160.0;
+            // (beat, length in beats, chord)
+            let hits = [
+                (0.0, 0.6, gm7),
+                (1.5, 0.6, gm7),
+                (4.0, 0.6, c9),
+                (6.5, 1.0, c9),
+                (8.0, 0.6, fmaj7),
+                (9.5, 0.6, fmaj7),
+                (11.0, 0.6, fmaj7),
+                (12.0, 2.1, d7b9),
+                (14.0, 1.8, gm7),
+                (16.0, 2.5, fmaj7),
+            ];
+            for (b, len, chord) in hits {
+                for (j, &n) in chord.iter().enumerate() {
+                    note(&mut out, b * beat + 0.008 * (j + 1) as f32, len * beat, n, 0.7);
+                }
+            }
+            // the left hand holds F2 under the Fmaj7 bar
+            note(&mut out, 8.0 * beat, 3.9 * beat, 41, 0.7);
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -110,6 +140,7 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
 pub fn tempo(name: &str) -> f32 {
     match name {
         "bass" | "split" => 110.0,
+        "comp" => 160.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths
@@ -159,6 +190,32 @@ mod tests {
         for k in 0..9 {
             assert!(offs[k] > ons[k + 1], "note {k} ends before the next starts: the word would restart");
         }
+    }
+
+    #[test]
+    fn the_comp_phrase_has_detached_chords_and_chords_under_held_keys() {
+        // a single-trigger organ strikes when a note starts with no key down
+        let p = phrase("comp").unwrap();
+        let (mut held, mut strikes, mut covered, mut last_on) = (0usize, 0, 0, f32::MIN);
+        for (t, msg) in p {
+            match msg {
+                Msg::NoteOn { .. } => {
+                    // a new chord, not the next note of the same one
+                    let first = t - last_on > 0.02;
+                    if held == 0 {
+                        strikes += 1;
+                    } else if first {
+                        covered += 1;
+                    }
+                    held += 1;
+                    last_on = t;
+                }
+                Msg::NoteOff { .. } => held -= 1,
+                _ => {}
+            }
+        }
+        assert!(strikes >= 5, "{strikes} chords start with no key held");
+        assert!(covered >= 3, "{covered} chords start under a held key");
     }
 
     #[test]

@@ -77,6 +77,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "heartbeat", preset: "Heartbeat", phrase: "lead" },
     Sample { stem: "star-arp", preset: "Star Arp", phrase: "arp" },
     Sample { stem: "pixel-rain", preset: "Pixel Rain", phrase: "chords" },
+    Sample { stem: "full-organ", preset: "Full Organ", phrase: "chords" },
+    Sample { stem: "jazz-perc", preset: "Jazz Perc", phrase: "comp" },
+    Sample { stem: "rock-organ", preset: "Rock Organ", phrase: "chords" },
+    Sample { stem: "flute", preset: "Flute", phrase: "lead" },
+    Sample { stem: "gospel-bass", preset: "Gospel Bass", phrase: "bass" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

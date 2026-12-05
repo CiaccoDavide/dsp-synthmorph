@@ -188,11 +188,11 @@ table.params td.t { color: var(--soft); }
     <li data-toc="1"><span class="n">1</span><span class="d">Getting started<small>What Synthmorph is, installing, the live app, the screen at a glance</small></span><span class="p">3</span></li>
     <li data-toc="2"><span class="n">2</span><span class="d">Parts<small>The eight parts, the mixer, voices, splits and layers</small></span><span class="p">8</span></li>
     <li data-toc="3"><span class="n">3</span><span class="d">Engines<small>How engines and their knobs work, Sine, Analog</small></span><span class="p">11</span></li>
-    <li data-toc="4"><span class="n">4</span><span class="d">Modulation<small>Envelopes, LFOs, the matrix</small></span><span class="p">22</span></li>
-    <li data-toc="5"><span class="n">5</span><span class="d">Effects<small>Sends, the chain order, chorus, delay and reverb</small></span><span class="p">25</span></li>
-    <li data-toc="6"><span class="n">6</span><span class="d">Presets<small>Multi and part presets, the factory sounds, the file format</small></span><span class="p">27</span></li>
-    <li data-toc="7"><span class="n">7</span><span class="d">MIDI<small>Channels, controllers, MPE, note expressions, using it in a DAW</small></span><span class="p">33</span></li>
-    <li data-toc="8"><span class="n">8</span><span class="d">Appendix<small>Specifications, performance, troubleshooting, parameter list</small></span><span class="p">35</span></li>
+    <li data-toc="4"><span class="n">4</span><span class="d">Modulation<small>Envelopes, LFOs, the matrix</small></span><span class="p">24</span></li>
+    <li data-toc="5"><span class="n">5</span><span class="d">Effects<small>Sends, the chain order, chorus, delay and reverb</small></span><span class="p">27</span></li>
+    <li data-toc="6"><span class="n">6</span><span class="d">Presets<small>Multi and part presets, the factory sounds, the file format</small></span><span class="p">29</span></li>
+    <li data-toc="7"><span class="n">7</span><span class="d">MIDI<small>Channels, controllers, MPE, note expressions, using it in a DAW</small></span><span class="p">35</span></li>
+    <li data-toc="8"><span class="n">8</span><span class="d">Appendix<small>Specifications, performance, troubleshooting, parameter list</small></span><span class="p">37</span></li>
   </ul>
 
   <h2>About this manual</h2>
@@ -242,7 +242,7 @@ table.params td.t { color: var(--soft); }
     <p>Synthmorph adds no latency of its own: a note starts on the exact sample it was played. Your audio interface and buffer size add their own delay. Bluetooth headphones add 150–250 ms that no software can remove, so play through wired headphones or an audio interface.</p>
   </div>
   <div class="note" data-label="CPU">
-    <p>One Analog voice costs about 0.3% of real time on an Apple M2 Pro at 512 samples. Eight parts of 16 Analog voices each use about a quarter of one core. See page <span data-ref="perf">35</span>.</p>
+    <p>One Analog voice costs about 0.3% of real time on an Apple M2 Pro at 512 samples. Eight parts of 16 Analog voices each use about a quarter of one core. See page <span data-ref="perf">37</span>.</p>
   </div>
 
   <h2>What's in the package</h2>
@@ -421,7 +421,7 @@ cargo run --release -p synthmorph_live -- \
     <tr><td class="n">Mode</td><td class="r">Poly · Mono · Legato</td><td><b>Mono</b>: one note at a time; the newest key plays, and letting it go returns to the one still held. <b>Legato</b>: like Mono, but a note played while another is held changes pitch without restarting the envelope.</td></tr>
     <tr><td class="n">Glide</td><td class="r">Off – 10 s (Off)</td><td>The time to slide from the last note to the new one. Poly glides from the last note played.</td></tr>
     <tr><td class="n">Glide on</td><td class="r">Always · Legato</td><td><b>Legato</b> glides only while another key is held, so detached notes land straight on pitch.</td></tr>
-    <tr><td class="n">Velocity</td><td class="r">Soft · Linear · Hard</td><td>How playing harder makes the note louder. <b>Soft</b> gets loud early; <b>Hard</b> needs a firm touch.</td></tr>
+    <tr><td class="n">Velocity</td><td class="r">Soft · Linear · Hard · Flat</td><td>How playing harder makes the note louder. <b>Soft</b> gets loud early; <b>Hard</b> needs a firm touch; <b>Flat</b> plays every note at full velocity, like an organ.</td></tr>
     <tr><td class="n">Transpose</td><td class="r">±24 st (0)</td><td>Shifts the part's notes. Key ranges still look at the key you pressed.</td></tr>
   </table>
 
@@ -722,6 +722,48 @@ cargo run --release -p synthmorph_live -- \
   <div class="pn">21</div>
 </section>
 
+<section class="page even">
+  <div class="rh"><span><b>Synthmorph</b> Owner's Manual</span><span>3 · Engines</span></div>
+  <div class="tab t3">Engines</div>
+  <div class="mod"><span class="dot" style="background:var(--lav)"></span><span class="name">Drawbar</span><span class="where">Engine</span></div><div class="rule"></div>
+  <p>A tonewheel organ, in the spirit of the one heard in jazz, gospel, soul and rock. From a soft, flute-like 8' to a full, buzzing "every drawbar out", with the percussion, key click and vibrato that give it life.</p>
+  <img src="media/engine-organ.png" alt="" style="width:100mm;border-radius:1.5mm;display:block;margin:2mm 0 3mm">
+  <ul>
+    <li>The nine <b>drawbars</b>, <b>16'</b> to <b>1'</b>, each add one sine: an octave below, a fifth, the note, then the harmonics above it. Each step down from 8 is 3 dB quieter, and 0 is off. A registration reads as nine digits: <b>888 000 000</b> is the first three out.</li>
+    <li><b>Perc</b> adds a decaying 2nd or 3rd harmonic to the first key of a phrase only: it strikes when no other key is held, so play detached to hear it. <b>Decay</b> is Fast or Slow. Turning it on lowers the drawbars 3 dB, as on the original.</li>
+    <li><b>Click</b> is the key contact noise. <b>Vibrato</b> is the scanner: V1 to V3 bend the pitch, C1 to C3 mix the bent sound with the dry one for a chorus. <b>Drive</b> is a tube-like overdrive and <b>Leakage</b> the faint hum of the other tonewheels.</li>
+  </ul>
+  <div class="note memo" data-label="TIP"><p>Organs don't respond to how hard you play: the Drawbar presets set the part's <b>Velocity</b> to <b>Flat</b>, so every note plays at full level.</p></div>
+  <div class="pn">22</div>
+</section>
+
+<section class="page odd">
+  <div class="rh"><span><b>Synthmorph</b> Owner's Manual</span><span>3 · Engines</span></div>
+  <div class="tab t3">Engines</div>
+  <h2 class="bar">Drawbar knobs</h2>
+<!-- BEGIN:engine:organ -->
+  <table class="macros">
+    <tr><th>Knob</th><th>Range (default)</th><th>What it does</th></tr>
+    <tr><td class="n">16'</td><td class="r">0 – 8<br>(8)</td><td>The sub-octave drawbar: an octave below the note</td></tr>
+    <tr><td class="n">5⅓'</td><td class="r">0 – 8<br>(8)</td><td>A fifth above the note, an octave down</td></tr>
+    <tr><td class="n">8'</td><td class="r">0 – 8<br>(8)</td><td>The note itself</td></tr>
+    <tr><td class="n">4'</td><td class="r">0 – 8<br>(0)</td><td>An octave above the note</td></tr>
+    <tr><td class="n">2⅔'</td><td class="r">0 – 8<br>(0)</td><td>An octave and a fifth above</td></tr>
+    <tr><td class="n">2'</td><td class="r">0 – 8<br>(0)</td><td>Two octaves above</td></tr>
+    <tr><td class="n">1⅗'</td><td class="r">0 – 8<br>(0)</td><td>Two octaves and a major third above</td></tr>
+    <tr><td class="n">1⅓'</td><td class="r">0 – 8<br>(0)</td><td>Two octaves and a fifth above</td></tr>
+    <tr><td class="n">1'</td><td class="r">0 – 8<br>(0)</td><td>Three octaves above</td></tr>
+    <tr><td class="n">Perc</td><td class="r">Off – 3rd<br>(Off)</td><td>A decaying 2nd or 3rd harmonic on the first key of a phrase (not while another key is held); lowers the drawbars 3 dB</td></tr>
+    <tr><td class="n">Decay</td><td class="r">Fast – Slow<br>(Fast)</td><td>How long the percussion rings: Fast (about 0.3 s) or Slow (about 1 s)</td></tr>
+    <tr><td class="n">Click</td><td class="r">0% – 100%<br>(40%)</td><td>Key contact noise at each note start</td></tr>
+    <tr><td class="n">Vibrato</td><td class="r">Off – C3<br>(Off)</td><td>Scanner vibrato (V1 to V3, deeper each) or chorus (C1 to C3, vibrato mixed with the dry sound)</td></tr>
+    <tr><td class="n">Drive</td><td class="r">0% – 100%<br>(10%)</td><td>Tube-like overdrive: warmth at first, then a growl</td></tr>
+    <tr><td class="n">Leakage</td><td class="r">0% – 100%<br>(30%)</td><td>Crosstalk from the other tonewheels: a faint hum of every drawbar</td></tr>
+  </table>
+<!-- END:engine:organ -->
+  <div class="pn">23</div>
+</section>
+
 <!-- ============================== 4: MODULATION ============================== -->
 <section class="page even" data-chapter="4" data-anchor="mod">
   <div class="rh"><span><b>Synthmorph</b> Owner's Manual</span><span>4 · Modulation</span></div>
@@ -735,7 +777,7 @@ cargo run --release -p synthmorph_live -- \
   <div class="fx-top"><img src="media/envelopes.png" alt=""><p>Two envelopes, rows 1 and 2, with <b>Attack</b>, <b>Decay</b>, <b>Sustain</b> and <b>Release</b> like the amp envelope. Each note gets its own; they start with the note and release with it. On their own they do nothing: route <b>Env 1</b> or <b>Env 2</b> somewhere in the matrix.</p></div>
 
   <div class="note memo" data-label="MEMO"><p>Modulation belongs to the part's sound: it travels with part presets, copy and paste.</p></div>
-  <div class="pn">22</div>
+  <div class="pn">24</div>
 </section>
 
 <section class="page odd">
@@ -754,7 +796,7 @@ cargo run --release -p synthmorph_live -- \
   <div class="mod"><span class="dot" style="background:var(--lav)"></span><span class="name">Matrix</span><span class="where">Mod view</span></div><div class="rule"></div>
   <img src="media/matrix.png" alt="" style="width:110mm;border-radius:1.5mm;display:block;margin:0 0 3mm">
   <p>Eight routes, one per row: a <b>source</b>, a <b>destination</b> and an <b>amount</b> from −100% to +100%. Click a source or destination to choose it. Drag the amount bar; hold <span class="k">Shift</span> for fine steps; double-click resets it to 0.</p>
-  <div class="pn">23</div>
+  <div class="pn">25</div>
 </section>
 
 <section class="page even">
@@ -802,7 +844,7 @@ cargo run --release -p synthmorph_live -- \
     <tr><td class="n">Pitch drop into each note</td><td>Env 1 (Decay 60 ms, Sustain 0) → Pitch, +50%</td></tr>
     <tr><td class="n">Notes spread across the stereo field</td><td>Key → Pan, +50%</td></tr>
   </table>
-  <div class="pn">24</div>
+  <div class="pn">26</div>
 </section>
 
 <!-- ============================== 5: EFFECTS ============================== -->
@@ -840,7 +882,7 @@ cargo run --release -p synthmorph_live -- \
     <li>Sends are taken after the part's level, pan and mute: a muted part stops feeding the effects, and its echoes ring out.</li>
     <li>A part that sends nothing is left exactly as it was: not a single sample changes.</li>
   </ul>
-  <div class="pn">25</div>
+  <div class="pn">27</div>
 </section>
 
 <section class="page even">
@@ -876,7 +918,7 @@ cargo run --release -p synthmorph_live -- \
     <tr><td class="n">Pre-delay</td><td class="r">0–200 ms (10 ms)</td><td>A gap before the reverb starts, which keeps the notes clear.</td></tr>
     <tr><td class="n">Level</td><td class="r">0–100% (50%)</td><td>The reverb you hear.</td></tr>
   </table>
-  <div class="pn">26</div>
+  <div class="pn">28</div>
 </section>
 
 <!-- ============================== 6: PRESETS ============================== -->
@@ -911,7 +953,7 @@ cargo run --release -p synthmorph_live -- \
   "params": { "master": -6.0, "p1_attack": 0.6, "p1_send_reverb": 0.5, "reverb_decay": 4.0, ... },
   "macros": [ { "cutoff": 900.0, "detune": 0.15, "filter": 0.0, ... }, ... ] }</pre>
   <p class="small">Unknown keys are ignored and missing keys take their defaults, so files can be written by hand or by a script.</p>
-  <div class="pn">27</div>
+  <div class="pn">29</div>
 </section>
 
 <!-- BEGIN:presets -->
@@ -931,7 +973,7 @@ cargo run --release -p synthmorph_live -- \
     <tr><td class="n">Analog Bass<div class="chain">Analog</div></td><td><div class="desc">A saw over a square an octave down, plus the sub, through a ladder filter that snaps shut after each note.</div><div class="small">Sample: the bass phrase</div></td><td><img src="../media/analog-bass.png" alt=""></td></tr>
     <tr><td class="n">Saw Lead<div class="chain">Analog</div></td><td><div class="desc">Two detuned saws, legato with a short glide and a light vibrato.</div><div class="small">Sample: the lead phrase</div></td><td><img src="../media/saw-lead.png" alt=""></td></tr>
   </table>
-  <div class="pn">28</div>
+  <div class="pn">30</div>
 </section>
 <section class="page odd">
   <div class="rh"><span><b>Synthmorph</b> Owner's Manual</span><span>6 · Presets</span></div>
@@ -949,7 +991,7 @@ cargo run --release -p synthmorph_live -- \
     <tr><td class="n">Tubular Bell<div class="chain">Opal</div></td><td><div class="desc">An inharmonic 1 : 3.5 bell whose upper partial fades before the body (C.Decay).</div><div class="small">Sample: the lead phrase</div></td><td><img src="../media/tubular-bell.png" alt=""></td></tr>
     <tr><td class="n">FM Slap Bass<div class="chain">Opal</div></td><td><div class="desc">A bright, slapped attack that drops to a round low end; Mono.</div><div class="small">Sample: the bass phrase</div></td><td><img src="../media/fm-slap-bass.png" alt=""></td></tr>
   </table>
-  <div class="pn">29</div>
+  <div class="pn">31</div>
 </section>
 <section class="page even">
   <div class="rh"><span><b>Synthmorph</b> Owner's Manual</span><span>6 · Presets</span></div>
@@ -967,7 +1009,7 @@ cargo run --release -p synthmorph_live -- \
     <tr><td class="n">Muted Bass<div class="chain">Strand</div></td><td><div class="desc">Short, dark and Mono: a picked, palm-muted bass.</div><div class="small">Sample: the bass phrase</div></td><td><img src="../media/muted-bass.png" alt=""></td></tr>
     <tr><td class="n">Kalimba<div class="chain">Strand</div></td><td><div class="desc">A stiff, metallic tine: its overtones run sharp (Stiffness), with no body.</div><div class="small">Sample: the arp phrase</div></td><td><img src="../media/kalimba.png" alt=""></td></tr>
   </table>
-  <div class="pn">30</div>
+  <div class="pn">32</div>
 </section>
 <section class="page odd">
   <div class="rh"><span><b>Synthmorph</b> Owner's Manual</span><span>6 · Presets</span></div>
@@ -985,7 +1027,7 @@ cargo run --release -p synthmorph_live -- \
     <tr><td class="n">Star Arp<div class="chain">Glyph</div></td><td><div class="desc">Key mode from the heart on: every key in the octave draws a different shape, read quickly.</div><div class="small">Sample: the arp phrase</div></td><td><img src="../media/star-arp.png" alt=""></td></tr>
     <tr><td class="n">Pixel Rain<div class="chain">Glyph</div></td><td><div class="desc">A fast, shimmering checkerboard in a long reverb: glittery rain.</div><div class="small">Sample: the chords phrase</div></td><td><img src="../media/pixel-rain.png" alt=""></td></tr>
   </table>
-  <div class="pn">31</div>
+  <div class="pn">33</div>
 </section>
 <section class="page even">
   <div class="rh"><span><b>Synthmorph</b> Owner's Manual</span><span>6 · Presets</span></div>
@@ -993,10 +1035,15 @@ cargo run --release -p synthmorph_live -- \
   <h2 class="bar">Factory presets (continued)</h2>
   <table class="pre">
     <tr><th>Preset</th><th>Sound</th><th>Spectrogram</th></tr>
+    <tr><td class="n">Full Organ<div class="chain">Drawbar</div></td><td><div class="desc">Drawbars 888 000 000 with chorus and a little drive: the classic jazz and gospel organ.</div><div class="small">Sample: the chords phrase</div></td><td><img src="../media/full-organ.png" alt=""></td></tr>
+    <tr><td class="n">Jazz Perc<div class="chain">Drawbar</div></td><td><div class="desc">888 000 000 with fast 3rd percussion: it strikes on detached chords, not on tied ones.</div><div class="small">Sample: the comp phrase</div></td><td><img src="../media/jazz-perc.png" alt=""></td></tr>
+    <tr><td class="n">Rock Organ<div class="chain">Drawbar</div></td><td><div class="desc">Every drawbar out, driven hard, with chorus.</div><div class="small">Sample: the chords phrase</div></td><td><img src="../media/rock-organ.png" alt=""></td></tr>
+    <tr><td class="n">Flute<div class="chain">Drawbar</div></td><td><div class="desc">The 8' drawbar alone, with vibrato and no click: soft and pure.</div><div class="small">Sample: the lead phrase</div></td><td><img src="../media/flute.png" alt=""></td></tr>
+    <tr><td class="n">Gospel Bass<div class="chain">Drawbar</div></td><td><div class="desc">838 000 000 in Mono, for left-hand bass lines.</div><div class="small">Sample: the bass phrase</div></td><td><img src="../media/gospel-bass.png" alt=""></td></tr>
     <tr><td class="n">Bass + Pad<div class="chain">3 parts · Analog + Analog + Sine</div></td><td><div class="desc">A split with a layer: an Analog bass below C4; above it a chorused saw pad and a sine bell an octave up.</div><div class="small">Sample: the split phrase</div></td><td><img src="../media/bass-pad.png" alt=""></td></tr>
     <tr><td class="n">Velocity Keys<div class="chain">2 parts · Sine + Analog</div></td><td><div class="desc">A velocity layer: soft notes play sine keys, notes at velocity 90 and up an Analog brass stab.</div><div class="small">Sample: the dynamics phrase</div></td><td><img src="../media/velocity-keys.png" alt=""></td></tr>
   </table>
-  <div class="pn">32</div>
+  <div class="pn">34</div>
 </section>
 
 <!-- END:presets -->
@@ -1030,7 +1077,7 @@ cargo run --release -p synthmorph_live -- \
 
   <h2>Note expressions (CLAP and VST3)</h2>
   <p>Hosts that edit single notes can send per-note <b>tuning</b> (in semitones), <b>pressure</b> and <b>brightness</b>. Synthmorph applies each one to the note it names, by the host's note id, so two notes of the same chord can bend apart.</p>
-  <div class="pn">33</div>
+  <div class="pn">35</div>
 </section>
 
 <section class="page even">
@@ -1040,7 +1087,7 @@ cargo run --release -p synthmorph_live -- \
   <ul>
     <li><b>Automation:</b> every knob, switch and choice is a host parameter, grouped as Master, FX and Part 1–8 (with a Mod sub-group). Engine knobs appear as <i>Macro 1</i> to <i>Macro 16</i> in each part's group; what each does depends on the engine.</li>
     <li><b>Saved with the project:</b> every parameter, the preset's name, the selected part, the view (Play, Mod or FX), the palette and the Parts chip.</li>
-    <li><b>Tempo:</b> synced LFOs and the delay follow the host's tempo. Without one, they follow the <b>BPM</b> field (page <span data-ref="mod">22</span>).</li>
+    <li><b>Tempo:</b> synced LFOs and the delay follow the host's tempo. Without one, they follow the <b>BPM</b> field (page <span data-ref="mod">24</span>).</li>
     <li><b>Tails:</b> while a part sends to an effect, Synthmorph tells the host how long the effects ring after the last note, so the echoes and the reverb are not cut when playback stops or a region ends.</li>
     <li><b>Latency:</b> none. Synthmorph reports zero, and notes start on the exact sample the host sends them.</li>
   </ul>
@@ -1048,7 +1095,7 @@ cargo run --release -p synthmorph_live -- \
   <p>To play different parts from different tracks, give each part its own <b>Channel</b>, then send each track's MIDI to Synthmorph on that channel. In Ableton Live, add MIDI tracks whose <i>MIDI To</i> is the Synthmorph track, and pick the channel. In Bitwig and Reaper, route the tracks' notes to the instrument and set each track's output channel.</p>
   <h2>Concert pitch</h2>
   <p><b>Tune</b> on the Master card sets A4 for every part, from 415 Hz to 466 Hz: a semitone below and above 440 Hz.</p>
-  <div class="pn">34</div>
+  <div class="pn">36</div>
 </section>
 
 <!-- ============================== 8: APPENDIX ============================== -->
@@ -1089,7 +1136,7 @@ cargo run --release -p synthmorph_live -- \
     <tr><td class="n">Ableton doesn't list it</td><td>Turn on the VST3 user folder in Settings → Plug-Ins and rescan.</td></tr>
     <tr><td class="n">The delay ignores Time</td><td><b>Sync</b> is on: set it to Off to use Time.</td></tr>
   </table>
-  <div class="pn">35</div>
+  <div class="pn">37</div>
 </section>
 
 <!-- BEGIN:params -->
@@ -1124,10 +1171,10 @@ cargo run --release -p synthmorph_live -- \
     <tr><td class="g">Effects</td><td class="r">fx_order</td><td class="n">Order</td><td class="r">6 orders</td><td class="r">Chorus &gt; Delay &gt; Reverb</td><td class="t">Which effect feeds which: each one hears the effects before it</td></tr>
     <tr><td class="g">Part</td><td class="r">p{n}_on</td><td class="n">On</td><td class="r">Off – On</td><td class="r">On</td><td class="t">Switch the part on or off. An off part plays nothing</td></tr>
     <tr><td class="g">Part</td><td class="r">p{n}_channel</td><td class="n">Channel</td><td class="r">Omni – 16</td><td class="r">Omni</td><td class="t">The MIDI channel this part plays on. Omni: every channel</td></tr>
-    <tr><td class="g">Part</td><td class="r">p{n}_engine</td><td class="n">Engine</td><td class="r">Sine – Glyph</td><td class="r">Sine</td><td class="t">The instrument this part plays</td></tr>
+    <tr><td class="g">Part</td><td class="r">p{n}_engine</td><td class="n">Engine</td><td class="r">Sine – Drawbar</td><td class="r">Sine</td><td class="t">The instrument this part plays</td></tr>
     <tr><td class="g">Part</td><td class="r">p{n}_voices</td><td class="n">Voices</td><td class="r">1 – 32</td><td class="r">16</td><td class="t">How many notes can sound at once. The oldest note makes room for a new one</td></tr>
   </table>
-  <div class="pn">36</div>
+  <div class="pn">38</div>
 </section>
 <section class="page odd">
   <div class="rh"><span><b>Synthmorph</b> Owner's Manual</span><span>Appendix</span></div>
@@ -1146,7 +1193,7 @@ cargo run --release -p synthmorph_live -- \
     <tr><td class="g">Part</td><td class="r">p{n}_mode</td><td class="n">Mode</td><td class="r">Poly – Legato</td><td class="r">Poly</td><td class="t">Poly: chords. Mono: one note at a time. Legato: one note, and overlapping notes don't restart it</td></tr>
     <tr><td class="g">Part</td><td class="r">p{n}_glide</td><td class="n">Glide</td><td class="r">Off – 10s</td><td class="r">Off</td><td class="t">Time to slide from one note's pitch to the next. Fully left: off</td></tr>
     <tr><td class="g">Part</td><td class="r">p{n}_glide_mode</td><td class="n">Glide on</td><td class="r">Always – Legato</td><td class="r">Always</td><td class="t">Always: every note glides. Legato: only notes played while another is held</td></tr>
-    <tr><td class="g">Part</td><td class="r">p{n}_vel_curve</td><td class="n">Velocity</td><td class="r">Soft – Hard</td><td class="r">Linear</td><td class="t">How hard you play maps to loudness. Soft: light playing is louder. Hard: you need to dig in</td></tr>
+    <tr><td class="g">Part</td><td class="r">p{n}_vel_curve</td><td class="n">Velocity</td><td class="r">Soft – Flat</td><td class="r">Linear</td><td class="t">How hard you play maps to loudness. Soft: light playing is louder. Hard: you need to dig in. Flat: every note at full velocity, like an organ</td></tr>
     <tr><td class="g">Part</td><td class="r">p{n}_mpe</td><td class="n">MPE</td><td class="r">Off – On</td><td class="r">Off</td><td class="t">MPE: each note on its own channel, with its own bend, pressure and brightness. Channel 1 is the master</td></tr>
     <tr><td class="g">Part</td><td class="r">p{n}_mpe_bend</td><td class="n">MPE bend</td><td class="r">0st – 96st</td><td class="r">48st</td><td class="t">How far a single note bends in MPE, in semitones</td></tr>
     <tr><td class="g">Part</td><td class="r">p{n}_keylo</td><td class="n">Key low</td><td class="r">C-1 – G9</td><td class="r">C-1</td><td class="t">The lowest key this part plays. Set it with Key high to split the keyboard</td></tr>
@@ -1163,7 +1210,7 @@ cargo run --release -p synthmorph_live -- \
     <tr><td class="g">Mod</td><td class="r">p{n}_lfo{1,2}_shape</td><td class="n">Shape</td><td class="r">Sine – S&amp;H</td><td class="r">Sine</td><td class="t">LFO shape: sine, triangle, saw, square, or S&amp;H (a new random step each cycle)</td></tr>
     <tr><td class="g">Mod</td><td class="r">p{n}_lfo{1,2}_rate</td><td class="n">Rate</td><td class="r">0.01Hz – 50Hz</td><td class="r">2.00Hz</td><td class="t">LFO speed, in cycles per second (when Sync is off)</td></tr>
   </table>
-  <div class="pn">37</div>
+  <div class="pn">39</div>
 </section>
 <section class="page even">
   <div class="rh"><span><b>Synthmorph</b> Owner's Manual</span><span>Appendix</span></div>
@@ -1181,7 +1228,7 @@ cargo run --release -p synthmorph_live -- \
     <tr><td class="g">Part</td><td class="r">p{n}_send_delay</td><td class="n">Delay</td><td class="r">0% – 100%</td><td class="r">0%</td><td class="t">How much of this part goes to the delay</td></tr>
     <tr><td class="g">Part</td><td class="r">p{n}_send_reverb</td><td class="n">Reverb</td><td class="r">0% – 100%</td><td class="r">0%</td><td class="t">How much of this part goes to the reverb</td></tr>
   </table>
-  <div class="pn">38</div>
+  <div class="pn">40</div>
 </section>
 
 <!-- END:params -->

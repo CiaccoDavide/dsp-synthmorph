@@ -310,10 +310,27 @@ fn the_velocity_curve_shapes_the_level() {
         let mut synth = Synth::new(SR, BLOCK);
         rms(&render(&mut synth, &s, &[on(0, 69, velocity)], 0.3)[secs(0.1)..])
     };
-    for (curve, want) in [(VelCurve::Soft, -3.01), (VelCurve::Linear, -6.02), (VelCurve::Hard, -12.04)] {
+    for (curve, want) in [(VelCurve::Soft, -3.01), (VelCurve::Linear, -6.02), (VelCurve::Hard, -12.04), (VelCurve::Flat, 0.0)] {
         let got = db(level(curve, 0.5) / level(curve, 1.0));
         assert!((got - want).abs() < 0.2, "{curve:?}: half velocity is {got} dB");
     }
+}
+
+#[test]
+fn the_flat_curve_plays_every_note_at_full_velocity_for_the_matrix_too() {
+    // Velocity routed to Pitch: under Flat a soft note bends as far as a hard one
+    let pitch = |curve: VelCurve, velocity: f32| {
+        let mut s = settings(PlayMode::Poly);
+        s.parts[0].vel_curve = curve;
+        s.parts[0].matrix[0] = Route { source: Source::Velocity, dest: Dest::Pitch, amount: 0.25 };
+        let mut synth = Synth::new(SR, BLOCK);
+        peak_hz(&render(&mut synth, &s, &[on(0, 57, velocity)], 0.5)[secs(0.1)..])
+    };
+    let (soft, hard) = (pitch(VelCurve::Flat, 0.1), pitch(VelCurve::Flat, 1.0));
+    let apart = |a: f32, b: f32| (1200.0 * (a / b).log2()).abs();
+    assert!(apart(soft, hard) < 1.0, "Flat: {soft:.1} Hz soft, {hard:.1} Hz hard");
+    let linear = pitch(VelCurve::Linear, 0.1);
+    assert!(apart(linear, hard) > 50.0, "Linear: {linear:.1} Hz soft, {hard:.1} Hz hard");
 }
 
 #[test]

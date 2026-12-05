@@ -11,6 +11,7 @@ pub mod analog;
 pub mod fm;
 pub mod glyph;
 pub mod glyph_data;
+pub mod organ;
 pub mod pluck;
 pub mod prism;
 pub mod sine;
@@ -25,10 +26,11 @@ pub enum EngineKind {
     Pluck,
     Prism,
     Glyph,
+    Organ,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 6] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph];
+    pub const ALL: [EngineKind; 7] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ];
 
     pub fn index(self) -> usize {
         self as usize
@@ -46,6 +48,7 @@ impl EngineKind {
             EngineKind::Pluck => &pluck::INFO,
             EngineKind::Prism => &prism::INFO,
             EngineKind::Glyph => &glyph::INFO,
+            EngineKind::Organ => &organ::INFO,
         }
     }
 
@@ -71,6 +74,7 @@ pub struct EngineBank {
     pluck: pluck::Strand,
     prism: prism::Prism,
     glyph: glyph::Glyph,
+    organ: organ::Organ,
 }
 
 impl EngineBank {
@@ -78,6 +82,7 @@ impl EngineBank {
         let mut b = Self { sine: sine::Sine::default(), analog: analog::Analog::default(), fm: fm::Fm::default(), pluck: pluck::Strand::default(),
             prism: prism::Prism::default(),
             glyph: glyph::Glyph::default(),
+            organ: organ::Organ::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -97,6 +102,7 @@ impl EngineBank {
             EngineKind::Pluck => &mut self.pluck,
             EngineKind::Prism => &mut self.prism,
             EngineKind::Glyph => &mut self.glyph,
+            EngineKind::Organ => &mut self.organ,
         }
     }
 }

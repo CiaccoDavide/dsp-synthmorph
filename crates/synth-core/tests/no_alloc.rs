@@ -58,7 +58,7 @@ fn processing_never_allocates() {
                 p.mode = [PlayMode::Poly, PlayMode::Mono, PlayMode::Legato][(block as usize / 7 + i) % 3];
                 p.glide = [0.0, 0.002, 0.3, 10.0][(block as usize / 3 + i) % 4];
                 p.glide_mode = if block % 4 < 2 { GlideMode::Always } else { GlideMode::Legato };
-                p.vel_curve = [VelCurve::Soft, VelCurve::Linear, VelCurve::Hard][block as usize % 3];
+                p.vel_curve = [VelCurve::Soft, VelCurve::Linear, VelCurve::Hard, VelCurve::Flat][block as usize % 4];
                 p.mpe = (block / 11 + i as u32).is_multiple_of(2);
                 p.mpe_bend = if block.is_multiple_of(2) { 96.0 } else { 0.0 };
                 p.key_lo = [0, 40, 90][(block as usize + i) % 3];

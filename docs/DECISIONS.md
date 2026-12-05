@@ -307,3 +307,16 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **The `spell` phrase** plays 0.45 s a letter, not the spec's 0.6 s: the spectrogram shows about 4.8 s, and the whole word must fit. Spell Synthmorph reads at 27 columns a second to match.
   - **Held keys without `begin_chunk`:** each voice keeps a held flag, cleared by `release`. A slot that starts while still flagged was stolen, so the part's count drops by one then. That covers stealing without the D35 hook, which waits for its first real user.
   - **Speed's unit** reads "/s" so the Engine card fits "SYNTHMORPH" next to it.
+
+## D45. Drawbar: nine knobs, no rotary, a per-voice held flag, Flat landed
+- **What:** Drawbar (`organ`) shows its nine drawbars as ordinary Int knobs and ships no rotary speaker; the rotary is a later plan of its own (a master or per-part effect).
+- **Why:** the user chose both (the spec's open questions). The 15 knobs fit the Engine card in three rows, and a rotary acts on the part's stereo output, not on a voice.
+- **Details:**
+  - **Flat velocity curve (D38) landed here:** `VelCurve::Flat` appended, the spec's range 0–3. Every Drawbar preset sets it.
+  - **Single trigger without `begin_chunk`:** the held-key count uses Glyph's per-voice held flag (D44); a test steals a held voice and checks the next lone key still strikes. D35 still waits for its first real user.
+  - **Click 0 is a clean onset:** the wheels start at phase 0 then; Click scales a random start phase per wheel (the "phase-random onset") as well as the noise burst.
+  - **Footage labels use an apostrophe (16'),** not the prime sign: the UI font has no ′.
+  - **Vibrato depth** is the delay's peak-to-peak sweep (0.5, 1, 2 ms); the delay is `D/2 (1 − cos)`, so V3 bends the pitch about ±4.3 % (±74 cents) at 6.9 Hz. The chorus mixes it 50/50 with dry.
+  - **Level:** a drawbar at 8 is a 0.28 sine, so registrations get louder as drawbars come out, as on the real organ; Drive bounds the output below 1.
+  - **The `comp` phrase** is 160 BPM at velocity 0.7 (0.8 pushed Wide Layer just over 0 dBFS on the overlapping chords).
+  - **CPU:** about 2× Sine per voice; 16 voices take 2.5 % of an M2 Pro core (the spec's budget is 4 %).

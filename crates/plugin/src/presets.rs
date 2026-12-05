@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Analog, Fm, Glyph, Pluck, Prism, Sine};
+    use EngineKind::{Analog, Fm, Glyph, Organ, Pluck, Prism, Sine};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -859,6 +859,74 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 0.6)
             .part(0, Pp::Level, -12.0)
             .part(0, Pp::SendReverb, 0.4),
+        // Drawbar: 888 000 000 with chorus and a little drive, the classic jazz and gospel sound
+        Preset::init("Full Organ")
+            .engine(0, Organ)
+            .macro_value(0, "vibrato", 6.0) // C3
+            .macro_value(0, "drive", 0.25)
+            .part(0, Pp::VelCurve, 3.0) // Flat
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.03)
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::SendReverb, 0.2),
+        // Drawbar: 888 000 000 with fast 3rd percussion, for staccato comping
+        Preset::init("Jazz Perc")
+            .engine(0, Organ)
+            .macro_value(0, "perc", 2.0) // 3rd
+            .macro_value(0, "percdecay", 0.0) // Fast
+            .macro_value(0, "vibrato", 1.0) // V1
+            .macro_value(0, "click", 0.5)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.03)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.15),
+        // Drawbar: every drawbar out, driven hard, with chorus
+        Preset::init("Rock Organ")
+            .engine(0, Organ)
+            .macro_value(0, "db4", 8.0)
+            .macro_value(0, "db223", 8.0)
+            .macro_value(0, "db2", 8.0)
+            .macro_value(0, "db135", 8.0)
+            .macro_value(0, "db113", 8.0)
+            .macro_value(0, "db1", 8.0)
+            .macro_value(0, "vibrato", 6.0) // C3
+            .macro_value(0, "drive", 0.7)
+            .macro_value(0, "click", 0.6)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.04)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.2),
+        // Drawbar: the 8′ alone with vibrato and no click: soft and pure
+        Preset::init("Flute")
+            .engine(0, Organ)
+            .macro_value(0, "db16", 0.0)
+            .macro_value(0, "db513", 0.0)
+            .macro_value(0, "click", 0.0)
+            .macro_value(0, "vibrato", 2.0) // V2
+            .macro_value(0, "drive", 0.0)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.02)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, 0.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // Drawbar: 838 000 000 in Mono, a left-hand bass line
+        Preset::init("Gospel Bass")
+            .engine(0, Organ)
+            .macro_value(0, "db513", 3.0)
+            .macro_value(0, "click", 0.6)
+            .macro_value(0, "drive", 0.2)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.004)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.03)
+            .part(0, Pp::Level, -3.0),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

@@ -259,7 +259,7 @@ const MODES: &[&str] = &["Poly", "Mono", "Legato"];
 /// In [`GlideMode`] order.
 const GLIDE_MODES: &[&str] = &["Always", "Legato"];
 /// In [`VelCurve`] order.
-const VEL_CURVES: &[&str] = &["Soft", "Linear", "Hard"];
+const VEL_CURVES: &[&str] = &["Soft", "Linear", "Hard", "Flat"];
 const CHANNELS: &[&str] = &["Omni", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16"];
 
 /// Engine names, in [`EngineKind`] order.
@@ -350,7 +350,7 @@ fn build() -> Vec<Spec> {
             // the bottom of the range is Off
             (Pp::Glide, "glide", "Glide", "Glide", (GLIDE_OFF, 10.0, GLIDE_OFF), " s", Scale::Log, false),
             (Pp::GlideMode, "glide_mode", "Glide mode", "Glide on", (0.0, 1.0, 0.0), "", Scale::Choice(GLIDE_MODES), false),
-            (Pp::VelCurve, "vel_curve", "Velocity curve", "Velocity", (0.0, 2.0, 1.0), "", Scale::Choice(VEL_CURVES), false),
+            (Pp::VelCurve, "vel_curve", "Velocity curve", "Velocity", (0.0, 3.0, 1.0), "", Scale::Choice(VEL_CURVES), false),
             (Pp::Mpe, "mpe", "MPE", "MPE", (0.0, 1.0, 0.0), "", Scale::Choice(ON_OFF), false),
             (Pp::MpeBend, "mpe_bend", "MPE bend range", "MPE bend", (0.0, 96.0, defaults.mpe_bend), " st", Scale::Int, false),
             (Pp::KeyLo, "keylo", "Key low", "Key low", (0.0, 127.0, defaults.key_lo as f32), "", Scale::Int, false),
@@ -576,7 +576,7 @@ pub fn tip(p: P) -> &'static str {
             Pp::Mode => "Poly: chords. Mono: one note at a time. Legato: one note, and overlapping notes don't restart it",
             Pp::Glide => "Time to slide from one note's pitch to the next. Fully left: off",
             Pp::GlideMode => "Always: every note glides. Legato: only notes played while another is held",
-            Pp::VelCurve => "How hard you play maps to loudness. Soft: light playing is louder. Hard: you need to dig in",
+            Pp::VelCurve => "How hard you play maps to loudness. Soft: light playing is louder. Hard: you need to dig in. Flat: every note at full velocity, like an organ",
             Pp::Mpe => "MPE: each note on its own channel, with its own bend, pressure and brightness. Channel 1 is the master",
             Pp::MpeBend => "How far a single note bends in MPE, in semitones",
             Pp::KeyLo => "The lowest key this part plays. Set it with Key high to split the keyboard",
@@ -690,7 +690,7 @@ pub fn settings(v: impl Fn(usize) -> f32) -> Settings {
             mode: [PlayMode::Poly, PlayMode::Mono, PlayMode::Legato][choice(pv(Pp::Mode), 3)],
             glide: if pv(Pp::Glide) <= GLIDE_OFF * 1.0001 { 0.0 } else { pv(Pp::Glide) },
             glide_mode: [GlideMode::Always, GlideMode::Legato][choice(pv(Pp::GlideMode), 2)],
-            vel_curve: [VelCurve::Soft, VelCurve::Linear, VelCurve::Hard][choice(pv(Pp::VelCurve), 3)],
+            vel_curve: [VelCurve::Soft, VelCurve::Linear, VelCurve::Hard, VelCurve::Flat][choice(pv(Pp::VelCurve), 4)],
             mpe: pv(Pp::Mpe) >= 0.5,
             mpe_bend: pv(Pp::MpeBend),
             key_lo: pv(Pp::KeyLo).round().clamp(0.0, 127.0) as u8,
