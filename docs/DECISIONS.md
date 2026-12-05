@@ -514,3 +514,15 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **The register vent fades out from 600 to 840 Hz:** above that the twelfth is too damped to take over, and the vent only choked the note.
   - **The pan pipe and clarinet output the bore's end; the DC blocker comes before the limiter.**
   - **The spec's Legato with a short glide:** the legato presets glide 30–50 ms on slurs only (Glide mode Legato).
+
+## D64. Bow: sympathetic strings, a fixed vibrato, the mute as a preset, and a bow force that follows the player
+- **What:** Bow (`bowed`), a bowed waveguide string with a friction model, a wooden body (Violin, Viola, Cello, Bass) and four open strings that ring along. The user chose a **fixed preset vibrato** (LFO 1 → Pitch; a delayed vibrato waits for a "via" route in the matrix), **sympathetic strings with a Sympathy macro** (the 12th macro: the body's four open strings as tuned combs, fed by the bridge), and **the mute as a preset** (Muted Violin) rather than a macro.
+- **Details:**
+  - **The bow's force follows the player (Schelleng):** with one friction slope for everything, a fast bow, a bow near the bridge or a low note slipped twice a period instead of locking into the Helmholtz motion. The slope is scaled by (0.15 / bow speed)^0.7, by the position against 0.12 (a square root nearer the bridge, linear beyond: measured), and by (Hz / 440)^0.3 below A4.
+  - **The bowed loop gain is 0.97 at the fundamental on every note, and the loss follows the f² law** (`Tune`): a fixed pole took too much from the top notes, which died, and a fixed T60 took a quarter of a low note's energy per period, which broke its Helmholtz motion. The gain never reaches 1 at DC (a dark, high note blew up to NaN).
+  - **Pressure also scales the string's loss** (8× more at 0, 8× less at 1): in Helmholtz bowing the friction slope alone barely changes the spectrum, and the spec wants the brightness to rise with Pressure. The slope runs from 2.6 (light) to 1.0 (heavy), so light pressure still locks.
+  - **The loss filter's delay comes out of the bridge side,** so the bow sits at Position of the whole loop: at 0.25 the 4th and 8th harmonics are 15 dB and more under their neighbours.
+  - **Lifting takes the bow's weight off while it keeps moving:** slowing the bow on the string damped it 11 dB before the free ring began, so the decay came out a quarter short of Lift + Ring.
+  - **A bow nearer the bridge than 0.12 is turned down** (position / 0.12)^0.7: the string swings wider there, and at full Pressure and Speed it reached the limiter, whose lopsided clipping left DC.
+  - **The pitch tests read a long window, the bass from its strongest harmonic:** the bass body's lowest resonance sits above the low E, whose fundamental is weak, as on a real double bass.
+  - **CPU:** the open strings are plain interpolated combs tuned in `reset`, the neck's all-pass is first-order Thiran, and the speed's power is taken at the ends of each call: 8 voices cost about 3 % of real time.

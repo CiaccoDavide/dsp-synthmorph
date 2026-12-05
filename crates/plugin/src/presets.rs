@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Vibes, Wavetable, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Vibes, Wavetable, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -2126,6 +2126,108 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Level, -12.0)
             .part(0, Pp::SendChorus, 0.6)
             .part(0, Pp::SendReverb, 0.4),
+        // Bow: a bowed waveguide string. The part's release outlasts Lift + Ring, so the
+        // string's own ring ends each note.
+        Preset::init("Solo Violin")
+            .engine(0, Bowed)
+            .macro_value(0, "position", 0.1)
+            .macro_value(0, "ring", 1.0)
+            .part(0, Pp::Mode, 2.0) // Legato: a finger change under the same bow
+            .part(0, Pp::Glide, 0.02)
+            .part(0, Pp::GlideMode, 1.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.3)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::lfo(0, 1), 5.5)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(0, 2), 0.0125) // ±15 cents
+            .part(0, Pp::route(1, 0), 4.0) // Pressure
+            .part(0, Pp::route(1, 1), 2.0) // -> Pressure: dig in
+            .part(0, Pp::route(1, 2), 0.3)
+            .part(0, Pp::SendReverb, 0.3),
+        Preset::init("Cello")
+            .engine(0, Bowed)
+            .macro_value(0, "body", 2.0)
+            .macro_value(0, "bright", 0.35)
+            .macro_value(0, "bowin", 0.15)
+            .macro_value(0, "ring", 1.2)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.03)
+            .part(0, Pp::GlideMode, 1.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::lfo(0, 1), 5.0)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(0, 2), 0.01)
+            .part(0, Pp::route(1, 0), 3.0) // Wheel
+            .part(0, Pp::route(1, 1), 4.0) // -> Speed: swells
+            .part(0, Pp::route(1, 2), 0.4)
+            .part(0, Pp::SendReverb, 0.3),
+        Preset::init("Pizz Bass")
+            .engine(0, Bowed)
+            .macro_value(0, "body", 3.0)
+            .macro_value(0, "bowin", 0.01)
+            .macro_value(0, "lift", 0.01)
+            .macro_value(0, "bite", 1.0)
+            .macro_value(0, "speed", 0.8)
+            .macro_value(0, "ring", 1.5)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.6)
+            .part(0, Pp::Level, -3.0),
+        Preset::init("Ponticello")
+            .engine(0, Bowed)
+            .macro_value(0, "position", 0.03)
+            .macro_value(0, "pressure", 0.8)
+            .macro_value(0, "ring", 1.0)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.02)
+            .part(0, Pp::GlideMode, 1.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.3)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::SendReverb, 0.3),
+        Preset::init("Muted Violin")
+            .engine(0, Bowed)
+            .macro_value(0, "body", 1.0) // the mute weighs the bridge down: a lower, darker body
+            .macro_value(0, "bodymix", 1.0)
+            .macro_value(0, "bright", 0.0)
+            .macro_value(0, "pressure", 0.3)
+            .macro_value(0, "position", 0.18)
+            .macro_value(0, "sympathy", 0.0)
+            .macro_value(0, "ring", 0.8)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.02)
+            .part(0, Pp::GlideMode, 1.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -3.0)
+            .part(0, Pp::lfo(0, 1), 5.5)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(0, 2), 0.01)
+            .part(0, Pp::SendReverb, 0.25),
+        Preset::init("String Quartet")
+            .engine(0, Bowed)
+            .macro_value(0, "body", 1.0)
+            .macro_value(0, "bowin", 0.4)
+            .macro_value(0, "lift", 0.5)
+            .macro_value(0, "rosin", 0.3)
+            .macro_value(0, "ring", 1.0)
+            .part(0, Pp::Voices, 8.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.6)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.35),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

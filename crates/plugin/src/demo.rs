@@ -4,7 +4,7 @@
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 15] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths"];
+pub const PHRASES: [&str; 16] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -285,6 +285,18 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                 note(&mut out, at * beat, end, n, 0.7 + 0.05 * (k % 3) as f32);
             }
         }
+        // a slow cello line at 72 BPM (notes 36 to 60): six bow strokes, two of them
+        // slurred into the next note, the others lifted a little early, and a last note
+        // held for 3 s so the free ring after it shows
+        "bowing" => {
+            // (beat, note, length in beats, slurred into the next)
+            let line: [(f32, u8, f32, bool); 6] = [(0.0, 48, 1.5, false), (1.5, 50, 1.0, true), (2.5, 52, 1.0, false), (3.5, 55, 0.5, true), (4.0, 53, 1.0, false), (5.0, 48, 3.0 / 0.833_333, false)];
+            let beat = 60.0 / 72.0;
+            for (k, &(at, n, len, slur)) in line.iter().enumerate() {
+                let end = if slur { len * beat + 0.04 } else if k + 1 < line.len() { len * beat - 0.1 } else { len * beat };
+                note(&mut out, at * beat, end, n, 0.65 + 0.1 * (k % 2) as f32);
+            }
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -301,6 +313,7 @@ pub fn tempo(name: &str) -> f32 {
         "beat" => 110.0,
         "funk" => 100.0,
         "breaths" => 80.0,
+        "bowing" => 72.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths
@@ -400,6 +413,24 @@ mod tests {
         assert!(slurred >= 5 && tongued == 2, "{slurred} slurred, {tongued} tongued");
         let last = notes.last().unwrap();
         assert!(last.1 - last.0 >= 2.0, "the last note lasts {:.2} s", last.1 - last.0);
+    }
+
+    #[test]
+    fn the_bowing_phrase_slurs_two_strokes_and_holds_the_last_in_the_cello_range() {
+        let p = phrase("bowing").unwrap();
+        let mut notes: Vec<(f32, f32, u8)> = Vec::new();
+        for (i, e) in p.iter().enumerate() {
+            if let Msg::NoteOn { note, .. } = e.1 {
+                let end = p[i..].iter().find(|f| matches!(f.1, Msg::NoteOff { note: m, .. } if m == note)).unwrap().0;
+                notes.push((e.0, end, note));
+            }
+        }
+        assert_eq!(notes.len(), 6);
+        assert!(notes.iter().all(|n| (36..=60).contains(&n.2)), "the cello's range");
+        let slurred = notes.windows(2).filter(|w| w[0].1 > w[1].0).count();
+        assert_eq!(slurred, 2, "two slurs");
+        let last = notes.last().unwrap();
+        assert!(last.1 - last.0 >= 3.0, "the last note lasts {:.2} s", last.1 - last.0);
     }
 
     #[test]

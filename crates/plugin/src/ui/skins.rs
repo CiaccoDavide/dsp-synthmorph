@@ -513,6 +513,19 @@ const BREATH: Skin = Skin {
     live: None,
 };
 
+/// A violin: amber varnish on flamed maple, a black purfling line, ebony pegs for knobs.
+const BOW: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x7a3e16), rgb(0x3c1c0c)),
+    border: rgb(0x1c100a),
+    title: rgb(0xf6ead2),
+    label: rgb(0xf2e2c4),
+    value: rgb(0xead6b0),
+    accent: rgb(0xf0c27a),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x1c1512), rim: rgb(0x6a4a32), pointer: rgb(0xf2e2c4), track: rgb(0x4a2410), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grain(rgb(0x8a4c22)), Ornament::Stripe { color: rgb(0x120a06), y: 27.0, h: 2.0 }],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -538,6 +551,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Harpsi => &QUILL,
         EngineKind::Vibes => &VIBE,
         EngineKind::Wind => &BREATH,
+        EngineKind::Bowed => &BOW,
     }
 }
 

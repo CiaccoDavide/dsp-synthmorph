@@ -34,7 +34,21 @@ impl Allpass1 {
         self.s = 0.0;
     }
 
-    fn flush(&mut self) {
+    /// The output the next [`tick`](Self::tick) with input `x` and coefficient `a` would
+    /// give without `a * x`: what the state alone contributes.
+    #[inline]
+    pub fn state(&self) -> f32 {
+        self.s
+    }
+
+    /// Set the state so the next tick with input `x` and coefficient `a` gives exactly
+    /// `y`: bridges a jump in the delay before the all-pass (Bow's neck segment).
+    #[inline]
+    pub fn hold(&mut self, y: f32, x: f32, a: f32) {
+        self.s = y - a * x;
+    }
+
+    pub fn flush(&mut self) {
         self.s = flush(self.s);
     }
 }

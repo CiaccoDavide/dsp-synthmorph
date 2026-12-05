@@ -159,6 +159,12 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "pan-pipes", preset: "Pan Pipes", phrase: "breaths" },
     Sample { stem: "shakuhachi-air", preset: "Shakuhachi Air", phrase: "breaths" },
     Sample { stem: "breath-pad", preset: "Breath Pad", phrase: "chords" },
+    Sample { stem: "solo-violin", preset: "Solo Violin", phrase: "lead" },
+    Sample { stem: "cello", preset: "Cello", phrase: "bowing" },
+    Sample { stem: "pizz-bass", preset: "Pizz Bass", phrase: "bass" },
+    Sample { stem: "ponticello", preset: "Ponticello", phrase: "lead" },
+    Sample { stem: "muted-violin", preset: "Muted Violin", phrase: "lead" },
+    Sample { stem: "string-quartet", preset: "String Quartet", phrase: "chords" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];
