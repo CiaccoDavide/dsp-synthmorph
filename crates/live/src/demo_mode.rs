@@ -38,6 +38,8 @@ pub struct DemoScript {
     pub part_colours: bool,
     /// Open the preset menu.
     pub menu: bool,
+    /// Open the Engine card's engine menu.
+    pub engine_menu: bool,
     /// Show the 16-macro layout test engine on the Engine card.
     pub wide_engine: bool,
     /// Show the Mod cards.

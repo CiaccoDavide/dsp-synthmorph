@@ -6,7 +6,7 @@
 //! synthmorph_live --list
 //! synthmorph_live --output "JBL" [--sample-rate 48000] [--period 256] [--midi "Keystation"]
 //! synthmorph_live --demo chords --preset "Soft Organ" [--palette Aurora] [--part 2] [--card Parts] [--screenshot out.png --after 4]
-//!                 [--set p2_mute=1]... [--part-colours] [--menu] [--mod] [--fx] [--wide-engine]
+//!                 [--set p2_mute=1]... [--part-colours] [--menu] [--engine-menu] [--mod] [--fx] [--wide-engine]
 //! ```
 
 mod audio;
@@ -27,7 +27,7 @@ use synthmorph::{Column, Meters};
 fn usage() -> ! {
     eprintln!(
         "usage: synthmorph_live [--list] [--output NAME] [--sample-rate HZ] [--period FRAMES] [--midi NAME | --no-midi]\n\
-         \x20      synthmorph_live --demo {} [--preset NAME] [--palette NAME] [--part N] [--card TITLE] [--set ID=VALUE]... [--part-colours] [--menu] [--mod] [--fx] [--wide-engine] [--screenshot PNG] [--after SECONDS]\n\
+         \x20      synthmorph_live --demo {} [--preset NAME] [--palette NAME] [--part N] [--card TITLE] [--set ID=VALUE]... [--part-colours] [--menu] [--engine-menu] [--mod] [--fx] [--wide-engine] [--screenshot PNG] [--after SECONDS]\n\
          Device and port names can be partial (case-insensitive).",
         synthmorph::demo::PHRASES.join("|")
     );
@@ -69,6 +69,7 @@ fn parse_args() -> Args {
             "--after" => demo.get_or_insert_with(Default::default).after = val().parse().unwrap_or_else(|_| usage()),
             "--part-colours" => demo.get_or_insert_with(Default::default).part_colours = true,
             "--menu" => demo.get_or_insert_with(Default::default).menu = true,
+            "--engine-menu" => demo.get_or_insert_with(Default::default).engine_menu = true,
             "--wide-engine" => demo.get_or_insert_with(Default::default).wide_engine = true,
             "--mod" => demo.get_or_insert_with(Default::default).mod_view = true,
             "--fx" => demo.get_or_insert_with(Default::default).fx_view = true,
@@ -163,6 +164,7 @@ impl App {
         }
         self.gui.view.part_colours = script.part_colours;
         self.gui.open_preset_menu = script.menu;
+        self.gui.open_engine_menu = script.engine_menu;
         self.gui.page = if script.fx_view {
             ui::Page::Fx
         } else if script.mod_view {

@@ -71,6 +71,6 @@ A choir-like synthetic singer.
 - **Size:** Size 1.2 raises F1 and F2 by 20 % ±3 %.
 - **Stability:** every macro at 0 and 1 stays finite and below 0 dBFS. The SVF band-passes at maximum resonance stay bounded.
 
-## Open questions
-- Should consonants (short noise bursts: "s", "t", "k") be part of a word? They would make it speak, but they risk harshness.
-- Are the 8 built-in words the right ones? Users can't type a word without a text field (a UI change).
+## Open questions (resolved, D47)
+- ~~Consonants in words?~~ Later, in a plan of its own.
+- ~~Which 8 words?~~ none, a-o, o-a-i, u-a, i-e-a-o-u, mm-a, a-i and oo-a.

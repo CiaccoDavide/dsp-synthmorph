@@ -7,7 +7,8 @@
 //! ```
 //!
 //! The README's performance table comes from its output. Prism also gets a row at 64
-//! partials, and a check that 16 such voices run at least 3x faster than real time.
+//! partials (with a check that 16 such voices run at least 3x faster than real time),
+//! and Chorale with Ensemble at full.
 
 use std::time::Instant;
 use synth_core::envelope::Adsr;
@@ -79,6 +80,10 @@ fn cost_per_block_for_every_engine() {
     println!("| Prism, 64 partials | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     let sixteen = cost_with(EngineKind::Prism, 1, 16, false, full);
     assert!(sixteen < budget / 3.0, "16 Prism voices at 64 partials take {sixteen:.0} µs of {budget:.0}");
+    // Chorale with Ensemble at full (Ensemble is its 11th macro): three singers a voice
+    let section = |m: &mut [f32; 16]| m[10] = 1.0;
+    let row = [cost_with(EngineKind::Chorale, 1, 1, false, section), cost_with(EngineKind::Chorale, 1, 8, false, section), cost_with(EngineKind::Chorale, 8, 16, false, section)];
+    println!("| Chorale, Ensemble | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

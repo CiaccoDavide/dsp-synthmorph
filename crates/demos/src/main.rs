@@ -86,6 +86,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "square-acid", preset: "Square Acid", phrase: "acid" },
     Sample { stem: "rubber-bass", preset: "Rubber Bass", phrase: "bass" },
     Sample { stem: "acid-scream", preset: "Acid Scream", phrase: "acid" },
+    Sample { stem: "aah-choir", preset: "Aah Choir", phrase: "chords" },
+    Sample { stem: "ooh-pad", preset: "Ooh Pad", phrase: "chords" },
+    Sample { stem: "talking-bass", preset: "Talking Bass", phrase: "bass" },
+    Sample { stem: "soprano-lead", preset: "Soprano Lead", phrase: "lead" },
+    Sample { stem: "robot-speech", preset: "Robot Speech", phrase: "arp" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

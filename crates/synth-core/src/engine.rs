@@ -17,6 +17,9 @@ pub enum MacroScale {
     Int,
     /// One of these names, numbered from 0.
     Choice(&'static [&'static str]),
+    /// Continuous between named points numbered from 0 (Chorale's vowels): linear, shown
+    /// as the nearest name, or the two it lies between ("a/e").
+    Morph(&'static [&'static str]),
 }
 
 /// One macro knob as the engine sees it. Hosts store it normalized (0..1);
@@ -51,7 +54,7 @@ impl MacroSpec {
         let t = norm.clamp(0.0, 1.0);
         match self.scale {
             MacroScale::Log => self.min * (self.max / self.min).powf(t),
-            MacroScale::Linear => self.min + (self.max - self.min) * t,
+            MacroScale::Linear | MacroScale::Morph(_) => self.min + (self.max - self.min) * t,
             MacroScale::Int | MacroScale::Choice(_) => (self.min + (self.max - self.min) * t).round(),
         }
     }
@@ -74,6 +77,17 @@ impl MacroSpec {
     pub fn format(&self, value: f32) -> String {
         match self.scale {
             MacroScale::Choice(names) => names[(value.round().max(0.0) as usize).min(names.len() - 1)].to_string(),
+            MacroScale::Morph(names) => {
+                let last = names.len() - 1;
+                let v = value.clamp(0.0, last as f32);
+                let near = v.round();
+                if (v - near).abs() < 0.1 {
+                    names[near as usize].to_string()
+                } else {
+                    let i = (v.floor() as usize).min(last - 1);
+                    format!("{}/{}", names[i], names[i + 1])
+                }
+            }
             MacroScale::Int => format!("{value:.0}{}", self.unit),
             _ if self.unit == "%" => format!("{:.0}%", value * 100.0),
             _ if self.unit == "s" && value < 1.0 => format!("{:.0}ms", value * 1000.0),
@@ -153,5 +167,18 @@ mod tests {
         assert_eq!(t.format(0.25), "250ms");
         assert_eq!(t.format(1.2), "1.20s");
         assert_eq!(t.format(12.0), "12.0s");
+    }
+
+    #[test]
+    fn a_morph_reads_as_the_nearest_name_or_the_pair_between() {
+        const NAMES: [&str; 3] = ["a", "e", "i"];
+        let v = MacroSpec::new("v", "V", (0.0, 2.0, 0.0), "", MacroScale::Morph(&NAMES));
+        assert_eq!(v.format(0.0), "a");
+        assert_eq!(v.format(1.05), "e");
+        assert_eq!(v.format(0.5), "a/e");
+        assert_eq!(v.format(1.7), "e/i");
+        assert_eq!(v.format(2.0), "i");
+        // continuous, not stepped
+        assert!((v.map(0.25) - 0.5).abs() < 1e-6);
     }
 }

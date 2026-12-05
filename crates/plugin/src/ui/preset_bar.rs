@@ -372,7 +372,7 @@ fn arrow(ui: &mut egui::Ui, right: bool) -> egui::Response {
     resp
 }
 
-fn chevron(p: &egui::Painter, c: egui::Pos2, s: f32, down: bool, color: Color32) {
+pub(super) fn chevron(p: &egui::Painter, c: egui::Pos2, s: f32, down: bool, color: Color32) {
     let dy = if down { s * 0.5 } else { -s * 0.5 };
     p.line_segment([c + vec2(-s, -dy), c + vec2(0.0, dy)], Stroke::new(1.5_f32, color));
     p.line_segment([c + vec2(0.0, dy), c + vec2(s, -dy)], Stroke::new(1.5_f32, color));

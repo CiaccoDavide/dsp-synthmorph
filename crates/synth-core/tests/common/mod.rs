@@ -156,3 +156,63 @@ pub fn band_peak(x: &[f32], lo: f32, hi: f32) -> f32 {
     let bin = |hz: f32| ((hz * n as f32 / SR) as usize).min(s.len() - 1);
     s[bin(lo)..=bin(hi)].iter().fold(0.0, |m: f32, &v| m.max(v))
 }
+
+/// The peaks of the spectral envelope of `x` (formants), in Hz, lowest first: linear
+/// prediction (order 14) on `x` low-passed and decimated to 12 kHz, pre-emphasised,
+/// Hann-windowed, then the local maxima of `1 / |A(f)|` on a 5 Hz grid up to 5.5 kHz.
+pub fn formants(x: &[f32]) -> Vec<f32> {
+    let envelope = lpc_envelope(x);
+    (1..envelope.len() - 1).filter(|&i| envelope[i] > envelope[i - 1] && envelope[i] >= envelope[i + 1]).map(|i| i as f32 * 5.0).collect()
+}
+
+/// The formant nearest `hz`.
+pub fn formant_near(x: &[f32], hz: f32) -> f32 {
+    formants(x).into_iter().min_by(|a, b| (a / hz).ln().abs().total_cmp(&(b / hz).ln().abs())).unwrap_or(0.0)
+}
+
+/// `1 / |A(f)|` of an order-14 LPC fit at 12 kHz, every 5 Hz from 0 to 5.5 kHz.
+pub fn lpc_envelope(x: &[f32]) -> Vec<f32> {
+    const DOWN: usize = 4;
+    const ORDER: usize = 14;
+    let fs = SR / DOWN as f32;
+    // a windowed-sinc low-pass at 5 kHz, then every 4th sample
+    let taps: Vec<f32> = (0..63)
+        .map(|i| {
+            let t = i as f32 - 31.0;
+            let fc = 5000.0 / SR;
+            let sinc = if t == 0.0 { 2.0 * fc } else { (std::f32::consts::TAU * fc * t).sin() / (std::f32::consts::PI * t) };
+            sinc * (0.54 - 0.46 * (std::f32::consts::TAU * i as f32 / 62.0).cos())
+        })
+        .collect();
+    let y: Vec<f32> = (63..x.len()).step_by(DOWN).map(|i| taps.iter().enumerate().map(|(k, &h)| h * x[i - k]).sum()).collect();
+    // pre-emphasis lifts the upper formants for the fit; Hann window
+    let n = y.len();
+    let z: Vec<f64> = (0..n)
+        .map(|i| {
+            let e = y[i] - if i > 0 { 0.9 * y[i - 1] } else { 0.0 };
+            e as f64 * (0.5 - 0.5 * (std::f64::consts::TAU * i as f64 / (n - 1) as f64).cos())
+        })
+        .collect();
+    let r: Vec<f64> = (0..=ORDER).map(|lag| (lag..n).map(|i| z[i] * z[i - lag]).sum()).collect();
+    // Levinson-Durbin
+    let mut a = vec![0.0f64; ORDER + 1];
+    a[0] = 1.0;
+    let mut err = r[0].max(1e-30);
+    for i in 1..=ORDER {
+        let acc: f64 = (1..i).map(|j| a[j] * r[i - j]).sum();
+        let k = -(r[i] + acc) / err;
+        let prev = a.clone();
+        for j in 1..i {
+            a[j] = prev[j] + k * prev[i - j];
+        }
+        a[i] = k;
+        err *= 1.0 - k * k;
+    }
+    (0..=1100)
+        .map(|b| {
+            let w = std::f64::consts::TAU * (b as f64 * 5.0) / fs as f64;
+            let (re, im) = a.iter().enumerate().fold((0.0, 0.0), |(re, im), (k, &c)| (re + c * (w * k as f64).cos(), im - c * (w * k as f64).sin()));
+            (1.0 / (re * re + im * im).sqrt()) as f32
+        })
+        .collect()
+}

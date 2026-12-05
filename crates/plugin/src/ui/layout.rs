@@ -265,14 +265,10 @@ fn part_cards(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
     card_chrome(ui.painter(), rect, &engine_title(part, info), accent);
     gui.cards.push(("Engine", rect));
     let chips = Rect::from_min_size(rect.min + vec2(CARD_PAD, CARD_PAD + TITLE_H + 4.0), vec2(engine_w - 2.0 * CARD_PAD, 20.0));
-    ui.scope_builder(UiBuilder::new().max_rect(chips).layout(egui::Layout::left_to_right(egui::Align::Center)), |ui| {
-        ui.spacing_mut().item_spacing.x = 3.0;
-        for k in EngineKind::ALL {
-            if small_chip_tip(ui, k.info().name, k == engine, accent, k.info().blurb) && k != engine {
-                set_engine(acc, part, k);
-            }
-        }
-    });
+    let open_menu = std::mem::take(&mut gui.open_engine_menu);
+    if let Some(k) = engine_picker(ui, part, engine, Rect::from_min_size(chips.min, vec2(ENGINE_PICKER_W, chips.height())), accent, open_menu) {
+        set_engine(acc, part, k);
+    }
     if n_macros == 0 {
         ui.painter().text(pos2(rect.left() + CARD_PAD, chips.bottom() + 14.0), egui::Align2::LEFT_CENTER, "No controls", egui::FontId::proportional(10.0), theme::DIM);
     }
@@ -320,6 +316,58 @@ pub fn cards_height(n_macros: usize) -> f32 {
 }
 
 /// Switch `part` to `engine`, with the engine's macro defaults (one gesture per parameter).
+/// The engine picker's width on the Engine card.
+const ENGINE_PICKER_W: f32 = 170.0;
+/// The engine menu's height before it scrolls.
+const ENGINE_MENU_H: f32 = 240.0;
+
+/// The engine dropdown: a pill naming the part's engine that opens the list of every
+/// engine (each with its blurb as a tooltip). Returns the engine picked, if another one
+/// was. `open_now` opens the menu (demo screenshots).
+fn engine_picker(ui: &mut egui::Ui, part: usize, engine: EngineKind, rect: Rect, accent: Color32, open_now: bool) -> Option<EngineKind> {
+    let resp = ui.interact(rect, egui::Id::new(("engine-picker", part)), Sense::click());
+    let popup = ui.make_persistent_id(("engine-menu", part));
+    if open_now {
+        ui.memory_mut(|m| m.open_popup(popup));
+    }
+    let open = ui.memory(|m| m.is_popup_open(popup));
+    {
+        let p = ui.painter();
+        let r = CornerRadius::same((rect.height() / 2.0) as u8);
+        p.rect_filled(rect, r, theme::KNOB_BODY);
+        let edge = if open || resp.hovered() { alpha(accent, 0.8) } else { theme::CARD_BORDER };
+        p.rect_stroke(rect, r, Stroke::new(1.0_f32, edge), StrokeKind::Inside);
+        p.text(pos2(rect.left() + 10.0, rect.center().y), egui::Align2::LEFT_CENTER, engine.info().name, egui::FontId::proportional(11.0), theme::TEXT);
+        preset_bar::chevron(p, pos2(rect.right() - 11.0, rect.center().y), 3.0, true, theme::MUTED);
+    }
+    let resp = resp.on_hover_text(engine.info().blurb);
+    // the frame the menu opens, it scrolls to the part's engine
+    let opening = open_now || resp.clicked();
+    if resp.clicked() {
+        ui.memory_mut(|m| m.toggle_popup(popup));
+    }
+    let mut picked = None;
+    egui::popup_below_widget(ui, popup, &resp, egui::PopupCloseBehavior::CloseOnClick, |ui| {
+        ui.set_width(ENGINE_PICKER_W);
+        egui::ScrollArea::vertical().max_height(ENGINE_MENU_H).show(ui, |ui| {
+            ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| {
+                for k in EngineKind::ALL {
+                    let info = k.info();
+                    let text = egui::RichText::new(info.name).size(11.5).color(theme::TEXT);
+                    let row = ui.add(egui::SelectableLabel::new(k == engine, text)).on_hover_text(info.blurb);
+                    if k == engine && opening {
+                        row.scroll_to_me(Some(egui::Align::Center));
+                    }
+                    if row.clicked() && k != engine {
+                        picked = Some(k);
+                    }
+                }
+            });
+        });
+    });
+    picked
+}
+
 pub fn set_engine(acc: &impl ParamAccess, part: usize, engine: EngineKind) {
     acc.set_plain(specs::index(P::Part(part, Pp::Engine)), engine.index() as f32);
     for (m, v) in engine.default_macros().into_iter().enumerate() {
@@ -508,6 +556,35 @@ pub mod tests {
             // the accent dot takes 14 px before the title
             assert!(14.0 + w <= rect.width() - 2.0 * CARD_PAD, "{title}: a {w} px title in a {} px card", rect.width());
         }
+    }
+
+    #[test]
+    fn the_engine_dropdown_opens_and_picks_an_engine() {
+        let acc = Fake::default();
+        set_engine(&acc, 0, EngineKind::Chorale);
+        let mut gui = Gui::with_presets(crate::presets::PresetBank::with_dir(None));
+        let ctx = egui::Context::default();
+        let screen = Rect::from_min_size(pos2(0.0, 0.0), vec2(crate::EDITOR_SIZE.0 as f32, crate::EDITOR_SIZE.1 as f32));
+        let frame = |gui: &mut Gui, events: Vec<egui::Event>| {
+            let _ = ctx.run(egui::RawInput { screen_rect: Some(screen), events, ..Default::default() }, |ctx| draw(ctx, &acc, gui, None));
+        };
+        let click = |at: egui::Pos2| {
+            let button = |pressed| egui::Event::PointerButton { pos: at, button: egui::PointerButton::Primary, pressed, modifiers: Default::default() };
+            vec![egui::Event::PointerMoved(at), button(true), button(false)]
+        };
+        frame(&mut gui, vec![]);
+        frame(&mut gui, vec![]);
+        let card = gui.card_rects().into_iter().find(|c| c.0 == "Engine").unwrap().1;
+        let pill = Rect::from_min_size(card.min + vec2(CARD_PAD, CARD_PAD + TITLE_H + 4.0), vec2(ENGINE_PICKER_W, 20.0));
+        frame(&mut gui, click(pill.center()));
+        frame(&mut gui, vec![]);
+        assert!(ctx.memory(|m| m.any_popup_open()), "the menu opens");
+        // the menu scrolls to Chorale, the last entry: click the row above it
+        frame(&mut gui, click(pos2(pill.left() + 30.0, pill.bottom() + 16.0)));
+        frame(&mut gui, vec![]);
+        let engine = EngineKind::from_index(acc.plain(specs::index(P::Part(0, Pp::Engine))).round() as usize);
+        assert_ne!(engine, EngineKind::Chorale, "nothing picked from the menu");
+        assert!(!ctx.memory(|m| m.any_popup_open()), "the menu closes after a pick");
     }
 
     #[test]

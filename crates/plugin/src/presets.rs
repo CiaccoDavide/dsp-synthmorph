@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Fm, Glyph, Organ, Pluck, Prism, Sine};
+    use EngineKind::{Acid, Analog, Chorale, Fm, Glyph, Organ, Pluck, Prism, Sine};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -997,6 +997,75 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 0.03)
             .part(0, Pp::Level, -10.0)
             .part(0, Pp::SendDelay, 0.25),
+        // Chorale: a female choir on "a", a small section on every note
+        Preset::init("Aah Choir")
+            .engine(0, Chorale)
+            .macro_value(0, "voice", 1.0)
+            .macro_value(0, "ensemble", 0.6)
+            .macro_value(0, "vibrato", 20.0)
+            .part(0, Pp::Attack, 0.35)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.8)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.45),
+        // Chorale: a soft, dark male choir on "oo"
+        Preset::init("Ooh Pad")
+            .engine(0, Chorale)
+            .macro_value(0, "voice", 0.0)
+            .macro_value(0, "vowel", 5.0) // oo
+            .macro_value(0, "ensemble", 0.8)
+            .macro_value(0, "tension", 0.2)
+            .macro_value(0, "breath", 0.25)
+            .macro_value(0, "vibrato", 15.0)
+            .part(0, Pp::Attack, 0.6)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.5),
+        // Chorale: a male voice saying "u-a" on every note of a bass line
+        Preset::init("Talking Bass")
+            .engine(0, Chorale)
+            .macro_value(0, "voice", 0.0)
+            .macro_value(0, "word", 3.0) // u-a
+            .macro_value(0, "wordtime", 0.12)
+            .macro_value(0, "tension", 0.75)
+            .macro_value(0, "vibrato", 0.0)
+            .macro_value(0, "breath", 0.05)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, -4.0),
+        // Chorale: a female lead singing "a-i", the vibrato coming in late
+        Preset::init("Soprano Lead")
+            .engine(0, Chorale)
+            .macro_value(0, "voice", 1.0)
+            .macro_value(0, "word", 6.0) // a-i
+            .macro_value(0, "wordtime", 0.5)
+            .macro_value(0, "vibrato", 40.0)
+            .macro_value(0, "vibdelay", 0.3)
+            .macro_value(0, "tension", 0.6)
+            .part(0, Pp::Attack, 0.04)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.3)
+            .part(0, Pp::SendDelay, 0.15),
+        // Chorale: a child's voice running through every vowel, no vibrato or wobble
+        Preset::init("Robot Speech")
+            .engine(0, Chorale)
+            .macro_value(0, "voice", 2.0)
+            .macro_value(0, "word", 4.0) // i-e-a-o-u
+            .macro_value(0, "wordtime", 0.1)
+            .macro_value(0, "vibrato", 0.0)
+            .macro_value(0, "jitter", 0.0)
+            .macro_value(0, "tension", 0.8)
+            .macro_value(0, "breath", 0.0)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.05)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendDelay, 0.2),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

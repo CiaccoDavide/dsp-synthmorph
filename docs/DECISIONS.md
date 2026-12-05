@@ -331,3 +331,15 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **The sweep's numbers:** each accent adds 40 % of the room left, at up to 2 octaves (× Accent); it falls with a 0.35 s time constant (down to 6 % after a second). The accent's own filter decay is 0.2 s, at up to 2.5 octaves.
   - **The filter and oscillator don't reset at a note:** the oscillator is free-running per slot, and the filter state carries on so a mono retrigger doesn't jump. Only the two envelopes restart.
   - **Presets use the Flat curve** (the spec allowed Hard or flat), so the accent alone sets the dynamics; slides come from Legato mode with Glide on Legato.
+
+## D47. Chorale: vowels only, the spec's words, a Morph scale; the Engine card gets a dropdown
+- **What:** Chorale (`chorale`) sings vowels only (consonants are a later plan of their own) and ships the words none, a-o, o-a-i, u-a, i-e-a-o-u, mm-a, a-i and oo-a. The Engine card picks its engine from a dropdown instead of a row of chips.
+- **Why:** the user chose all three. With nine engines the chips no longer fit the card (the selected one was cut off), and about 48 are planned; a dropdown scales and keeps the card's height.
+- **Details:**
+  - **A Word replaces Vowel** while it is set (Vowel sounds only on Word none): the spec's "Vowel picks the start vowel" would have clashed with words that name their own first vowel.
+  - **A word step holds its vowel for 60 % of Word time, then glides** (smoothstep) to the next, so each vowel is heard; the last one holds.
+  - **`MacroScale::Morph(names)`** is new: continuous like Linear, shown as the nearest name or the pair it lies between ("a/e"). Vowel uses it; the stored value is unchanged (0..6).
+  - **Even loudness:** each vowel's levels are scaled by its formant energy (`Σ level² × bandwidth / f²`, the source falling 6 dB an octave), every formant is at least 0.6 × f0 wide, and F1 never sits below 1.05 × f0 (as a soprano tunes it). Without them the vowels spread over 24 dB and high "i" notes fell silent between the harmonics; with them one note sits between about -15 and -2 dBFS. A `soft_limit` catches the extreme corners (note 108, full breath and ensemble).
+  - **Ensemble without delay lines:** the plan's 0–15 ms delays become each extra singer's own random phase, vibrato rate (±4 %) and onset, and wobble: the same decorrelation, without a buffer per singer.
+  - **The formant tests use an LPC envelope** (`tests/common::formants`, order 14 at 12 kHz); Size is measured on A1 so the envelope's peaks don't snap to sparse harmonics.
+  - **The dropdown** lists every engine, one line each, its blurb as a tooltip, scrolling past 240 px and scrolled to the part's engine when it opens. Demo mode's `--engine-menu` opens it for screenshots.

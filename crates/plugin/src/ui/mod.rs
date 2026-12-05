@@ -70,6 +70,8 @@ pub struct Gui {
     pub engine_override: Option<&'static EngineInfo>,
     /// Open the preset menu on the next frame (demo screenshots).
     pub open_preset_menu: bool,
+    /// Open the Engine card's engine menu on the next frame (demo screenshots).
+    pub open_engine_menu: bool,
     /// What the bottom row shows (the Play / Mod / FX switch).
     pub page: Page,
 }
