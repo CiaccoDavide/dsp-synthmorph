@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Prism, Sine};
+    use EngineKind::{Acid, Analog, Chorale, Drums, Epiano, Fm, Glyph, Hollow, Organ, Pluck, Prism, Sine, Swarm};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -1280,6 +1280,91 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 6.0)
             .part(0, Pp::Level, -6.0)
             .part(0, Pp::SendReverb, 0.3),
+        // Swarm: a wide cloud of saws folding onto each chord; harder notes scatter wider
+        Preset::init("Murmuration")
+            .engine(0, Swarm)
+            .macro_value(0, "birds", 12.0)
+            .macro_value(0, "scatter", 500.0)
+            .macro_value(0, "gravity", 0.5)
+            .macro_value(0, "cohesion", 0.6)
+            .macro_value(0, "energy", 0.15)
+            .macro_value(0, "speed", 800.0)
+            .macro_value(0, "width", 0.9)
+            .macro_value(0, "tone", 6000.0)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 3.0) // -> Scatter
+            .part(0, Pp::route(0, 2), 0.25)
+            .part(0, Pp::Attack, 0.3)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.5)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendChorus, 0.3)
+            .part(0, Pp::SendReverb, 0.25),
+        // Swarm: a few agitated birds buzzing round the note
+        Preset::init("Hive Lead")
+            .engine(0, Swarm)
+            .macro_value(0, "birds", 6.0)
+            .macro_value(0, "scatter", 40.0)
+            .macro_value(0, "gravity", 0.8)
+            .macro_value(0, "cohesion", 0.8)
+            .macro_value(0, "separation", 0.4)
+            .macro_value(0, "alignment", 0.7)
+            .macro_value(0, "energy", 0.85)
+            .macro_value(0, "speed", 800.0)
+            .macro_value(0, "width", 0.5)
+            .macro_value(0, "tone", 5000.0)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendDelay, 0.2),
+        // Swarm: triangles held close together, a smooth ensemble
+        Preset::init("Calm Choir")
+            .engine(0, Swarm)
+            .macro_value(0, "shape", 1.0)
+            .macro_value(0, "birds", 10.0)
+            .macro_value(0, "scatter", 150.0)
+            .macro_value(0, "cohesion", 0.9)
+            .macro_value(0, "separation", 0.35)
+            .macro_value(0, "energy", 0.05)
+            .macro_value(0, "width", 0.8)
+            .macro_value(0, "tone", 4000.0)
+            .part(0, Pp::Attack, 0.4)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // Swarm: twelve restless sines swelling in slowly
+        Preset::init("Starling Drone")
+            .engine(0, Swarm)
+            .macro_value(0, "shape", 2.0)
+            .macro_value(0, "birds", 12.0)
+            .macro_value(0, "scatter", 500.0)
+            .macro_value(0, "gravity", 0.4)
+            .macro_value(0, "cohesion", 0.5)
+            .macro_value(0, "energy", 0.4)
+            .macro_value(0, "speed", 150.0)
+            .macro_value(0, "width", 1.0)
+            .part(0, Pp::Attack, 3.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 4.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // Swarm: a dark pad whose chords burst into a cloud when you let go
+        Preset::init("Dispersal Pad")
+            .engine(0, Swarm)
+            .macro_value(0, "birds", 10.0)
+            .macro_value(0, "scatter", 80.0)
+            .macro_value(0, "cohesion", 0.7)
+            .macro_value(0, "energy", 0.15)
+            .macro_value(0, "speed", 400.0)
+            .macro_value(0, "tone", 3000.0)
+            .macro_value(0, "disperse", 0.8)
+            .part(0, Pp::Attack, 0.2)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.35),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

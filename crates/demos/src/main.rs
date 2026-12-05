@@ -105,6 +105,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "bowed-metal", preset: "Bowed Metal", phrase: "drone" },
     Sample { stem: "steel-flute", preset: "Steel Flute", phrase: "lead" },
     Sample { stem: "gong-hit", preset: "Gong Hit", phrase: "hits" },
+    Sample { stem: "murmuration", preset: "Murmuration", phrase: "chords" },
+    Sample { stem: "hive-lead", preset: "Hive Lead", phrase: "lead" },
+    Sample { stem: "calm-choir", preset: "Calm Choir", phrase: "chords" },
+    Sample { stem: "starling-drone", preset: "Starling Drone", phrase: "drone" },
+    Sample { stem: "dispersal-pad", preset: "Dispersal Pad", phrase: "chords" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

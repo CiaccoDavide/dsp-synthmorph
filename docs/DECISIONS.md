@@ -376,3 +376,14 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **The bow has a coupling floor and rosin.** Scaling its drive by `1 − r` alone made the bow take seconds to speak (−40 dB and lower); a floor of 0.01 starts it within its attack. Bow pressure widens the friction curve's gain and adds rosin jitter, so it brightens by at least 15 dB (tested). Blow drives each mode by `sqrt(1 − r²)`, the white-noise steady state, so every mode settles at the same level whatever its decay.
   - **Struck voices end themselves** with `finished` (D34) once their energy is under -100 dB; Bow and Blow keep the resonators' state when a note restarts, so a re-bowed note doesn't click.
   - **The perf table measures Hollow bowed:** struck voices free themselves during the measurement. 8 voices at 16 modes take about 300 µs of a 5333 µs block, within the spec's 6 %.
+
+## D51. Swarm: a Dispersal macro, flocks on their own, pan pulled to homes
+- **What:** Swarm (`swarm`) flies up to 12 oscillators per note under boids rules. The user chose a 12th macro, Dispersal, for a scatter on key-up, and to keep each note's flock independent (no cross-voice attraction).
+- **Details:**
+  - **Separation, Cohesion and Gravity act in pitch only.** In a true 2-D flock the birds could keep their distance by spreading in pan at the same pitch, and Separation would stop meaning "the smallest detune". So separation is one-dimensional in cents, and Gravity is the same pull on every bird (it moves the centre, never squeezes the flock).
+  - **Pan is pulled to a home per bird** (spread evenly across the field, shuffled), under the same wander, alignment and damping. With pan cohesion, Width would have done nothing at high Cohesion; with homes, Width 1 always decorrelates the channels (tested below 0.9).
+  - **The springs are stiff enough to fold a cloud within a chord**: Gravity and Cohesion reach 40/s², with damping 10/s. At 20/s² Murmuration's cloud hadn't settled before the chords phrase changed chord. Energy's wander (1500 cents/s² at 1, smoothed over 0.3 s) was raised with them, so it still moves a settled flock tens of cents.
+  - **The wander's random targets are scaled by `sqrt((2 − w)/w)`**, the one-pole's noise gain, so its spread doesn't depend on the call length.
+  - **Speed max clamps every pitch velocity, Dispersal's push included**: the spec's speed check holds after key-up too, and a slow Speed max makes a slow bloom.
+  - **The test hooks are `#[doc(hidden)] pub fn offsets` and `pans`.** Integration tests can't see `pub(crate)`, and reading the state is the only way to check the speed cap exactly.
+  - **The convergence test also sets Cohesion 1 and Separation 0**: the spec names Gravity, Energy and Scatter only, but with Separation the flock settles as a cluster whose strongest FFT bin is any one bird, not the note.

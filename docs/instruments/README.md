@@ -22,7 +22,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Kit | `drums` | classic: analog drum machine | `drums.md` | `docs/plans/engine-drums.md` | done, `engines/drums.rs` |
 | Prism | `prism` | new: additive with a moving comb | `prism.md` | `docs/plans/engine-prism.md` | done, `engines/prism.rs` |
 | Glyph | `glyph` | new: draws pictures on the spectrogram | `glyph.md` | `docs/plans/engine-glyph.md` | done, `engines/glyph.rs` |
-| Swarm | `swarm` | new: flocking oscillators | `swarm.md` | `docs/plans/engine-swarm.md` | spec drafted |
+| Swarm | `swarm` | new: flocking oscillators | `swarm.md` | `docs/plans/engine-swarm.md` | done, `engines/swarm.rs` |
 | Hollow | `hollow` | new: modal objects that morph material | `hollow.md` | `docs/plans/engine-hollow.md` | done, `engines/hollow.rs` |
 | Orbit | `orbit` | new: a chaotic attractor locked to the note | `orbit.md` | `docs/plans/engine-orbit.md` | spec drafted |
 | Chorale | `chorale` | new: a formant voice that sings words | `chorale.md` | `docs/plans/engine-chorale.md` | done, `engines/chorale.rs` |

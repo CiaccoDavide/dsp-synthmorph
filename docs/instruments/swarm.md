@@ -47,7 +47,7 @@ Each note is a flock of 12 small oscillators ("birds") that move in pitch and st
 
 ## Per-voice behaviour
 - **Note start:** the flock is seeded and scattered (Scatter), and its phases are randomised (no unison phase-cancellation thump).
-- **Note release:** optionally the flock scatters again on release ("dispersal"). Open question.
+- **Note release:** with Dispersal above 0 the flock scatters again on release (D51).
 - **Velocity:** loudness only (part); presets route velocity to Scatter or Energy in the matrix for dynamic swells.
 - **Pitch:** the flock centre follows `ctx.note`. Glide and bend move the whole flock, which keeps its shape.
 
@@ -75,6 +75,6 @@ Each note is a flock of 12 small oscillators ("birds") that move in pitch and st
 - **Determinism:** two renders of the same phrase are sample-identical.
 - **Stability:** every macro at 0 and at 1 stays finite and below 0 dBFS for 10 s.
 
-## Open questions
-- Should release scatter the flock (a "dispersal" exit)? It would cost one macro.
-- Should flocks of different notes interact (birds attracted to neighbouring notes)? That's cross-voice; possible since the engine owns all voices, but complex.
+## Open questions (resolved, D51)
+- ~~A dispersal exit on release?~~ Yes: a 12th macro, Dispersal (0 by default).
+- ~~Flocks of different notes interacting?~~ No: each note's flock is on its own.
