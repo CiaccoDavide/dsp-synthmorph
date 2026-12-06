@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -3585,6 +3585,87 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Release, 0.2)
             .part(0, Pp::Level, -2.0),
+        // a saw on a worn cassette: keys that warm and wobble as they hold
+        Preset::init("Old Cassette")
+            .engine(0, Rust)
+            .macro_value(0, "shape", 2.0)
+            .macro_value(0, "life", 8.0)
+            .macro_value(0, "fresh", 0.3)
+            .macro_value(0, "wow", 0.5)
+            .macro_value(0, "flutter", 0.4)
+            .macro_value(0, "hiss", 0.3)
+            .macro_value(0, "tone", 7000.0)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendChorus, 0.2),
+        // a triangle that sags as it holds and dies with a tape stop
+        Preset::init("Melting Lead")
+            .engine(0, Rust)
+            .macro_value(0, "shape", 1.0)
+            .macro_value(0, "life", 3.0)
+            .macro_value(0, "fresh", 0.1)
+            .macro_value(0, "wow", 0.8)
+            .macro_value(0, "flutter", 0.5)
+            .macro_value(0, "drive", 0.6)
+            .macro_value(0, "stop", 0.6)
+            .part(0, Pp::Mode, 2.0) // Legato
+            .part(0, Pp::Glide, 0.05)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::SendDelay, 0.2),
+        // a square pushed into the tape: a saturated bass that settles young
+        Preset::init("Dub Plate")
+            .engine(0, Rust)
+            .macro_value(0, "shape", 3.0)
+            .macro_value(0, "drive", 0.8)
+            .macro_value(0, "fresh", 0.6)
+            .macro_value(0, "life", 4.0)
+            .macro_value(0, "width", 0.0)
+            .macro_value(0, "tone", 3000.0)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -3.0),
+        // a saw left to rot: a drone that ends in ruins
+        Preset::init("Burial")
+            .engine(0, Rust)
+            .macro_value(0, "shape", 2.0)
+            .macro_value(0, "life", 3.0)
+            .macro_value(0, "fresh", 0.0)
+            .macro_value(0, "dull", 0.9)
+            .macro_value(0, "drive", 0.7)
+            .macro_value(0, "dropouts", 0.8)
+            .macro_value(0, "print", 0.6)
+            .macro_value(0, "hiss", 0.9)
+            .macro_value(0, "wow", 0.7)
+            .macro_value(0, "flutter", 0.6)
+            .macro_value(0, "width", 0.6)
+            .part(0, Pp::Attack, 0.8)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // sine bells on a tape that crumbles under every note
+        Preset::init("Tape Bells")
+            .engine(0, Rust)
+            .macro_value(0, "shape", 0.0)
+            .macro_value(0, "life", 1.5)
+            .macro_value(0, "fresh", 0.0)
+            .macro_value(0, "dropouts", 0.8)
+            .macro_value(0, "print", 0.5)
+            .macro_value(0, "drive", 0.5)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Decay, 0.8)
+            .part(0, Pp::Sustain, 0.3)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::SendDelay, 0.25),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)
@@ -3980,30 +4061,49 @@ mod tests {
     fn every_factory_preset_stays_below_0_dbfs_on_every_phrase() {
         use synth_core::{Event, Synth};
         let sr = 48_000.0;
-        let mut loud = Vec::new();
-        for p in factory() {
-            for name in crate::demo::PHRASES {
-                let ev = crate::demo::phrase(name).unwrap();
-                let n = (crate::demo::length(&ev) * sr) as usize;
-                let mut s = p.settings();
-                s.tempo = crate::demo::tempo(name);
-                let mut synth = Synth::new(sr, 512);
-                let (mut l, mut r) = (vec![0.0f32; 512], vec![0.0f32; 512]);
-                let (mut next, mut peak, mut es) = (0, 0.0f32, Vec::new());
-                for t0 in (0..n).step_by(512) {
-                    es.clear();
-                    while next < ev.len() && ((ev[next].0 * sr) as usize) < t0 + 512 {
-                        es.push(Event::new(((ev[next].0 * sr) as usize).saturating_sub(t0) as u32, ev[next].1));
-                        next += 1;
-                    }
-                    synth.process(&es, &mut l, &mut r, &s);
-                    peak = l.iter().chain(&r).fold(peak, |m, x| m.max(x.abs()));
-                }
-                if peak >= 1.0 {
-                    loud.push(format!("{} on {name}: {:.1} dBFS", p.name, 20.0 * peak.log10()));
-                }
-            }
-        }
+        // every preset on every phrase, each pair in its own synth: the pairs render in
+        // parallel across the cores, each thread taking the next pair when it's free,
+        // so one heavy preset doesn't hold the rest up; the result doesn't depend on it
+        let presets = factory();
+        let phrases = crate::demo::PHRASES;
+        let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
+        let next_job = std::sync::atomic::AtomicUsize::new(0);
+        let mut loud: Vec<String> = std::thread::scope(|scope| {
+            let jobs: Vec<_> = (0..threads)
+                .map(|_| {
+                    scope.spawn(|| {
+                        let mut loud = Vec::new();
+                        loop {
+                            let job = next_job.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                            let Some(p) = presets.get(job / phrases.len()) else { break };
+                            let name = phrases[job % phrases.len()];
+                            let ev = crate::demo::phrase(name).unwrap();
+                            let n = (crate::demo::length(&ev) * sr) as usize;
+                            let mut s = p.settings();
+                            s.tempo = crate::demo::tempo(name);
+                            let mut synth = Synth::new(sr, 512);
+                            let (mut l, mut r) = (vec![0.0f32; 512], vec![0.0f32; 512]);
+                            let (mut next, mut peak, mut es) = (0, 0.0f32, Vec::new());
+                            for t0 in (0..n).step_by(512) {
+                                es.clear();
+                                while next < ev.len() && ((ev[next].0 * sr) as usize) < t0 + 512 {
+                                    es.push(Event::new(((ev[next].0 * sr) as usize).saturating_sub(t0) as u32, ev[next].1));
+                                    next += 1;
+                                }
+                                synth.process(&es, &mut l, &mut r, &s);
+                                peak = l.iter().chain(&r).fold(peak, |m, x| m.max(x.abs()));
+                            }
+                            if peak >= 1.0 {
+                                loud.push(format!("{} on {name}: {:.1} dBFS", p.name, 20.0 * peak.log10()));
+                            }
+                        }
+                        loud
+                    })
+                })
+                .collect();
+            jobs.into_iter().flat_map(|j| j.join().unwrap()).collect()
+        });
+        loud.sort();
         assert!(loud.is_empty(), "{loud:#?}");
     }
 

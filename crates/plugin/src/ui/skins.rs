@@ -130,6 +130,9 @@ pub enum Live {
     /// Raindrops landing by harmonic and pan, the wind as a swelling line, and a flash
     /// when thunder strikes (Squall).
     Storm,
+    /// The tape loop's one cycle as a line that dulls and frays with age, with the two
+    /// read heads marked (Rust).
+    Tape,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -800,6 +803,19 @@ const SQUALL: Skin = Skin {
     live: Some(Live::Storm),
 };
 
+/// Rust: an invented loop deck, oxide brown with a cream label strip and amber VU light.
+const RUST: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x3b2a22), rgb(0x18100c)),
+    border: rgb(0x0e0806),
+    title: rgb(0xf6ead8),
+    label: rgb(0xecdcc4),
+    value: rgb(0xf2b46a),
+    accent: rgb(0xe08a4a),
+    knob: KnobStyle { cap: Cap::Skirted, body: rgb(0x2a1d17), rim: rgb(0x9a6a48), pointer: rgb(0xf6ead8), track: rgb(0x22160f), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Tolex, Ornament::Screws],
+    live: Some(Live::Tape),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -842,6 +858,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Mesh => &MESH,
         EngineKind::Sympathy => &SYMPATHY,
         EngineKind::Squall => &SQUALL,
+        EngineKind::Rust => &RUST,
     }
 }
 

@@ -9,6 +9,7 @@ Read `docs/BLUEPRINT.md` before you change anything structural. The phased plans
 ```sh
 cargo test --workspace --release                 # all tests
 cargo test -p synth-core --test no_alloc         # debug build: the audio thread never allocates
+scripts/test-engine.sh <id>                      # an engine's final check: the tests it can affect (full suite if shared code changed)
 cargo clippy --workspace --all-targets --release # must be clean
 cargo run --release -p synthmorph_live           # play it (MIDI in, computer keys A..K, Z/X octave)
 cargo run --release -p synthmorph_live -- --demo chords --preset "Soft Organ" --screenshot /tmp/s.png --after 3

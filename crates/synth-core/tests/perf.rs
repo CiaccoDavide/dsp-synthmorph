@@ -187,6 +187,14 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Squall, 1, 1, false, storm), cost_with(EngineKind::Squall, 1, 8, false, storm), cost_with(EngineKind::Squall, 8, 16, false, storm)];
     println!("| Squall, full storm | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Rust with every wear and noise source up, both heads apart
+    let worn = |m: &mut [f32; 16]| {
+        for k in [3, 4, 5, 6, 7, 8, 9, 10] {
+            m[k] = 1.0;
+        }
+    };
+    let row = [cost_with(EngineKind::Rust, 1, 1, false, worn), cost_with(EngineKind::Rust, 1, 8, false, worn), cost_with(EngineKind::Rust, 8, 16, false, worn)];
+    println!("| Rust, every wear up | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

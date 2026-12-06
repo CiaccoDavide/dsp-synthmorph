@@ -29,6 +29,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Sheet => sheet(p, area, scope, accent),
         Live::Links => links(p, area, scope, accent),
         Live::Storm => storm(p, area, scope, accent),
+        Live::Tape => tape(p, area, scope, accent),
     }
 }
 
@@ -557,6 +558,38 @@ fn storm(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
 }
 
 const TAU_F: f32 = std::f32::consts::TAU;
+
+/// Rust's scope: [age, left head, right head (0..1)], then 58 points of the loop. The
+/// cycle is drawn as a line that turns from cream to rust and frays as the tape ages,
+/// with a tick for each read head.
+fn tape(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    const SHOWN: usize = 58;
+    if scope.len() != 3 + SHOWN {
+        return;
+    }
+    let age = scope[0].clamp(0.0, 1.0);
+    let cream = Color32::from_rgb(0xf4, 0xe8, 0xd0);
+    let mix = |a: u8, b: u8| (a as f32 + (b as f32 - a as f32) * age) as u8;
+    let line = Color32::from_rgb(mix(cream.r(), accent.r()), mix(cream.g(), accent.g()), mix(cream.b(), accent.b()));
+    let inner = area.shrink(area.width() * 0.04);
+    let mid = inner.center().y;
+    let amp = inner.height() * 0.34;
+    let x_at = |u: f32| inner.left() + inner.width() * u;
+    let pt = |i: usize| pos2(x_at(i as f32 / (SHOWN - 1) as f32), mid - scope[3 + i].clamp(-1.5, 1.5) / 1.5 * amp);
+    // the tape itself: a band along the middle
+    p.line_segment([pos2(inner.left(), mid), pos2(inner.right(), mid)], Stroke::new(1.0_f32, fade(accent, 0.3)));
+    for i in 1..SHOWN {
+        let (a, b) = (pt(i - 1), pt(i));
+        p.line_segment([a, b], Stroke::new(7.0_f32, fade(line, 0.12 + 0.2 * age)));
+        p.line_segment([a, b], Stroke::new(2.0_f32 - age, fade(line, 0.9)));
+    }
+    // the heads
+    for (k, &u) in scope[1..3].iter().enumerate() {
+        let x = x_at(u.clamp(0.0, 1.0));
+        let h = inner.height() * if k == 0 { 0.46 } else { 0.38 };
+        p.line_segment([pos2(x, mid - h), pos2(x, mid + h)], Stroke::new(1.5_f32, fade(accent, 0.8)));
+    }
+}
 
 #[cfg(test)]
 mod tests {

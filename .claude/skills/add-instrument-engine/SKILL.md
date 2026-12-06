@@ -38,8 +38,12 @@ The minimal model is `crates/synth-core/src/engines/sine.rs`; the full reference
 8. **Docs:** set the engine row in `docs/instruments/README.md` to done and add it to its **Manual backlog**, add the engine list in `docs/BLUEPRINT.md`, and update the README and CHANGELOG. Append any decision to `docs/DECISIONS.md`. **No manual pages** (D53): only the presets' one-line `DESCRIPTIONS` in `scripts/manual_modules.py`.
 9. **Final checks, each run once:**
    - While you work, run only the engine's own tests (`cargo test --release -p synth-core --test <id>`) and the crate you touched (`-p synthmorph --lib demo`). They take seconds.
-   - At the end, run the full suite **once, in the background**, with its output in a log: `cargo test --workspace --release 2>&1 | tee <scratchpad>/tests.log` with `run_in_background`, then wait for the notification. It takes about 8 minutes, so don't run it in the foreground against the timeout. Grep the log (`FAILED|panicked|test result`) as often as needed, and never start a second run just to read the result another way.
-   - The plugin no_alloc test is a long debug build: run it in the background as well, and read it with `tail` (an abort prints no `test result`). Rerun `cargo test -p synth-core --test no_alloc` if the engine changed after it last passed.
+   - At the end, run `scripts/test-engine.sh <id> <scratchpad>/te` **once, in the background** (`run_in_background`), and wait for the notification. It checks the diff against HEAD:
+     - **Only the engine's own files and the usual ones changed** (its module and test, `engines/mod.rs`, presets, skins, live, demos, docs): it runs the engine's tests, the tests that loop over every engine (synth-core's lib, `scope`, `modulation`), the plugin, live and demos crates, and both no_alloc tests. A new engine can't change what another engine's own tests measure, so skipping them is safe.
+     - **Anything shared changed** (`part.rs`, `engine.rs`, `dsp/`, another engine…): it runs the full workspace suite instead.
+     - It runs every step even after a failure (`--no-fail-fast`), prints a summary and the failing tests, and leaves one log per step. Read the summary; never start a second run just to read the result another way.
+   - Never keep `cargo test` flags in a shell variable: zsh doesn't split `$T`, so `--test a --test b` arrives as one test-name filter and every binary passes with 0 tests run. Use an array (`"${args[@]}"`) or the script.
+   - The no_alloc tests abort without printing a `test result`; the script reads their exit codes.
    - `cargo clippy --workspace --all-targets --release` must be clean (the `block` future-incompat warning is the only exception).
 
 ## Pitfalls
