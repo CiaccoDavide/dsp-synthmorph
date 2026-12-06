@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -3666,6 +3666,81 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 0.6)
             .part(0, Pp::Level, -4.0)
             .part(0, Pp::SendDelay, 0.25),
+        // eight saws that gather into one in about a third of a second; harder notes start wider
+        Preset::init("Gathering")
+            .engine(0, Huddle)
+            .macro_value(0, "shape", 2.0)
+            .macro_value(0, "count", 8.0)
+            .macro_value(0, "spread", 300.0)
+            .macro_value(0, "sync", 0.8)
+            .macro_value(0, "swell", 0.8)
+            .macro_value(0, "tone", 6000.0)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 3.0) // -> Spread
+            .part(0, Pp::route(0, 2), 0.2)
+            .part(0, Pp::Attack, 0.05)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.8)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.25),
+        // sixteen sines an octave apart each way, flashing together, then gathering
+        Preset::init("Fireflies")
+            .engine(0, Huddle)
+            .macro_value(0, "shape", 0.0)
+            .macro_value(0, "count", 16.0)
+            .macro_value(0, "spread", 1200.0)
+            .macro_value(0, "sync", 0.6)
+            .macro_value(0, "start", 1.0)
+            .macro_value(0, "width", 1.0)
+            .part(0, Pp::Attack, 0.5)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.45),
+        // six saws that never lock: a beating, breathing cluster
+        Preset::init("Restless")
+            .engine(0, Huddle)
+            .macro_value(0, "shape", 2.0)
+            .macro_value(0, "count", 6.0)
+            .macro_value(0, "spread", 120.0)
+            .macro_value(0, "sync", 0.35)
+            .macro_value(0, "noise", 0.3)
+            .macro_value(0, "tone", 5000.0)
+            .part(0, Pp::Attack, 0.1)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.8)
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::SendChorus, 0.2),
+        // five pulses that snap together in 80 ms, and drift apart on release
+        Preset::init("Snap Lead")
+            .engine(0, Huddle)
+            .macro_value(0, "shape", 3.0)
+            .macro_value(0, "count", 5.0)
+            .macro_value(0, "spread", 200.0)
+            .macro_value(0, "sync", 0.95)
+            .macro_value(0, "let_go", 0.5)
+            .macro_value(0, "width", 0.4)
+            .part(0, Pp::Mode, 2.0) // Legato
+            .part(0, Pp::Glide, 0.04)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.4)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::SendDelay, 0.2),
+        // four saws: a wide, detuned attack that tightens into one bass note
+        Preset::init("Huddle Bass")
+            .engine(0, Huddle)
+            .macro_value(0, "shape", 2.0)
+            .macro_value(0, "count", 4.0)
+            .macro_value(0, "spread", 60.0)
+            .macro_value(0, "sync", 0.9)
+            .macro_value(0, "width", 0.3)
+            .macro_value(0, "tone", 2500.0)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -3.0),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

@@ -133,6 +133,9 @@ pub enum Live {
     /// The tape loop's one cycle as a line that dulls and frays with age, with the two
     /// read heads marked (Rust).
     Tape,
+    /// Each oscillator as a firefly on a ring at its phase, with an arrow from the
+    /// centre as long as the order parameter r (Huddle).
+    Circle,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -816,6 +819,19 @@ const RUST: Skin = Skin {
     live: Some(Live::Tape),
 };
 
+/// Huddle: an invented night meadow, deep green-black with firefly yellow-green glows.
+const HUDDLE: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x16281f), rgb(0x070f0b)),
+    border: rgb(0x040906),
+    title: rgb(0xeef6e4),
+    label: rgb(0xdcead0),
+    value: rgb(0xd6f07a),
+    accent: rgb(0xc8ec5a),
+    knob: KnobStyle { cap: Cap::Ring, body: rgb(0x1e3428), rim: rgb(0x7a9a5a), pointer: rgb(0xeef6e4), track: rgb(0x0f1c15), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grain(rgb(0x1c3026))],
+    live: Some(Live::Circle),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -859,6 +875,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Sympathy => &SYMPATHY,
         EngineKind::Squall => &SQUALL,
         EngineKind::Rust => &RUST,
+        EngineKind::Huddle => &HUDDLE,
     }
 }
 

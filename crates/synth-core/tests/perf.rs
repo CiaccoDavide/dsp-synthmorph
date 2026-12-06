@@ -195,6 +195,13 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Rust, 1, 1, false, worn), cost_with(EngineKind::Rust, 1, 8, false, worn), cost_with(EngineKind::Rust, 8, 16, false, worn)];
     println!("| Rust, every wear up | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Huddle at its busiest: 16 saws a note
+    let crowd = |m: &mut [f32; 16]| {
+        m[0] = 2.0 / 3.0;
+        m[1] = 1.0;
+    };
+    let row = [cost_with(EngineKind::Huddle, 1, 1, false, crowd), cost_with(EngineKind::Huddle, 1, 8, false, crowd), cost_with(EngineKind::Huddle, 8, 16, false, crowd)];
+    println!("| Huddle, 16 saws a note | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

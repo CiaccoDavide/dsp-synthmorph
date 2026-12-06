@@ -30,6 +30,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Links => links(p, area, scope, accent),
         Live::Storm => storm(p, area, scope, accent),
         Live::Tape => tape(p, area, scope, accent),
+        Live::Circle => circle(p, area, scope, accent),
     }
 }
 
@@ -588,6 +589,39 @@ fn tape(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
         let x = x_at(u.clamp(0.0, 1.0));
         let h = inner.height() * if k == 0 { 0.46 } else { 0.38 };
         p.line_segment([pos2(x, mid - h), pos2(x, mid + h)], Stroke::new(1.5_f32, fade(accent, 0.8)));
+    }
+}
+
+/// Huddle's scope: [r, count], then each oscillator's phase (0..1). The oscillators are
+/// fireflies on a ring at their phases, glowing brighter as the group gathers, and an
+/// arrow from the centre is as long as r.
+fn circle(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.len() < 2 {
+        return;
+    }
+    let (r, n) = (scope[0].clamp(0.0, 1.0), scope[1] as usize);
+    if !(2..=16).contains(&n) || scope.len() != 2 + n {
+        return;
+    }
+    let c = area.center();
+    let radius = area.height().min(area.width()) * 0.4;
+    let at = |phase: f32, len: f32| {
+        let a = std::f32::consts::TAU * phase - std::f32::consts::FRAC_PI_2;
+        pos2(c.x + len * a.cos(), c.y + len * a.sin())
+    };
+    p.circle_stroke(c, radius, Stroke::new(1.0_f32, fade(accent, 0.3)));
+    // the mean field: its direction is the circular mean of the phases
+    let (sx, cx) = scope[2..].iter().fold((0.0f32, 0.0f32), |(s, k), &ph| {
+        let a = std::f32::consts::TAU * ph;
+        (s + a.sin(), k + a.cos())
+    });
+    let psi = sx.atan2(cx) / std::f32::consts::TAU;
+    p.line_segment([c, at(psi, radius * r)], Stroke::new(3.0_f32, fade(accent, 0.9)));
+    p.circle_filled(at(psi, radius * r), 4.0, fade(accent, 0.9));
+    for &ph in &scope[2..] {
+        let dot = at(ph, radius);
+        p.circle_filled(dot, 9.0, fade(accent, 0.15 + 0.25 * r));
+        p.circle_filled(dot, 3.5, fade(Color32::from_rgb(0xf4, 0xff, 0xc8), 0.9));
     }
 }
 
