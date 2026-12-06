@@ -151,6 +151,13 @@ fn cost_per_block_for_every_engine() {
     let eight = |m: &mut [f32; 16]| m[3] = 1.0;
     let row = [cost_with(EngineKind::Bounce, 1, 1, false, eight), cost_with(EngineKind::Bounce, 1, 8, false, eight), cost_with(EngineKind::Bounce, 8, 16, false, eight)];
     println!("| Bounce, 8 balls | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Life at its busiest: Rule 30 from a Random seed (about half of 32 cells alive)
+    let busy = |m: &mut [f32; 16]| {
+        m[0] = 30.0 / 255.0;
+        m[2] = 1.0;
+    };
+    let row = [cost_with(EngineKind::Life, 1, 1, false, busy), cost_with(EngineKind::Life, 1, 8, false, busy), cost_with(EngineKind::Life, 8, 16, false, busy)];
+    println!("| Life, Rule 30 scattered | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

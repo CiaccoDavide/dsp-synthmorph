@@ -119,6 +119,8 @@ pub enum Live {
     /// The newest note's balls rising and falling over the surface, which flashes where
     /// they land (Bounce).
     Balls,
+    /// The automaton's recent rows as a grid of cells, time across and cells up (Life).
+    Cells,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -736,6 +738,19 @@ const BOUNCE: Skin = Skin {
     live: Some(Live::Balls),
 };
 
+/// Life: an invented culture dish under a microscope, deep indigo with cyan cells.
+const LIFE: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x181c40), rgb(0x090b1e)),
+    border: rgb(0x05061a),
+    title: rgb(0xe8f4ff),
+    label: rgb(0xd4e4f4),
+    value: rgb(0x7cf4dc),
+    accent: rgb(0x5ef0d0),
+    knob: KnobStyle { cap: Cap::Pixel, body: rgb(0x262c5a), rim: rgb(0x4a5a9a), pointer: rgb(0xe8f4ff), track: rgb(0x121634), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grid(rgb(0x1e2450))],
+    live: Some(Live::Cells),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -774,6 +789,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Fern => &FERN,
         EngineKind::Ratchet => &RATCHET,
         EngineKind::Bounce => &BOUNCE,
+        EngineKind::Life => &LIFE,
     }
 }
 

@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -3268,6 +3268,73 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 3.0)
             .part(0, Pp::Level, -8.0)
             .part(0, Pp::SendDelay, 0.15),
+        // Life: Rule 90 from one cell on a ladder of whole tones draws a Sierpinski triangle
+        Preset::init("Sierpinski")
+            .engine(0, Life)
+            .macro_value(0, "rule", 90.0)
+            .macro_value(0, "rate", 4.0)
+            .macro_value(0, "edges", 1.0) // Walls
+            .macro_value(0, "spacing", 2.0)
+            .macro_value(0, "tilt", 0.4)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.2),
+        // Rule 30's chaos on the harmonics, seeded by each key: an organ that never repeats
+        Preset::init("Rule 30 Organ")
+            .engine(0, Life)
+            .macro_value(0, "rule", 30.0)
+            .macro_value(0, "seed", 1.0) // Key
+            .macro_value(0, "layout", 0.0) // Harmonic
+            .macro_value(0, "rate", 3.0)
+            .macro_value(0, "trail", 0.3)
+            .macro_value(0, "fade", 0.03)
+            .part(0, Pp::Attack, 0.02)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.25),
+        // Rule 184's traffic: cars of partials sliding up a ladder of whole tones
+        Preset::init("Traffic")
+            .engine(0, Life)
+            .macro_value(0, "rule", 184.0)
+            .macro_value(0, "seed", 2.0) // Random
+            .macro_value(0, "spacing", 2.0)
+            .macro_value(0, "rate", 12.0)
+            .macro_value(0, "width", 0.7)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendDelay, 0.2),
+        // Rule 110 on sixteen odd harmonics: a hollow bass whose top crawls with gliders
+        Preset::init("Glider Bass")
+            .engine(0, Life)
+            .macro_value(0, "rule", 110.0)
+            .macro_value(0, "seed", 1.0) // Key
+            .macro_value(0, "layout", 1.0) // Odd
+            .macro_value(0, "cells", 16.0)
+            .macro_value(0, "rate", 8.0)
+            .macro_value(0, "tilt", 0.9)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -4.0),
+        // Rule 22 with mutations, fast, every dead cell trailing for 2 s: a granular cloud
+        Preset::init("Mutant Haze")
+            .engine(0, Life)
+            .macro_value(0, "rule", 22.0)
+            .macro_value(0, "mutation", 0.3)
+            .macro_value(0, "trail", 2.0)
+            .macro_value(0, "rate", 20.0)
+            .macro_value(0, "width", 0.8)
+            .part(0, Pp::Attack, 0.5)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.4),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

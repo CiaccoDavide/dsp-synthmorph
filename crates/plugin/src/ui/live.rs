@@ -25,6 +25,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Cycle => cycle(p, area, scope, accent),
         Live::Wheels => wheels(p, area, scope, accent),
         Live::Balls => balls(p, area, scope, accent),
+        Live::Cells => cells(p, area, scope, accent),
     }
 }
 
@@ -369,6 +370,34 @@ fn balls(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
         p.line_segment([pos2(x - r * (1.0 - 0.6 * h), floor + r), pos2(x + r * (1.0 - 0.6 * h), floor + r)], Stroke::new(2.0_f32, fade(Color32::BLACK, 0.8)));
         p.circle_filled(pos2(x, y), r, fade(accent, 0.75));
         p.circle_filled(pos2(x - r * 0.3, y - r * 0.3), r * 0.35, fade(white, 0.6));
+    }
+}
+
+/// Life's scope: [cells, rows], then each row (oldest first) as its low and high 16
+/// bits. Drawn newest at the right, cell 0 at the bottom (low partials low).
+fn cells(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.len() < 2 {
+        return;
+    }
+    let (count, rows) = (scope[0] as usize, scope[1] as usize);
+    if count == 0 || count > 32 || scope.len() != 2 + 2 * rows {
+        return;
+    }
+    let columns = synth_core::engines::life::HISTORY;
+    let (cw, ch) = (area.width() / columns as f32, area.height() / count as f32);
+    for k in 0..rows {
+        let row = scope[2 + 2 * k] as u32 | (scope[3 + 2 * k] as u32) << 16;
+        let col = columns - rows + k;
+        // older rows fade
+        let age = (rows - 1 - k) as f32 / columns as f32;
+        let color = fade(accent, 0.15 + 0.5 * (1.0 - age));
+        for i in 0..count {
+            if row >> i & 1 == 1 {
+                let x = area.left() + col as f32 * cw;
+                let y = area.bottom() - (i + 1) as f32 * ch;
+                p.rect_filled(Rect::from_min_size(pos2(x + 1.0, y + 1.0), egui::vec2((cw - 2.0).max(1.0), (ch - 2.0).max(1.0))), 1.0, color);
+            }
+        }
     }
 }
 
