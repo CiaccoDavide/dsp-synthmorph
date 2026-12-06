@@ -47,7 +47,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Undertow | `undertow` | new: pitched breaking waves | `undertow.md` | `docs/plans/engine-undertow.md` | done, `engines/undertow.rs` |
 | Fern | `fern` | new: fractal waveforms | `fern.md` | `docs/plans/engine-fern.md` | done, `engines/fern.rs` |
 | Ratchet | `ratchet` | new: pitch becomes rhythm | `ratchet.md` | `docs/plans/engine-ratchet.md` | done, `engines/ratchet.rs` |
-| Bounce | `bounce` | new: bouncing-ball physics | `bounce.md` | `docs/plans/engine-bounce.md` | spec drafted |
+| Bounce | `bounce` | new: bouncing-ball physics | `bounce.md` | `docs/plans/engine-bounce.md` | done, `engines/bounce.rs` |
 | Life | `life` | new: a cellular automaton as a spectrum | `life.md` | `docs/plans/engine-life.md` | spec drafted |
 | Mesh | `mesh` | new: a 2-D mass-spring membrane | `mesh.md` | `docs/plans/engine-mesh.md` | spec drafted |
 | Sympathy | `sympathy` | new: held notes ring each other | `sympathy.md` | `docs/plans/engine-sympathy.md` | spec drafted |
@@ -124,3 +124,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Undertow (`undertow`)
 - Fern (`fern`)
 - Ratchet (`ratchet`)
+- Bounce (`bounce`)

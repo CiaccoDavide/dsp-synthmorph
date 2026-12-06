@@ -223,6 +223,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "rhythm-to-tone", preset: "Rhythm to Tone", phrase: "lead" },
     Sample { stem: "gear-bass", preset: "Gear Bass", phrase: "bass" },
     Sample { stem: "tick-arp", preset: "Tick Arp", phrase: "arp" },
+    Sample { stem: "ping-pong", preset: "Ping Pong", phrase: "arp" },
+    Sample { stem: "marble-drop", preset: "Marble Drop", phrase: "spell" },
+    Sample { stem: "steel-rain", preset: "Steel Rain", phrase: "chords" },
+    Sample { stem: "tom-rebound", preset: "Tom Rebound", phrase: "bass" },
+    Sample { stem: "superball", preset: "Superball", phrase: "lead" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

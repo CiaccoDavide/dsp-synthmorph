@@ -50,6 +50,13 @@ fn cost_with(kind: EngineKind, parts: usize, voices: usize, fx: bool, tweak: imp
             // its first macro, 0..2), which sustains and runs its friction every sample
             p.macros[0] = 0.5;
         }
+        if kind == EngineKind::Bounce {
+            // balls settle and free their voices: drop them from 4 m at Bounciness 0.98
+            // with a 5 s ring, so they bounce (and the surface rings) throughout
+            p.macros[0] = 1.0;
+            p.macros[2] = 1.0;
+            p.macros[6] = 1.0;
+        }
         tweak(&mut p.macros);
         p.voices = voices.max(1);
         p.amp = Adsr { attack: 0.005, decay: 0.1, sustain: 1.0, release: 0.3 };
@@ -140,6 +147,10 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Fern, 1, 1, false, leaf), cost_with(EngineKind::Fern, 1, 8, false, leaf), cost_with(EngineKind::Fern, 8, 16, false, leaf)];
     println!("| Fern, Leaf at Depth 8 | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Bounce with 8 balls a note (Balls is macro 4)
+    let eight = |m: &mut [f32; 16]| m[3] = 1.0;
+    let row = [cost_with(EngineKind::Bounce, 1, 1, false, eight), cost_with(EngineKind::Bounce, 1, 8, false, eight), cost_with(EngineKind::Bounce, 8, 16, false, eight)];
+    println!("| Bounce, 8 balls | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

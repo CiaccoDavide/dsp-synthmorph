@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -3192,6 +3192,82 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 0.1)
             .part(0, Pp::Level, -6.0)
             .part(0, Pp::SendDelay, 0.25),
+        // Bounce: a ping-pong ball on a wooden block for every note, harder notes higher
+        Preset::init("Ping Pong")
+            .engine(0, Bounce)
+            .macro_value(0, "height", 0.15)
+            .macro_value(0, "bounce", 0.8)
+            .macro_value(0, "hardness", 0.7)
+            .macro_value(0, "ring", 0.15)
+            .macro_value(0, "roll", 0.2)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 1.0) // -> Height
+            .part(0, Pp::route(0, 2), 0.2)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.15),
+        // three marbles on a glass plate, dropped from slightly different heights
+        Preset::init("Marble Drop")
+            .engine(0, Bounce)
+            .macro_value(0, "surface", 1.0)
+            .macro_value(0, "balls", 3.0)
+            .macro_value(0, "scatter", 0.4)
+            .macro_value(0, "height", 0.5)
+            .macro_value(0, "ring", 1.2)
+            .macro_value(0, "hardness", 0.8)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // eight balls scattered over a metal plate: a shower of pings over each chord
+        Preset::init("Steel Rain")
+            .engine(0, Bounce)
+            .macro_value(0, "surface", 2.0)
+            .macro_value(0, "balls", 8.0)
+            .macro_value(0, "scatter", 0.8)
+            .macro_value(0, "height", 0.3)
+            .macro_value(0, "ring", 1.5)
+            .macro_value(0, "hardness", 0.6)
+            .macro_value(0, "width", 0.9)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // a stick rebounding off a drum skin, caught when the key lifts
+        Preset::init("Tom Rebound")
+            .engine(0, Bounce)
+            .macro_value(0, "surface", 3.0)
+            .macro_value(0, "gravity", 40.0)
+            .macro_value(0, "bounce", 0.6)
+            .macro_value(0, "height", 0.5)
+            .macro_value(0, "ring", 0.3)
+            .macro_value(0, "hardness", 0.4)
+            .macro_value(0, "catch", 1.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.4)
+            .part(0, Pp::Level, -4.0),
+        // a superball on glass: high, lively bounces that take seconds to settle
+        Preset::init("Superball")
+            .engine(0, Bounce)
+            .macro_value(0, "surface", 1.0)
+            .macro_value(0, "bounce", 0.92)
+            .macro_value(0, "gravity", 30.0)
+            .macro_value(0, "ring", 0.8)
+            .macro_value(0, "hardness", 0.9)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendDelay, 0.15),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

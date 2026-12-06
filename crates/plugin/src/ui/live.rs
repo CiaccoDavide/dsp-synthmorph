@@ -24,6 +24,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Surf => surf(p, area, scope, accent),
         Live::Cycle => cycle(p, area, scope, accent),
         Live::Wheels => wheels(p, area, scope, accent),
+        Live::Balls => balls(p, area, scope, accent),
     }
 }
 
@@ -339,6 +340,35 @@ fn wheels(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
         // the hand: the stream's place in the pattern
         p.line_segment([c, at(place, radius * 0.8)], Stroke::new(1.5_f32, fade(pitch, 0.5)));
         p.circle_filled(c, dot, fade(pitch, 0.5));
+    }
+}
+
+/// Bounce's scope: [count], then (pan, height, light) per ball.
+fn balls(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.is_empty() {
+        return;
+    }
+    let count = scope[0] as usize;
+    if count == 0 || scope.len() != 1 + 3 * count {
+        return;
+    }
+    let floor = area.top() + area.height() * 0.82;
+    let top = area.top() + area.height() * 0.12;
+    let r = (area.height() * 0.035).clamp(3.0, 9.0);
+    let white = Color32::from_rgb(0xf2, 0xf7, 0xf4);
+    p.line_segment([pos2(area.left() + 8.0, floor + r), pos2(area.right() - 8.0, floor + r)], Stroke::new(2.0_f32, fade(white, 0.5)));
+    for b in 0..count {
+        let (pan, h, light) = (scope[1 + 3 * b], scope[2 + 3 * b].clamp(0.0, 1.0), scope[3 + 3 * b].clamp(0.0, 1.0));
+        // spread by pan, and a little by ball so a centred flock still reads
+        let x = area.center().x + area.width() * (0.4 * pan.clamp(-1.0, 1.0) + 0.05 * (b as f32 - 0.5 * (count - 1) as f32));
+        let y = floor - h * (floor - top);
+        if light > 0.01 {
+            p.circle_filled(pos2(x, floor + r), r * (1.0 + 1.5 * (1.0 - light)), fade(accent, 0.4 * light));
+        }
+        // a shadow that shrinks as the ball rises
+        p.line_segment([pos2(x - r * (1.0 - 0.6 * h), floor + r), pos2(x + r * (1.0 - 0.6 * h), floor + r)], Stroke::new(2.0_f32, fade(Color32::BLACK, 0.8)));
+        p.circle_filled(pos2(x, y), r, fade(accent, 0.75));
+        p.circle_filled(pos2(x - r * 0.3, y - r * 0.3), r * 0.35, fade(white, 0.6));
     }
 }
 

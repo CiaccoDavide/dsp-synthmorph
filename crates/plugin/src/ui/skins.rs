@@ -116,6 +116,9 @@ pub enum Live {
     /// Each sounding note as a ring of its pattern's steps, the hits lit and a hand on
     /// the current step (Ratchet).
     Wheels,
+    /// The newest note's balls rising and falling over the surface, which flashes where
+    /// they land (Bounce).
+    Balls,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -720,6 +723,19 @@ const RATCHET: Skin = Skin {
     live: Some(Live::Wheels),
 };
 
+/// Bounce: an invented games-table felt, a white centre line and an orange ball.
+const BOUNCE: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x1f5a4c), rgb(0x0c2e26)),
+    border: rgb(0x08201a),
+    title: rgb(0xf2f7f4),
+    label: rgb(0xe0eee8),
+    value: rgb(0xffb46a),
+    accent: rgb(0xff9a3c),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x2c6a5a), rim: rgb(0xd8e8e2), pointer: rgb(0xffffff), track: rgb(0x123e33), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grain(rgb(0x235f50)), Ornament::Stripe { color: rgb(0xe8f0ec), y: 27.0, h: 1.5 }],
+    live: Some(Live::Balls),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -757,6 +773,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Undertow => &UNDERTOW,
         EngineKind::Fern => &FERN,
         EngineKind::Ratchet => &RATCHET,
+        EngineKind::Bounce => &BOUNCE,
     }
 }
 
