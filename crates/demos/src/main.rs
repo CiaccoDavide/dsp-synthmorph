@@ -273,6 +273,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "spotlight", preset: "Spotlight", phrase: "chords" },
     Sample { stem: "tide", preset: "Tide", phrase: "drone" },
     Sample { stem: "steam-bass", preset: "Steam Bass", phrase: "bass" },
+    Sample { stem: "prime-bells", preset: "Prime Bells", phrase: "arp" },
+    Sample { stem: "golden-gong", preset: "Golden Gong", phrase: "hits" },
+    Sample { stem: "root-drone", preset: "Root Drone", phrase: "drone" },
+    Sample { stem: "fibonacci-pad", preset: "Fibonacci Pad", phrase: "chords" },
+    Sample { stem: "series-morph", preset: "Series Morph", phrase: "chords" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -4008,6 +4008,85 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Release, 0.15)
             .part(0, Pp::Level, 0.0),
+        // twenty prime partials that ring and die, the high ones first: clear, hollow bells
+        Preset::init("Prime Bells")
+            .engine(0, Spiral)
+            .macro_value(0, "seriesa", 1.0)
+            .macro_value(0, "count", 20.0)
+            .macro_value(0, "tilt", 0.9)
+            .macro_value(0, "decay", 3.0)
+            .macro_value(0, "decaytilt", 1.0)
+            .macro_value(0, "shimmer", 2.0)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 5.0) // -> Tilt
+            .part(0, Pp::route(0, 2), -0.2)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // thirty-two golden partials: a gong that blooms and fades
+        Preset::init("Golden Gong")
+            .engine(0, Spiral)
+            .macro_value(0, "seriesa", 3.0)
+            .macro_value(0, "count", 32.0)
+            .macro_value(0, "tilt", 0.7)
+            .macro_value(0, "decay", 8.0)
+            .macro_value(0, "decaytilt", 0.6)
+            .macro_value(0, "shimmer", 4.0)
+            .macro_value(0, "spread", 0.3)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.35),
+        // the square roots: a cluster that thickens as it rises, beating between the sides
+        Preset::init("Root Drone")
+            .engine(0, Spiral)
+            .macro_value(0, "seriesa", 4.0)
+            .macro_value(0, "count", 32.0)
+            .macro_value(0, "tilt", 0.8)
+            .macro_value(0, "shimmer", 6.0)
+            .macro_value(0, "spread", 0.5)
+            .part(0, Pp::Attack, 2.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.5)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // Fibonacci partials folded into two octaves: a cluster around the fifth and sixth
+        Preset::init("Fibonacci Pad")
+            .engine(0, Spiral)
+            .macro_value(0, "seriesa", 2.0)
+            .macro_value(0, "count", 12.0)
+            .macro_value(0, "fold", 2.0)
+            .macro_value(0, "tilt", 0.8)
+            .macro_value(0, "shimmer", 4.0)
+            .macro_value(0, "spread", 0.4)
+            .part(0, Pp::Attack, 0.6)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // an organ that turns into a gong and back (LFO 1 on Morph)
+        Preset::init("Series Morph")
+            .engine(0, Spiral)
+            .macro_value(0, "seriesa", 0.0)
+            .macro_value(0, "seriesb", 3.0)
+            .macro_value(0, "morph", 0.5)
+            .macro_value(0, "count", 16.0)
+            .macro_value(0, "tilt", 1.0)
+            .macro_value(0, "shimmer", 3.0)
+            .part(0, Pp::lfo(0, 0), 1.0) // Triangle
+            .part(0, Pp::lfo(0, 1), 0.1) // Hz
+            .part(0, Pp::lfo(0, 3), 1.0) // Global
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 3.0) // -> Morph
+            .part(0, Pp::route(0, 2), 0.5)
+            .part(0, Pp::Attack, 0.3)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.3),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

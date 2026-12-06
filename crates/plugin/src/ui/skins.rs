@@ -145,6 +145,9 @@ pub enum Live {
     /// Each partial as a glowing column on the harmonic row, as tall as its level and
     /// blurred as wide as its band (Haze).
     Fog,
+    /// The partials as dots on a spiral, one turn an octave, sized by their level
+    /// (Spiral).
+    Nautilus,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -880,6 +883,19 @@ const HAZE: Skin = Skin {
     live: Some(Live::Fog),
 };
 
+/// Spiral: an invented mathematician's slate, deep indigo with brass rules and figures.
+const SPIRAL: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x1a1c34), rgb(0x0a0b18)),
+    border: rgb(0x05060c),
+    title: rgb(0xf0ead6),
+    label: rgb(0xe2dcc6),
+    value: rgb(0xe8c878),
+    accent: rgb(0xd8b060),
+    knob: KnobStyle { cap: Cap::Ring, body: rgb(0x262a4a), rim: rgb(0xb89858), pointer: rgb(0xf0ead6), track: rgb(0x10122a), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grid(rgb(0x20233e)), Ornament::Stripe { color: rgb(0xb89858), y: 27.0, h: 1.0 }],
+    live: Some(Live::Nautilus),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -927,6 +943,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Shard => &SHARD,
         EngineKind::Drip => &DRIP,
         EngineKind::Haze => &HAZE,
+        EngineKind::Spiral => &SPIRAL,
     }
 }
 

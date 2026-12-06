@@ -34,6 +34,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Strip => strip(p, area, scope, accent),
         Live::Ripples => ripples(p, area, scope, accent),
         Live::Fog => fog(p, area, scope, accent),
+        Live::Nautilus => nautilus(p, area, scope, accent),
     }
 }
 
@@ -767,6 +768,41 @@ fn fog(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
             p.rect_filled(Rect::from_min_max(pos2(x - 0.5 * w, top), pos2(x + 0.5 * w, floor)), 0.0, fade(accent, a));
         }
         p.line_segment([pos2(x, top), pos2(x, floor)], Stroke::new(1.0_f32, fade(mist, 0.9 * (1.0 - b))));
+    }
+}
+
+/// Spiral's scope: [count], then per partial (its ratio over the note, its level 0..1).
+/// A logarithmic spiral turns once an octave from the note at its centre; each partial
+/// is a dot at its ratio on it, sized and lit by its level, so a harmonic series lines
+/// up on spokes and a golden one fans out evenly.
+fn nautilus(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.is_empty() {
+        return;
+    }
+    let n = scope[0] as usize;
+    if !(1..=31).contains(&n) || scope.len() != 1 + 2 * n {
+        return;
+    }
+    let c = area.center();
+    let reach = area.height().min(area.width()) * 0.46;
+    // seven octaves from the centre out, the radius growing linearly with the octave
+    let at = |octave: f32| {
+        let a = std::f32::consts::TAU * octave - std::f32::consts::FRAC_PI_2;
+        let rad = reach * (0.08 + 0.92 * (octave / 7.0).clamp(0.0, 1.0));
+        pos2(c.x + rad * a.cos(), c.y + rad * a.sin())
+    };
+    let line: Vec<Pos2> = (0..=280).map(|i| at(i as f32 / 40.0)).collect();
+    p.add(egui::Shape::line(line, Stroke::new(1.0_f32, fade(accent, 0.35))));
+    let chalk = Color32::from_rgb(0xf4, 0xee, 0xdc);
+    for k in 0..n {
+        let (ratio, level) = (scope[1 + 2 * k], scope[2 + 2 * k].clamp(0.0, 1.0));
+        if ratio.is_nan() || ratio < 1.0 || level <= 0.0 {
+            continue;
+        }
+        let q = at(ratio.log2());
+        let lv = level.sqrt();
+        p.circle_filled(q, 3.0 + 7.0 * lv, fade(accent, 0.25 + 0.5 * lv));
+        p.circle_filled(q, 1.5 + 2.0 * lv, fade(chalk, 0.5 + 0.5 * lv));
     }
 }
 

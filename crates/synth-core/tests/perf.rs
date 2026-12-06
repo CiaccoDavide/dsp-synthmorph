@@ -227,6 +227,14 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Haze, 1, 1, false, fog), cost_with(EngineKind::Haze, 1, 8, false, fog), cost_with(EngineKind::Haze, 8, 16, false, fog)];
     println!("| Haze, 32 bands a note | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Spiral at its fullest: 32 harmonic partials (all below Nyquist), shimmering
+    let full = |m: &mut [f32; 16]| {
+        m[0] = 0.0;
+        m[3] = 1.0;
+        m[8] = 0.5;
+    };
+    let row = [cost_with(EngineKind::Spiral, 1, 1, false, full), cost_with(EngineKind::Spiral, 1, 8, false, full), cost_with(EngineKind::Spiral, 8, 16, false, full)];
+    println!("| Spiral, 32 partials | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

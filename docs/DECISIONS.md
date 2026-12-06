@@ -751,3 +751,10 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Output gain 0.3:** one partial at Bandwidth 1 is near-Gaussian noise with peaks at 4 to 4.5 × its RMS, which went past 0 dBFS at 0.45.
   - **The bands run eight at a time per sample,** with I and Q from the high and low 16 bits of one xorshift draw. 16 voices of 32 bands went from about 16 % of a core to under 8 % (the spec's budget is 10 %).
   - **The spec's tests, adapted:** the aliasing test compares the energy below f0 / 2 with 32 partials to that with one (the band's own two-pole skirts reach −55 dB there, so an absolute −90 dB floor can't hold); the loudness test averages five notes, since a band under 2 Hz wide holds only a few independent cycles of its envelope in 2 s; the tilt test uses a note whose harmonics land on FFT bins.
+
+## D87. Spiral: no undertones, A and B, a decay that sustains at 60 s, eight partials per pass
+  - **The open questions, answered with the recommendations:** no undertone mode, and Morph stays between Series A and B rather than a 0–4 knob through all five (both as the plan says). The backdrop puts each partial on a logarithmic spiral that turns once an octave, sized by its level.
+  - **Decay 60 s means no decay at all** (from 59.5 s up), so a sustaining preset's high partials don't fade under Decay tilt; below that, T60 = Decay × ratio^(−Decay tilt).
+  - **Shimmer's seeded detune is at least half of Shimmer** (random sign, size ½ to 1), so the spec's "L and R apart by more than 0.5 cent at 10 ct" holds for every seed.
+  - **Seeded phases need a fade-in too:** 32 partials at random phases still start at a random value, so the note fades in over 64 samples; the start test checks that the attack steps no more than the steady sound.
+  - **The partials run eight at a time per sample:** 16 voices of 32 partials went from about 12 % of a core to under 7 % (the spec's budget is 8 %).
