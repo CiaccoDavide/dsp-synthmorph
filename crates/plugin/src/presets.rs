@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -3840,6 +3840,89 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Level, -8.0)
             .part(0, Pp::SendReverb, 0.45)
             .part(0, Pp::SendDelay, 0.2),
+        // one tuned drip at a time, falling into a deep pool in a cave
+        Preset::init("Cave Drip")
+            .engine(0, Drip)
+            .macro_value(0, "rate", 1.5)
+            .macro_value(0, "regular", 0.8)
+            .macro_value(0, "spread", 0.0)
+            .macro_value(0, "chirp", 0.6)
+            .macro_value(0, "damp", 0.7)
+            .macro_value(0, "pool", 0.6)
+            .macro_value(0, "splash", 0.15)
+            .macro_value(0, "width", 0.4)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.2)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::SendReverb, 0.45),
+        // a babbling stream of drops on the chord's notes and fifths
+        Preset::init("Brook")
+            .engine(0, Drip)
+            .macro_value(0, "rate", 120.0)
+            .macro_value(0, "regular", 0.0)
+            .macro_value(0, "spread", 400.0)
+            .macro_value(0, "pitches", 3.0)
+            .macro_value(0, "chirp", 0.4)
+            .macro_value(0, "damp", 0.4)
+            .macro_value(0, "pool", 0.25)
+            .macro_value(0, "splash", 0.1)
+            .macro_value(0, "width", 1.0)
+            .part(0, Pp::Attack, 0.05)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.2),
+        // one liquid plink a note, rising into pitch
+        Preset::init("Plink Keys")
+            .engine(0, Drip)
+            .macro_value(0, "rate", 0.5)
+            .macro_value(0, "regular", 1.0)
+            .macro_value(0, "pitches", 1.0)
+            .macro_value(0, "chirp", 0.7)
+            .macro_value(0, "damp", 0.6)
+            .macro_value(0, "pool", 0.35)
+            .macro_value(0, "splash", 0.2)
+            .macro_value(0, "width", 0.3)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::Level, -3.0)
+            .part(0, Pp::SendDelay, 0.25)
+            .part(0, Pp::SendReverb, 0.2),
+        // a gurgling, round bass over a deep pool
+        Preset::init("Bubble Bass")
+            .engine(0, Drip)
+            .macro_value(0, "rate", 30.0)
+            .macro_value(0, "regular", 0.3)
+            .macro_value(0, "spread", 80.0)
+            .macro_value(0, "chirp", 0.4)
+            .macro_value(0, "pool", 0.9)
+            .macro_value(0, "splash", 0.0)
+            .macro_value(0, "width", 0.2)
+            .macro_value(0, "tone", 2500.0)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -2.0),
+        // a rolling boil on the chord's harmonics
+        Preset::init("Kettle")
+            .engine(0, Drip)
+            .macro_value(0, "rate", 300.0)
+            .macro_value(0, "regular", 0.0)
+            .macro_value(0, "spread", 1200.0)
+            .macro_value(0, "pitches", 4.0)
+            .macro_value(0, "chirp", 0.6)
+            .macro_value(0, "damp", 0.5)
+            .macro_value(0, "pool", 0.4)
+            .macro_value(0, "splash", 0.2)
+            .macro_value(0, "width", 0.9)
+            .part(0, Pp::Attack, 1.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.3),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

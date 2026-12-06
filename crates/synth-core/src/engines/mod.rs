@@ -53,6 +53,7 @@ pub mod mesh;
 pub mod sympathy;
 pub mod huddle;
 pub mod shard;
+pub mod drip;
 pub mod rust;
 pub mod squall;
 pub mod sync;
@@ -106,10 +107,11 @@ pub enum EngineKind {
     Rust,
     Huddle,
     Shard,
+    Drip,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 43] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip, EngineKind::Speech, EngineKind::Theremin, EngineKind::Sitar, EngineKind::Reed, EngineKind::Undertow, EngineKind::Fern, EngineKind::Ratchet, EngineKind::Bounce, EngineKind::Life, EngineKind::Mesh, EngineKind::Sympathy, EngineKind::Squall, EngineKind::Rust, EngineKind::Huddle, EngineKind::Shard];
+    pub const ALL: [EngineKind; 44] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip, EngineKind::Speech, EngineKind::Theremin, EngineKind::Sitar, EngineKind::Reed, EngineKind::Undertow, EngineKind::Fern, EngineKind::Ratchet, EngineKind::Bounce, EngineKind::Life, EngineKind::Mesh, EngineKind::Sympathy, EngineKind::Squall, EngineKind::Rust, EngineKind::Huddle, EngineKind::Shard, EngineKind::Drip];
 
     pub fn index(self) -> usize {
         self as usize
@@ -164,6 +166,7 @@ impl EngineKind {
             EngineKind::Rust => &rust::INFO,
             EngineKind::Huddle => &huddle::INFO,
             EngineKind::Shard => &shard::INFO,
+            EngineKind::Drip => &drip::INFO,
         }
     }
 
@@ -226,6 +229,7 @@ pub struct EngineBank {
     rust: rust::Rust,
     huddle: huddle::Huddle,
     shard: shard::Shard,
+    drip: drip::Drip,
 }
 
 impl EngineBank {
@@ -270,6 +274,7 @@ impl EngineBank {
             rust: rust::Rust::default(),
             huddle: huddle::Huddle::default(),
             shard: shard::Shard::default(),
+            drip: drip::Drip::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -326,6 +331,7 @@ impl EngineBank {
             EngineKind::Rust => &mut self.rust,
             EngineKind::Huddle => &mut self.huddle,
             EngineKind::Shard => &mut self.shard,
+            EngineKind::Drip => &mut self.drip,
         }
     }
 
@@ -375,6 +381,7 @@ impl EngineBank {
             EngineKind::Rust => &self.rust,
             EngineKind::Huddle => &self.huddle,
             EngineKind::Shard => &self.shard,
+            EngineKind::Drip => &self.drip,
         }
     }
 }

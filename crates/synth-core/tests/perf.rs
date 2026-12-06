@@ -212,6 +212,14 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Shard, 1, 1, false, broken), cost_with(EngineKind::Shard, 1, 8, false, broken), cost_with(EngineKind::Shard, 8, 16, false, broken)];
     println!("| Shard, every glitch on | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Drip at its busiest: 400 drops a second, the pool and the splash full
+    let brook = |m: &mut [f32; 16]| {
+        m[0] = 1.0;
+        m[6] = 1.0;
+        m[7] = 1.0;
+    };
+    let row = [cost_with(EngineKind::Drip, 1, 1, false, brook), cost_with(EngineKind::Drip, 1, 8, false, brook), cost_with(EngineKind::Drip, 8, 16, false, brook)];
+    println!("| Drip, 400 drops a second | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

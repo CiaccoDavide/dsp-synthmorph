@@ -32,6 +32,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Tape => tape(p, area, scope, accent),
         Live::Circle => circle(p, area, scope, accent),
         Live::Strip => strip(p, area, scope, accent),
+        Live::Ripples => ripples(p, area, scope, accent),
     }
 }
 
@@ -684,6 +685,47 @@ fn strip(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
             p.rect_stroke(r, 1.0, Stroke::new(1.5_f32, fade(colour(action), 0.9)), egui::StrokeKind::Inside);
         } else {
             p.rect_filled(r, 1.0, fade(colour(action), 0.9));
+        }
+    }
+}
+
+/// Drip's scope: [count], then per recent drop, newest first, (pan −1..1, cents from the
+/// note / 1200, seconds since it fell). Each drop is a set of rings spreading from where
+/// it fell (pan across, pitch up), fading as they grow over about 1.2 s.
+fn ripples(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    const LIFE: f32 = 1.2;
+    if scope.is_empty() {
+        return;
+    }
+    let n = scope[0] as usize;
+    if n > 15 || scope.len() != 1 + 3 * n {
+        return;
+    }
+    let inner = area.shrink(area.width() * 0.06);
+    let foam = Color32::from_rgb(0xe6, 0xfa, 0xf6);
+    let reach = inner.height().min(inner.width()) * 0.35;
+    for k in (0..n).rev() {
+        let (pan, oct, age) = (scope[1 + 3 * k].clamp(-1.0, 1.0), scope[2 + 3 * k].clamp(-2.0, 2.0), scope[3 + 3 * k]);
+        if !(0.0..LIFE).contains(&age) {
+            continue;
+        }
+        let at = pos2(inner.center().x + pan * inner.width() * 0.45, inner.center().y - oct / 2.0 * inner.height() * 0.45);
+        let life = 1.0 - age / LIFE;
+        // three rings, each a little behind the last; flattened like water seen at an angle
+        for ring in 0..3 {
+            let t = age - 0.12 * ring as f32;
+            if t <= 0.0 {
+                continue;
+            }
+            let r = reach * (t / LIFE).sqrt();
+            let shape: Vec<Pos2> = (0..40).map(|i| {
+                let a = std::f32::consts::TAU * i as f32 / 40.0;
+                pos2(at.x + r * a.cos(), at.y + 0.45 * r * a.sin())
+            }).collect();
+            p.add(egui::Shape::closed_line(shape, Stroke::new(1.5_f32, fade(accent, 0.9 * life * (1.0 - 0.25 * ring as f32)))));
+        }
+        if age < 0.15 {
+            p.circle_filled(at, 3.0, fade(foam, 1.0 - age / 0.15));
         }
     }
 }

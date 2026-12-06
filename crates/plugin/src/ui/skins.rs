@@ -139,6 +139,9 @@ pub enum Live {
     /// The buffer as a strip of slices with the playhead, the recent shards lit on it
     /// and in a row beneath, coloured by what happened to each (Shard).
     Strip,
+    /// Each recent drop as rings spreading on dark water, placed by pan and pitch and
+    /// fading as they grow (Drip).
+    Ripples,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -848,6 +851,19 @@ const SHARD: Skin = Skin {
     live: Some(Live::Strip),
 };
 
+/// Drip: an invented grotto pool, deep teal-black water with pale aqua highlights.
+const DRIP: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x0f2a30), rgb(0x04100f)),
+    border: rgb(0x020807),
+    title: rgb(0xe6f6f4),
+    label: rgb(0xd2eae6),
+    value: rgb(0x8ef0e0),
+    accent: rgb(0x5ad8d0),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x173a40), rim: rgb(0x6aa8a8), pointer: rgb(0xe6f6f4), track: rgb(0x0a1e22), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grain(rgb(0x14343a))],
+    live: Some(Live::Ripples),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -893,6 +909,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Rust => &RUST,
         EngineKind::Huddle => &HUDDLE,
         EngineKind::Shard => &SHARD,
+        EngineKind::Drip => &DRIP,
     }
 }
 

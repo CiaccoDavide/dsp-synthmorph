@@ -55,7 +55,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Rust | `rust` | new: a decaying tape loop | `rust.md` | `docs/plans/engine-rust.md` | done, `engines/rust.rs` |
 | Huddle | `huddle` | new: oscillators that synchronise | `huddle.md` | `docs/plans/engine-huddle.md` | done, `engines/huddle.rs` |
 | Shard | `shard` | new: micro-montage glitch | `shard.md` | `docs/plans/engine-shard.md` | done, `engines/shard.rs` |
-| Drip | `drip` | new: water drops and bubbles | `drip.md` | `docs/plans/engine-drip.md` | spec drafted |
+| Drip | `drip` | new: water drops and bubbles | `drip.md` | `docs/plans/engine-drip.md` | done, `engines/drip.rs` |
 | Haze | `haze` | new: tone to noise | `haze.md` | `docs/plans/engine-haze.md` | spec drafted |
 | Spiral | `spiral` | new: number-theory spectra | `spiral.md` | `docs/plans/engine-spiral.md` | spec drafted |
 | Helix | `helix` | new: a rotating stereo field | `helix.md` | `docs/plans/engine-helix.md` | spec drafted |
@@ -132,3 +132,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Rust (`rust`)
 - Huddle (`huddle`)
 - Shard (`shard`)
+- Drip (`drip`)
