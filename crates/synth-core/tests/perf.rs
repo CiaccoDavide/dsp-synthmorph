@@ -235,6 +235,13 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Spiral, 1, 1, false, full), cost_with(EngineKind::Spiral, 1, 8, false, full), cost_with(EngineKind::Spiral, 8, 16, false, full)];
     println!("| Spiral, 32 partials | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Helix at its fullest: six saw strands, each a spinning stereo pair
+    let full = |m: &mut [f32; 16]| {
+        m[3] = 1.0;
+        m[7] = 1.0;
+    };
+    let row = [cost_with(EngineKind::Helix, 1, 1, false, full), cost_with(EngineKind::Helix, 1, 8, false, full), cost_with(EngineKind::Helix, 8, 16, false, full)];
+    println!("| Helix, six saw strands | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

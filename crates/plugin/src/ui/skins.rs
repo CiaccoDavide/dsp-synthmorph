@@ -148,6 +148,9 @@ pub enum Live {
     /// The partials as dots on a spiral, one turn an octave, sized by their level
     /// (Spiral).
     Nautilus,
+    /// A vectorscope: the newest note's last cycle as an L/R figure that opens into a
+    /// circle, closes into a line and flips (Helix).
+    Lissajous,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -896,6 +899,19 @@ const SPIRAL: Skin = Skin {
     live: Some(Live::Nautilus),
 };
 
+/// Helix: an invented oscilloscope bench, phosphor green on deep blue-black glass.
+const HELIX: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x0e1a22), rgb(0x050a0e)),
+    border: rgb(0x020406),
+    title: rgb(0xe8f6ee),
+    label: rgb(0xd2e8dc),
+    value: rgb(0x8cf0b4),
+    accent: rgb(0x5ae894),
+    knob: KnobStyle { cap: Cap::Skirted, body: rgb(0x1a2a32), rim: rgb(0x6a9a88), pointer: rgb(0xe8f6ee), track: rgb(0x0a1418), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grid(rgb(0x14262a)), Ornament::Screws],
+    live: Some(Live::Lissajous),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -944,6 +960,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Drip => &DRIP,
         EngineKind::Haze => &HAZE,
         EngineKind::Spiral => &SPIRAL,
+        EngineKind::Helix => &HELIX,
     }
 }
 

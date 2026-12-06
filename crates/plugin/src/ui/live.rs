@@ -5,6 +5,7 @@
 //! engine change, while the old engine's voice still rings).
 
 use super::skins::Live;
+use std::f32::consts::FRAC_1_SQRT_2;
 use nih_plug_egui::egui::{self, pos2, Color32, Id, Pos2, Rect, Stroke};
 
 /// The backdrop's overall strength: it sits behind labels and knobs.
@@ -35,6 +36,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Ripples => ripples(p, area, scope, accent),
         Live::Fog => fog(p, area, scope, accent),
         Live::Nautilus => nautilus(p, area, scope, accent),
+        Live::Lissajous => lissajous(p, area, scope, accent),
     }
 }
 
@@ -804,6 +806,37 @@ fn nautilus(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
         p.circle_filled(q, 3.0 + 7.0 * lv, fade(accent, 0.25 + 0.5 * lv));
         p.circle_filled(q, 1.5 + 2.0 * lv, fade(chalk, 0.5 + 0.5 * lv));
     }
+}
+
+/// Helix's scope: one note cycle as 32 (L, R) points. Drawn as a vectorscope, mid up
+/// and side across (the usual 45° turn), with a glowing trace: in phase it is a vertical
+/// line, a quarter turn opens it into a circle, and anti-phase lays it flat.
+fn lissajous(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    const POINTS: usize = 32;
+    if scope.len() != 2 * POINTS {
+        return;
+    }
+    let c = area.center();
+    let reach = area.height().min(area.width()) * 0.42;
+    // mid up, side across; scaled so the widest point touches the reach
+    let ms = |k: usize| {
+        let (l, r) = (scope[2 * k], scope[2 * k + 1]);
+        (FRAC_1_SQRT_2 * (l + r), FRAC_1_SQRT_2 * (l - r))
+    };
+    let top = (0..POINTS).fold(1e-6f32, |t, k| {
+        let (m, s) = ms(k);
+        t.max(m.abs()).max(s.abs())
+    });
+    let at = |k: usize| {
+        let (m, s) = ms(k);
+        pos2(c.x + reach * s / top, c.y - reach * m / top)
+    };
+    // the axes: mid (up) and side (across)
+    p.line_segment([pos2(c.x, c.y - reach), pos2(c.x, c.y + reach)], Stroke::new(1.0_f32, fade(accent, 0.2)));
+    p.line_segment([pos2(c.x - reach, c.y), pos2(c.x + reach, c.y)], Stroke::new(1.0_f32, fade(accent, 0.2)));
+    let trace: Vec<Pos2> = (0..=POINTS).map(|k| at(k % POINTS)).collect();
+    p.add(egui::Shape::line(trace.clone(), Stroke::new(6.0_f32, fade(accent, 0.12))));
+    p.add(egui::Shape::line(trace, Stroke::new(1.6_f32, fade(accent, 0.5))));
 }
 
 #[cfg(test)]

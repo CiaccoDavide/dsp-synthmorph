@@ -758,3 +758,9 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Shimmer's seeded detune is at least half of Shimmer** (random sign, size ½ to 1), so the spec's "L and R apart by more than 0.5 cent at 10 ct" holds for every seed.
   - **Seeded phases need a fade-in too:** 32 partials at random phases still start at a random value, so the note fades in over 64 samples; the start test checks that the attack steps no more than the steady sound.
   - **The partials run eight at a time per sample:** 16 voices of 32 partials went from about 12 % of a core to under 7 % (the spec's budget is 8 %).
+
+## D88. Helix: no L/R ratios, Fan keeps counting, a vectorscope, the guard as one matrix
+  - **The open questions, answered with the recommendations:** a strand plays the same frequency in L and R (no 2:1 or 3:2 ratios, as the plan says: the pitch stays clear and the guard keeps its job), and Fan's counter is never reset by silence (a phrase still plays the same every time from a reset). The backdrop is a vectorscope: one cycle of the newest note as (side, mid), so a spin draws an ellipse that opens and closes.
+  - **The guard is one mid/side matrix on the sum**, `M' = M + Guard·S`, `S' = Width·S`, scaled by `1 / max(1, Guard + Width)`: the mono sum never falls below Guard of the note and never flips sign, with no per-strand cost. OUT is 0.6, so the scaled sum and its release stay under 0 dBFS with six strands.
+  - **θ is kept in cycles and wrapped at 2** (a full turn of both ears); Swing integrates θ through the change of its sine, so moving Twist, Direction or Motion mid-note never clicks.
+  - **Tests measure what the ear hears:** pitch at a tiny Twist (at 0.5 Hz the two ears are 0.25 Hz off the note), the mono dips by frames spaced a period apart, the guard over 10 ms frames, and Swing's phase over centred 20 ms frames.

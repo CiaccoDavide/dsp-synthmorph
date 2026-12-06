@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -4087,6 +4087,79 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 1.0)
             .part(0, Pp::Level, -9.0)
             .part(0, Pp::SendReverb, 0.3),
+        // three strands on octaves turning slowly at different rates; each note starts further round
+        Preset::init("Orbit Pad")
+            .engine(0, Helix)
+            .macro_value(0, "twist", 0.2)
+            .macro_value(0, "strands", 3.0)
+            .macro_value(0, "harmonics", 1.0)
+            .macro_value(0, "ratio", 1.5)
+            .macro_value(0, "tilt", 1.0)
+            .macro_value(0, "guard", 0.4)
+            .macro_value(0, "fan", 1.0)
+            .part(0, Pp::Attack, 1.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // one sine, its ears 4 Hz apart: a binaural beat that stays alive in mono
+        Preset::init("Binaural Drone")
+            .engine(0, Helix)
+            .macro_value(0, "twist", 4.0)
+            .macro_value(0, "strands", 1.0)
+            .macro_value(0, "guard", 0.5)
+            .part(0, Pp::Attack, 1.5)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // two saws in unison turning opposite ways: a lead that twists between the ears
+        Preset::init("Helix Lead")
+            .engine(0, Helix)
+            .macro_value(0, "wave", 2.0)
+            .macro_value(0, "strands", 2.0)
+            .macro_value(0, "harmonics", 0.0)
+            .macro_value(0, "direction", 2.0)
+            .macro_value(0, "twist", 1.5)
+            .macro_value(0, "tilt", 0.0)
+            .macro_value(0, "guard", 0.6)
+            .part(0, Pp::Mode, 2.0) // Legato
+            .part(0, Pp::Glide, 0.05)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::SendDelay, 0.2),
+        // two strands on harmonics swinging to the far side and back
+        Preset::init("Pendulum")
+            .engine(0, Helix)
+            .macro_value(0, "motion", 1.0)
+            .macro_value(0, "strands", 2.0)
+            .macro_value(0, "harmonics", 2.0)
+            .macro_value(0, "twist", 0.3)
+            .macro_value(0, "width", 0.8)
+            .macro_value(0, "wave", 1.0)
+            .part(0, Pp::Attack, 0.3)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::SendReverb, 0.25),
+        // six strands on odd harmonics, each turning twice as fast as the last; higher notes faster
+        Preset::init("Spiral Stair")
+            .engine(0, Helix)
+            .macro_value(0, "strands", 6.0)
+            .macro_value(0, "harmonics", 3.0)
+            .macro_value(0, "tilt", 1.4)
+            .macro_value(0, "twist", 0.1)
+            .macro_value(0, "ratio", 2.0)
+            .macro_value(0, "track", 0.5)
+            .macro_value(0, "fan", 1.0)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Decay, 0.8)
+            .part(0, Pp::Sustain, 0.5)
+            .part(0, Pp::Release, 0.8)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendDelay, 0.25),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

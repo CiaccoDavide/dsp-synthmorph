@@ -58,7 +58,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Drip | `drip` | new: water drops and bubbles | `drip.md` | `docs/plans/engine-drip.md` | done, `engines/drip.rs` |
 | Haze | `haze` | new: tone to noise | `haze.md` | `docs/plans/engine-haze.md` | done, `engines/haze.rs` |
 | Spiral | `spiral` | new: number-theory spectra | `spiral.md` | `docs/plans/engine-spiral.md` | done, `engines/spiral.rs` |
-| Helix | `helix` | new: a rotating stereo field | `helix.md` | `docs/plans/engine-helix.md` | spec drafted |
+| Helix | `helix` | new: a rotating stereo field | `helix.md` | `docs/plans/engine-helix.md` | done, `engines/helix.rs` |
 | Bloom | `bloom` | new: guitar-amp feedback | `bloom.md` | `docs/plans/engine-bloom.md` | spec drafted |
 | Just | `just` | new: adaptive just intonation | `just.md` | `docs/plans/engine-just.md` | spec drafted |
 | Cicada | `cicada` | new: insect song | `cicada.md` | `docs/plans/engine-cicada.md` | spec drafted |
@@ -135,3 +135,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Drip (`drip`)
 - Haze (`haze`)
 - Spiral (`spiral`)
+- Helix (`helix`)
