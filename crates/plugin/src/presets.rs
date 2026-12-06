@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -3335,6 +3335,97 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 2.0)
             .part(0, Pp::Level, -8.0)
             .part(0, Pp::SendReverb, 0.4),
+        // Mesh: a small taut skin struck near the rim, starting sharp and settling like a tom
+        Preset::init("Tight Drum")
+            .engine(0, Mesh)
+            .macro_value(0, "size", 8.0)
+            .macro_value(0, "hardness", 0.6)
+            .macro_value(0, "hit", 0.7)
+            .macro_value(0, "decay", 0.5)
+            .macro_value(0, "damphi", 0.7)
+            .macro_value(0, "pdrop", 0.8)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 4.0) // -> Hardness
+            .part(0, Pp::route(0, 2), 0.3)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::SendReverb, 0.12),
+        // a rubbed skin whose listening point the mod wheel moves: a bass that talks
+        Preset::init("Talking Skin")
+            .engine(0, Mesh)
+            .macro_value(0, "excite", 1.0) // Rub
+            .macro_value(0, "size", 6.0)
+            .macro_value(0, "shape", 1.0) // Oblong
+            .macro_value(0, "hardness", 0.4)
+            .macro_value(0, "decay", 0.8)
+            .macro_value(0, "damphi", 0.5)
+            .macro_value(0, "listen", 0.2)
+            .part(0, Pp::route(0, 0), 3.0) // Wheel
+            .part(0, Pp::route(0, 1), 6.0) // -> Listen point
+            .part(0, Pp::route(0, 2), 0.7)
+            .part(0, Pp::route(1, 0), 6.0) // Lfo 1
+            .part(0, Pp::route(1, 1), 6.0) // -> Listen point
+            .part(0, Pp::route(1, 2), 0.15)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -4.0),
+        // a stiff, warped steel sheet hit hard: clangy, inharmonic, long
+        Preset::init("Sheet Metal")
+            .engine(0, Mesh)
+            .macro_value(0, "size", 11.0)
+            .macro_value(0, "shape", 2.0) // Long
+            .macro_value(0, "stiff", 0.7)
+            .macro_value(0, "warp", 0.6)
+            .macro_value(0, "hardness", 0.9)
+            .macro_value(0, "hit", 0.9)
+            .macro_value(0, "decay", 4.0)
+            .macro_value(0, "damphi", 0.15)
+            .macro_value(0, "pdrop", 0.0)
+            .macro_value(0, "width", 0.9)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.5)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.25),
+        // a glass plate bowed with a soft cloth: a shimmering, glassy drone
+        Preset::init("Glass Plate")
+            .engine(0, Mesh)
+            .macro_value(0, "excite", 1.0) // Rub
+            .macro_value(0, "size", 10.0)
+            .macro_value(0, "stiff", 0.5)
+            .macro_value(0, "warp", -0.5)
+            .macro_value(0, "hardness", 0.2)
+            .macro_value(0, "decay", 3.0)
+            .macro_value(0, "damphi", 0.3)
+            .macro_value(0, "width", 1.0)
+            .part(0, Pp::Attack, 0.6)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // a soft mallet on a small plate: a marimba-like chord instrument
+        Preset::init("Mallet Mesh")
+            .engine(0, Mesh)
+            .macro_value(0, "size", 6.0)
+            .macro_value(0, "shape", 1.0) // Oblong
+            .macro_value(0, "stiff", 0.3)
+            .macro_value(0, "hardness", 0.3)
+            .macro_value(0, "hit", 0.3)
+            .macro_value(0, "decay", 1.2)
+            .macro_value(0, "damphi", 0.6)
+            .macro_value(0, "pdrop", 0.1)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.2),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

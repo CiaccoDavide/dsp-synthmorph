@@ -26,6 +26,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Wheels => wheels(p, area, scope, accent),
         Live::Balls => balls(p, area, scope, accent),
         Live::Cells => cells(p, area, scope, accent),
+        Live::Sheet => sheet(p, area, scope, accent),
     }
 }
 
@@ -399,6 +400,43 @@ fn cells(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
             }
         }
     }
+}
+
+/// Mesh's scope: [cols, rows, hit x, hit y, listen x, listen y] (0..1 across the sheet),
+/// then the displacement at cols × rows points, row by row, scaled to ±1. Drawn as a
+/// wire mesh, each point lifted by its displacement; a ring marks the Hit point and a
+/// dot the Listen point.
+fn sheet(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.len() < 6 {
+        return;
+    }
+    let (cols, rows) = (scope[0] as usize, scope[1] as usize);
+    if !(2..=58).contains(&cols) || !(2..=58).contains(&rows) || scope.len() != 6 + cols * rows {
+        return;
+    }
+    let inner = area.shrink2(egui::vec2(area.width() * 0.04, area.height() * 0.12));
+    let lift = inner.height() / rows as f32 * 0.7;
+    let at = |i: usize, j: usize| {
+        let v = scope[6 + j * cols + i].clamp(-1.0, 1.0);
+        pos2(inner.left() + (i as f32 + 0.5) / cols as f32 * inner.width(), inner.top() + (j as f32 + 0.5) / rows as f32 * inner.height() - v * lift)
+    };
+    // rows as lines across, columns barely there: a surface rather than a cage
+    let line = Stroke::new(1.3_f32, fade(accent, 0.6));
+    let soft = Stroke::new(1.0_f32, fade(accent, 0.15));
+    for j in 0..rows {
+        for i in 0..cols {
+            if i + 1 < cols {
+                p.line_segment([at(i, j), at(i + 1, j)], line);
+            }
+            if j + 1 < rows {
+                p.line_segment([at(i, j), at(i, j + 1)], soft);
+            }
+        }
+    }
+    let spot = |x: f32, y: f32| pos2(inner.left() + x.clamp(0.0, 1.0) * inner.width(), inner.top() + y.clamp(0.0, 1.0) * inner.height());
+    let white = Color32::from_rgb(0xee, 0xf3, 0xf6);
+    p.circle_stroke(spot(scope[2], scope[3]), 6.0, Stroke::new(2.0_f32, fade(white, 0.9)));
+    p.circle_filled(spot(scope[4], scope[5]), 3.5, fade(white, 0.9));
 }
 
 #[cfg(test)]

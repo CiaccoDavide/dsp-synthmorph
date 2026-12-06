@@ -121,6 +121,9 @@ pub enum Live {
     Balls,
     /// The automaton's recent rows as a grid of cells, time across and cells up (Life).
     Cells,
+    /// The sheet's surface as a wire mesh lifted by its displacement, with the Hit and
+    /// Listen points marked (Mesh).
+    Sheet,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -751,6 +754,20 @@ const LIFE: Skin = Skin {
     live: Some(Live::Cells),
 };
 
+/// Mesh: an invented tension frame, blue-grey steel with copper tuning lugs and a taut
+/// sheet; the sheet's surface ripples behind the knobs.
+const MESH: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x2c3a46), rgb(0x111920)),
+    border: rgb(0x0a1016),
+    title: rgb(0xeef3f6),
+    label: rgb(0xdbe4ea),
+    value: rgb(0xf2b07a),
+    accent: rgb(0xe8945a),
+    knob: KnobStyle { cap: Cap::Skirted, body: rgb(0x3a4a58), rim: rgb(0xb8743e), pointer: rgb(0xeef3f6), track: rgb(0x1a242e), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Screws],
+    live: Some(Live::Sheet),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -790,6 +807,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Ratchet => &RATCHET,
         EngineKind::Bounce => &BOUNCE,
         EngineKind::Life => &LIFE,
+        EngineKind::Mesh => &MESH,
     }
 }
 

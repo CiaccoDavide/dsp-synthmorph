@@ -57,6 +57,10 @@ fn cost_with(kind: EngineKind, parts: usize, voices: usize, fx: bool, tweak: imp
             p.macros[2] = 1.0;
             p.macros[6] = 1.0;
         }
+        if kind == EngineKind::Mesh {
+            // struck sheets ring out: give them the longest Decay (20 s, macro 6)
+            p.macros[6] = 1.0;
+        }
         tweak(&mut p.macros);
         p.voices = voices.max(1);
         p.amp = Adsr { attack: 0.005, decay: 0.1, sustain: 1.0, release: 0.3 };
@@ -158,6 +162,14 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Life, 1, 1, false, busy), cost_with(EngineKind::Life, 1, 8, false, busy), cost_with(EngineKind::Life, 8, 16, false, busy)];
     println!("| Life, Rule 30 scattered | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Mesh at its heaviest: the largest grid (12 × 12, Size macro 0) at full Stiffness
+    // (macro 8), which adds the plate term and more substeps
+    let heavy = |m: &mut [f32; 16]| {
+        m[0] = 1.0;
+        m[8] = 1.0;
+    };
+    let row = [cost_with(EngineKind::Mesh, 1, 1, false, heavy), cost_with(EngineKind::Mesh, 1, 8, false, heavy), cost_with(EngineKind::Mesh, 8, 16, false, heavy)];
+    println!("| Mesh, 12 × 12 stiff | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }
