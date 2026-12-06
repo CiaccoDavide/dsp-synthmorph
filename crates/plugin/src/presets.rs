@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -3114,6 +3114,84 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 1.0)
             .part(0, Pp::Level, -8.0)
             .part(0, Pp::SendReverb, 0.3),
+        // Ratchet: every note of a chord ticks at its own rate, a five-in-eight accent
+        Preset::init("Clockwork")
+            .engine(0, Ratchet)
+            .macro_value(0, "divide", 5.0)
+            .macro_value(0, "rests", 0.75)
+            .macro_value(0, "ring", 0.03)
+            .macro_value(0, "gpitch", 12.0)
+            .macro_value(0, "width", 0.5)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.15),
+        // a held fifth as three against two, ringing pings, never quite locked (Snap 0)
+        Preset::init("Phase Drift")
+            .engine(0, Ratchet)
+            .macro_value(0, "divide", 5.0)
+            .macro_value(0, "steps", 1.0)
+            .macro_value(0, "ring", 0.4)
+            .macro_value(0, "gpitch", 12.0)
+            .macro_value(0, "tone", 5000.0)
+            .macro_value(0, "width", 0.6)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.35),
+        // each note starts as a rhythm and speeds up into a tone: Env 1 pulls Divide to 0
+        Preset::init("Rhythm to Tone")
+            .engine(0, Ratchet)
+            .macro_value(0, "divide", 6.0)
+            .macro_value(0, "steps", 1.0)
+            .macro_value(0, "ring", 0.05)
+            .macro_value(0, "tone", 6000.0)
+            .macro_value(0, "width", 0.2)
+            .part(0, Pp::env(0, 0), 0.5)
+            .part(0, Pp::env(0, 1), 1.0)
+            .part(0, Pp::env(0, 2), 1.0)
+            .part(0, Pp::route(0, 0), 8.0) // Env 1
+            .part(0, Pp::route(0, 1), 1.0) // -> Divide
+            .part(0, Pp::route(0, 2), -0.6)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendDelay, 0.15),
+        // ticks at the note's own pitch, three accents in eight chirps: a sub-harmonic growl
+        Preset::init("Gear Bass")
+            .engine(0, Ratchet)
+            .macro_value(0, "divide", 0.0)
+            .macro_value(0, "hits", 3.0)
+            .macro_value(0, "rests", 0.5)
+            .macro_value(0, "grain", 2.0)
+            .macro_value(0, "ring", 0.02)
+            .macro_value(0, "tone", 2500.0)
+            .macro_value(0, "width", 0.0)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, -6.0),
+        // noise ticks, seven in sixteen with a swing, each stream from its own note-on
+        Preset::init("Tick Arp")
+            .engine(0, Ratchet)
+            .macro_value(0, "divide", 5.0)
+            .macro_value(0, "lock", 0.0)
+            .macro_value(0, "steps", 16.0)
+            .macro_value(0, "hits", 7.0)
+            .macro_value(0, "rests", 0.5)
+            .macro_value(0, "swing", 0.2)
+            .macro_value(0, "grain", 1.0)
+            .macro_value(0, "ring", 0.08)
+            .macro_value(0, "width", 0.7)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendDelay, 0.25),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

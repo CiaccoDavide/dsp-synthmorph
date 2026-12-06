@@ -166,6 +166,12 @@ pub trait Instrument: Send {
     fn finished(&self, _voice: usize) -> bool {
         false
     }
+    /// Once per chunk, before any voice renders it (D35): `len` samples follow, and
+    /// `busy` says which slots will render. An engine that shares state between voices
+    /// snapshots it here, and drops slots that stopped without a `release` (stolen or
+    /// finished). Called on the part's engine every chunk, even when nothing sounds, and
+    /// on any other engine kind that still has a busy voice.
+    fn begin_chunk(&mut self, _len: usize, _busy: &[bool; crate::voice::SLOTS]) {}
     /// Write (not add) `l.len()` samples of `voice` into `l` and `r`, before the amp
     /// envelope and velocity. Called only while the voice sounds.
     fn render(&mut self, voice: usize, ctx: &VoiceCtx, l: &mut [f32], r: &mut [f32]);

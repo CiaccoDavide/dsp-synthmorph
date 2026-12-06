@@ -631,7 +631,18 @@ impl Part {
                 piece += 1;
             }
         }
-        let any = (0..SLOTS).any(|v| self.alloc.busy(v));
+        let busy: [bool; SLOTS] = std::array::from_fn(|v| self.alloc.busy(v));
+        // D35: the part's engine, and every other kind still sounding, snapshot first
+        self.bank.get(p.engine).begin_chunk(n, &busy);
+        let mut called = 1u64 << (p.engine as usize);
+        for v in 0..SLOTS {
+            let k = self.kind[v];
+            if busy[v] && called & (1u64 << (k as usize)) == 0 {
+                called |= 1u64 << (k as usize);
+                self.bank.get(k).begin_chunk(n, &busy);
+            }
+        }
+        let any = busy.iter().any(|&b| b);
         if !any {
             if let Some(m) = mono {
                 m.fill(0.0);

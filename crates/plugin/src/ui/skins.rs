@@ -113,6 +113,9 @@ pub enum Live {
     Surf,
     /// One cycle of the waveform, drawn from its partials (Fern).
     Cycle,
+    /// Each sounding note as a ring of its pattern's steps, the hits lit and a hand on
+    /// the current step (Ratchet).
+    Wheels,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -704,6 +707,19 @@ const FERN: Skin = Skin {
     live: Some(Live::Cycle),
 };
 
+/// Ratchet: an invented clockwork plate, gunmetal with brass caps and screws.
+const RATCHET: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x34322d), rgb(0x161512)),
+    border: rgb(0x0e0d0b),
+    title: rgb(0xf4ead2),
+    label: rgb(0xe6dcc4),
+    value: rgb(0xf0c45a),
+    accent: rgb(0xe0aa3c),
+    knob: KnobStyle { cap: Cap::Ring, body: rgb(0x4a4438), rim: rgb(0xb08a3a), pointer: rgb(0xf4ead2), track: rgb(0x221f1a), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grid(rgb(0x2a2824)), Ornament::Screws],
+    live: Some(Live::Wheels),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -740,6 +756,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Reed => &BELLOWS,
         EngineKind::Undertow => &UNDERTOW,
         EngineKind::Fern => &FERN,
+        EngineKind::Ratchet => &RATCHET,
     }
 }
 

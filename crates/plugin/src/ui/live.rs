@@ -23,6 +23,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Trail => trail(p, area, scope, accent),
         Live::Surf => surf(p, area, scope, accent),
         Live::Cycle => cycle(p, area, scope, accent),
+        Live::Wheels => wheels(p, area, scope, accent),
     }
 }
 
@@ -298,6 +299,46 @@ fn cycle(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
         let (a, b) = (pt(i - 1), pt(i));
         p.line_segment([a, b], Stroke::new(6.0_f32, fade(accent, 0.15)));
         p.line_segment([a, b], Stroke::new(2.0_f32, fade(accent, 0.9)));
+    }
+}
+
+/// Ratchet's scope: [steps, hits, rotate, count], then (place, note, light) per wheel.
+fn wheels(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.len() < 4 {
+        return;
+    }
+    let (steps, hits, count) = (scope[0].max(1.0) as i64, scope[1] as i64, scope[3] as usize);
+    if count == 0 || scope.len() != 4 + 3 * count {
+        return;
+    }
+    let pitch = Color32::from_rgb(0xf4, 0xea, 0xd2);
+    let gap = area.width() / count as f32;
+    let radius = (area.height() * 0.42).min(gap * 0.46);
+    let dot = (radius * 0.08).clamp(1.5, 4.0);
+    for k in 0..count {
+        let (place, light) = (scope[4 + 3 * k], scope[6 + 3 * k].clamp(0.0, 1.0));
+        let c = pos2(area.left() + gap * (k as f32 + 0.5), area.center().y);
+        let at = |s: f32, r: f32| {
+            let a = std::f32::consts::TAU * s / steps as f32 - std::f32::consts::FRAC_PI_2;
+            pos2(c.x + r * a.cos(), c.y + r * a.sin())
+        };
+        p.circle_stroke(c, radius, Stroke::new(1.0_f32, fade(accent, 0.2)));
+        let now = place.floor() as i64;
+        for j in 0..steps {
+            let hit = synth_core::engines::ratchet::is_hit(j, hits, steps);
+            let q = at(j as f32, radius);
+            if j == now.rem_euclid(steps) && light > 0.01 {
+                p.circle_filled(q, dot * (1.5 + 1.5 * light), fade(accent, 0.35 * light));
+            }
+            if hit {
+                p.circle_filled(q, dot, fade(accent, 0.5));
+            } else {
+                p.circle_stroke(q, dot * 0.6, Stroke::new(1.0_f32, fade(accent, 0.3)));
+            }
+        }
+        // the hand: the stream's place in the pattern
+        p.line_segment([c, at(place, radius * 0.8)], Stroke::new(1.5_f32, fade(pitch, 0.5)));
+        p.circle_filled(c, dot, fade(pitch, 0.5));
     }
 }
 
