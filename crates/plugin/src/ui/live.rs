@@ -33,6 +33,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Circle => circle(p, area, scope, accent),
         Live::Strip => strip(p, area, scope, accent),
         Live::Ripples => ripples(p, area, scope, accent),
+        Live::Fog => fog(p, area, scope, accent),
     }
 }
 
@@ -727,6 +728,45 @@ fn ripples(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
         if age < 0.15 {
             p.circle_filled(at, 3.0, fade(foam, 1.0 - age / 0.15));
         }
+    }
+}
+
+/// Haze's scope: [count], then per partial (level 0..1 of the loudest, bandwidth 0..1).
+/// Each partial is a column at its place on the harmonic row, as tall as its level in dB.
+/// A clear partial is a thin bright line; a hazy one spreads into a soft, wide glow (its
+/// band's width in harmonic spacings, at least a sliver), so Bandwidth 1 fills the row.
+fn fog(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.is_empty() {
+        return;
+    }
+    let n = scope[0] as usize;
+    if !(1..=31).contains(&n) || scope.len() != 1 + 2 * n {
+        return;
+    }
+    let inner = area.shrink(area.width() * 0.04);
+    let floor = inner.bottom();
+    let step = inner.width() / n as f32;
+    let mist = Color32::from_rgb(0xe8, 0xe0, 0xf4);
+    let mut levels = [0.0f32; 31];
+    relative_db(&scope[1..].iter().step_by(2).copied().collect::<Vec<_>>(), &mut levels[..n]);
+    for k in 0..n {
+        let (h, b) = (levels[k], scope[2 + 2 * k].clamp(0.0, 1.0));
+        if h <= 0.0 {
+            continue;
+        }
+        let x = inner.left() + step * (k as f32 + 0.5);
+        let top = floor - inner.height() * 0.9 * h;
+        // the band's width relative to the harmonic spacing: 0.1 % at 0, all of it at 1
+        let spread = (10f32.powf(-3.0 + 3.0 * b) * step).max(1.5);
+        // wide glows overlap their neighbours: thinner, so the row stays a mist behind the
+        // labels rather than a wall
+        let overlap = (2.8 * spread / step).max(1.0);
+        for layer in 0..3 {
+            let w = spread * (1.0 + layer as f32 * 0.6);
+            let a = (0.4 - 0.1 * layer as f32) / (overlap * overlap);
+            p.rect_filled(Rect::from_min_max(pos2(x - 0.5 * w, top), pos2(x + 0.5 * w, floor)), 0.0, fade(accent, a));
+        }
+        p.line_segment([pos2(x, top), pos2(x, floor)], Stroke::new(1.0_f32, fade(mist, 0.9 * (1.0 - b))));
     }
 }
 

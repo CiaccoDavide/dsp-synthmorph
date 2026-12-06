@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -3923,6 +3923,91 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 1.5)
             .part(0, Pp::Level, -6.0)
             .part(0, Pp::SendReverb, 0.3),
+        // a breathy flute: odd harmonics in a haze, a chiff that settles; harder notes breathier
+        Preset::init("Breath Flute")
+            .engine(0, Haze)
+            .macro_value(0, "bandwidth", 0.35)
+            .macro_value(0, "partials", 8.0)
+            .macro_value(0, "tilt", 1.4)
+            .macro_value(0, "oddeven", -0.6)
+            .macro_value(0, "onset", 0.6)
+            .macro_value(0, "settle", 0.15)
+            .macro_value(0, "width", 0.4)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 1.0) // -> Bandwidth
+            .part(0, Pp::route(0, 2), 0.25)
+            .part(0, Pp::Mode, 2.0) // Legato
+            .part(0, Pp::Glide, 0.03)
+            .part(0, Pp::Attack, 0.04)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -3.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // 24 hazy harmonics, wide and slow: a pad made of fog
+        Preset::init("Fog Pad")
+            .engine(0, Haze)
+            .macro_value(0, "bandwidth", 0.25)
+            .macro_value(0, "partials", 24.0)
+            .macro_value(0, "tilt", 1.2)
+            .macro_value(0, "width", 1.0)
+            .part(0, Pp::Attack, 0.8)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // a clear harmonic walking up through the fog (LFO 1 on Focus at)
+        Preset::init("Spotlight")
+            .engine(0, Haze)
+            .macro_value(0, "bandwidth", 0.55)
+            .macro_value(0, "partials", 24.0)
+            .macro_value(0, "tilt", 0.7)
+            .macro_value(0, "focusat", 8.0)
+            .macro_value(0, "focuswidth", 1.2)
+            .macro_value(0, "focusamt", 0.8)
+            .macro_value(0, "width", 0.8)
+            .part(0, Pp::lfo(0, 0), 1.0) // Triangle
+            .part(0, Pp::lfo(0, 1), 0.15) // Hz
+            .part(0, Pp::lfo(0, 3), 1.0) // Global
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 5.0) // -> Focus at
+            .part(0, Pp::route(0, 2), 0.2)
+            .part(0, Pp::Attack, 0.3)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.35),
+        // 32 harmonics washing from tone into wind and back (LFO 1 on Bandwidth)
+        Preset::init("Tide")
+            .engine(0, Haze)
+            .macro_value(0, "bandwidth", 0.5)
+            .macro_value(0, "partials", 32.0)
+            .macro_value(0, "tilt", 1.0)
+            .macro_value(0, "width", 1.0)
+            .part(0, Pp::lfo(0, 0), 0.0) // Sine
+            .part(0, Pp::lfo(0, 1), 0.08) // Hz
+            .part(0, Pp::lfo(0, 3), 1.0) // Global
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 1.0) // -> Bandwidth
+            .part(0, Pp::route(0, 2), 0.5)
+            .part(0, Pp::Attack, 1.5)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // six dark harmonics with a burst of steam at each note
+        Preset::init("Steam Bass")
+            .engine(0, Haze)
+            .macro_value(0, "bandwidth", 0.15)
+            .macro_value(0, "partials", 6.0)
+            .macro_value(0, "tilt", 1.6)
+            .macro_value(0, "onset", 0.8)
+            .macro_value(0, "settle", 0.08)
+            .macro_value(0, "width", 0.2)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, 0.0),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

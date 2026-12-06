@@ -142,6 +142,9 @@ pub enum Live {
     /// Each recent drop as rings spreading on dark water, placed by pan and pitch and
     /// fading as they grow (Drip).
     Ripples,
+    /// Each partial as a glowing column on the harmonic row, as tall as its level and
+    /// blurred as wide as its band (Haze).
+    Fog,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -864,6 +867,19 @@ const DRIP: Skin = Skin {
     live: Some(Live::Ripples),
 };
 
+/// Haze: an invented misty dawn, soft grey-violet fading to pale, with a warm glow.
+const HAZE: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x2c2a38), rgb(0x14131c)),
+    border: rgb(0x0a090e),
+    title: rgb(0xf2eef6),
+    label: rgb(0xe2dcea),
+    value: rgb(0xf6d8b0),
+    accent: rgb(0xf0b890),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x3a3648), rim: rgb(0x9a90b0), pointer: rgb(0xf2eef6), track: rgb(0x1c1a26), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grain(rgb(0x34303f))],
+    live: Some(Live::Fog),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -910,6 +926,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Huddle => &HUDDLE,
         EngineKind::Shard => &SHARD,
         EngineKind::Drip => &DRIP,
+        EngineKind::Haze => &HAZE,
     }
 }
 

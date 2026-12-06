@@ -743,3 +743,11 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **The start test checks the attack adds no step beyond the drop's own slope** (0.8 × 2π f / sr) plus 0.05, not 0.05 flat: at 440 Hz the steady sine already moves 0.046 a sample, so the spec's figure only held for low notes.
   - **The drop's sine is a 9th-order polynomial,** as in Huddle: `sin` per drop per sample was most of the cost, and 8 voices at Rate 400 cost 4.05 % of a core against the spec's 4 %. Now 3.4 %.
   - **Brook and Kettle use Damp 0.4 and 0.5:** at Damp 1 their drops die in a few milliseconds and the stream reads as noise; longer drops show their pitch.
+
+## D86. Haze: no stretch, no inverted focus, filters that start full, eight bands per pass
+  - **The open questions, answered with the recommendations:** no inharmonic stretch (the plan rules it out; Hollow and Prism cover bells) and no negative Focus amt. The backdrop draws each partial as a glowing column on the harmonic row, blurred as wide as its band.
+  - **The noise filters start at their steady level.** A band at Bandwidth 0.3 is under 2 Hz wide, and its filters took seconds to fill from rest, so a note started up to 5 dB quiet. `start` sets the I and Q states to a unit-variance draw, and the note fades in over 64 samples so the noise starting mid-swing doesn't click.
+  - **The noise is fed into the filters already scaled,** so the filter state is in output units: a Bandwidth jump from wide to narrow keeps the state continuous instead of multiplying an old, wide state by a narrow band's large gain.
+  - **Output gain 0.3:** one partial at Bandwidth 1 is near-Gaussian noise with peaks at 4 to 4.5 × its RMS, which went past 0 dBFS at 0.45.
+  - **The bands run eight at a time per sample,** with I and Q from the high and low 16 bits of one xorshift draw. 16 voices of 32 bands went from about 16 % of a core to under 8 % (the spec's budget is 10 %).
+  - **The spec's tests, adapted:** the aliasing test compares the energy below f0 / 2 with 32 partials to that with one (the band's own two-pole skirts reach −55 dB there, so an absolute −90 dB floor can't hold); the loudness test averages five notes, since a band under 2 Hz wide holds only a few independent cycles of its envelope in 2 s; the tilt test uses a note whose harmonics land on FFT bins.

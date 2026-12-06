@@ -220,6 +220,13 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Drip, 1, 1, false, brook), cost_with(EngineKind::Drip, 1, 8, false, brook), cost_with(EngineKind::Drip, 8, 16, false, brook)];
     println!("| Drip, 400 drops a second | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Haze at its fullest: 32 bands a note, both sides independent
+    let fog = |m: &mut [f32; 16]| {
+        m[1] = 1.0;
+        m[9] = 1.0;
+    };
+    let row = [cost_with(EngineKind::Haze, 1, 1, false, fog), cost_with(EngineKind::Haze, 1, 8, false, fog), cost_with(EngineKind::Haze, 8, 16, false, fog)];
+    println!("| Haze, 32 bands a note | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }
