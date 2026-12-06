@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Bloom, Just, Cicada, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Bloom, Just, Cicada, Corona, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -4360,6 +4360,89 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 1.5)
             .part(0, Pp::Level, -9.0)
             .part(0, Pp::SendReverb, 0.5),
+        // Corona: a fog of five drifting saws stacked in octaves and fifths
+        Preset::init("Morning Field")
+            .engine(0, Corona)
+            .macro_value(0, "drift", 0.4)
+            .macro_value(0, "cutoff", 1200.0)
+            .macro_value(0, "reso", 0.25)
+            .part(0, Pp::Attack, 2.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.45),
+        // five oscillators a few cents apart: a slow, rolling beat
+        Preset::init("Cluster Hum")
+            .engine(0, Corona)
+            .macro_value(0, "tune2", -0.15)
+            .macro_value(0, "tune3", 0.1)
+            .macro_value(0, "tune4", 0.2)
+            .macro_value(0, "tune5", 12.05)
+            .macro_value(0, "peak", 0.3)
+            .macro_value(0, "cutoff", 1800.0)
+            .macro_value(0, "reso", 0.4)
+            .part(0, Pp::Attack, 1.5)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // the focused end: cross-modulated, band-passed, resonant and driven
+        Preset::init("Copper Sky")
+            .engine(0, Corona)
+            .macro_value(0, "fm", 0.5)
+            .macro_value(0, "peak", 1.0)
+            .macro_value(0, "reso", 0.7)
+            .macro_value(0, "drive", 0.6)
+            .macro_value(0, "cutoff", 1400.0)
+            .part(0, Pp::Attack, 1.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.5)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::SendReverb, 0.35),
+        // streams of random beeps from the clocked chaos box
+        Preset::init("Shortwave")
+            .engine(0, Corona)
+            .macro_value(0, "voice", 1.0)
+            .macro_value(0, "clock", 9.0)
+            .macro_value(0, "bend", 0.6)
+            .macro_value(0, "random", 0.7)
+            .macro_value(0, "chop", 0.3)
+            .macro_value(0, "cutoff", 4000.0)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendDelay, 0.3),
+        // a slow siren wailing under a resonant filter
+        Preset::init("Low Siren")
+            .engine(0, Corona)
+            .macro_value(0, "voice", 1.0)
+            .macro_value(0, "clock", 0.4)
+            .macro_value(0, "bend", 0.8)
+            .macro_value(0, "reso", 0.5)
+            .macro_value(0, "cutoff", 900.0)
+            .part(0, Pp::Attack, 0.2)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // the melodic pair a few cents apart, gliding, through a singing filter
+        Preset::init("Sun Lead")
+            .engine(0, Corona)
+            .macro_value(0, "voice", 2.0)
+            .macro_value(0, "wave", 1.5)
+            .macro_value(0, "tune2", 0.08)
+            .macro_value(0, "drift", 0.25)
+            .macro_value(0, "cutoff", 2200.0)
+            .macro_value(0, "reso", 0.45)
+            .macro_value(0, "drive", 0.3)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Glide, 0.06)
+            .part(0, Pp::Attack, 0.02)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::Level, -7.0)
+            .part(0, Pp::SendDelay, 0.25),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

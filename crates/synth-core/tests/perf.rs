@@ -248,6 +248,14 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Cicada, 1, 1, false, full), cost_with(EngineKind::Cicada, 1, 8, false, full), cost_with(EngineKind::Cicada, 8, 16, false, full)];
     println!("| Cicada, 8 callers | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Corona at its costliest: five drifting oscillators in an FM ring, resonant and driven
+    let full = |m: &mut [f32; 16]| {
+        m[7] = 1.0;
+        m[13] = 0.8;
+        m[15] = 1.0;
+    };
+    let row = [cost_with(EngineKind::Corona, 1, 1, false, full), cost_with(EngineKind::Corona, 1, 8, false, full), cost_with(EngineKind::Corona, 8, 16, false, full)];
+    println!("| Corona, Drone with FM and Drive | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

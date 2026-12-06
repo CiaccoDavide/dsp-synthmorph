@@ -62,6 +62,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Bloom | `bloom` | new: guitar-amp feedback | `bloom.md` | `docs/plans/engine-bloom.md` | done, `engines/bloom.rs` |
 | Just | `just` | new: adaptive just intonation | `just.md` | `docs/plans/engine-just.md` | done, `engines/just.rs` |
 | Cicada | `cicada` | new: insect song | `cicada.md` | `docs/plans/engine-cicada.md` | done, `engines/cicada.rs` |
+| Corona | `corona` | classic: multi-oscillator drone machine | `corona.md` | `docs/plans/engine-corona.md` | done, `engines/corona.rs` |
 
 Add a row for each new spec. The "classic" engines follow well-known synthesis designs, and their specs name the instruments they're in the spirit of. Their names, presets and UI are Synthmorph's own.
 
@@ -139,3 +140,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Bloom (`bloom`)
 - Just (`just`)
 - Cicada (`cicada`)
+- Corona (`corona`)

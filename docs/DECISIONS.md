@@ -789,3 +789,29 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Rise scales the swell's loudness too** (`(1 − Rise) + Rise × swell`), so Rise 0 and Rest 0 is the steady buzz the spec asks for; Rest is silent at any Rise.
   - **Stridulate's tooth rate is `1 − Sweep × 0.4 × cos(stroke)`**, so each stroke starts slow, peaks and slows; the test reads its spread around the mean over time (teeth per second), since a per-tooth average leans to the fast part of the stroke.
   - **Spread is stored as a fraction (0 to 0.2) and shown in %,** like every other % knob.
+
+## D92. Corona: three voices on 16 knobs, a melodic pair with a fixed sub, slow drift, and a filter that sings over a loud drone
+- **What:** Corona (`corona`), a drone machine in the spirit of the Elta Music Solar 42N.
+- **The user's answers:**
+  - **Name:** Corona.
+  - **A melodic voice** beside Drone and Siren, standing in for the hardware's two VCOs.
+  - **A filter per note,** not one shared after the mix (no new hook).
+  - **A Wave knob** for the oscillators.
+  - **The melodic sub** at a fixed −6 dB, to stay within 16 knobs.
+- **The 16 macros, in stored order:** Voice, Wave, Tune 2, Tune 3, Tune 4, Tune 5, Drift, FM, Clock, Bend, Chop, Random, Cutoff, Resonance, Peak, Drive.
+  - **Wave** is a Morph knob: triangle, saw, square, then a pulse narrowing to 10 %. The pulse width rides on it, so it needs no knob of its own.
+  - **Shared knobs:** Melodic reuses Tune 2 (oscillator B), FM (B into A) and Drift. The siren's four knobs are idle in Drone and Melodic, and the drone's in Siren; a test checks that the idle knobs change nothing.
+- **Voice is read at note start.** A note keeps its kind; changing Voice affects the next note. Melodic is mono (the pair and the sub are centred); Drone spreads its five oscillators a little in stereo.
+- **Drift walks in legs of 2–8 s** (the shared sway in legs of 6–20 s), not the spec's 0.5–3 s. At 25 cents a leg, 0.5 s legs moved the pitch up to 150 cents a second: a vibrato, not a drift.
+- **FM is exponential** (up to ±2 octaves at full, read from the modulator's last sample), so a frequency is never negative and the polyBLEP corrections stay valid. Its sidebands sit slightly off `A + B` because the mean pitch rises, so the test measures a band rather than a line.
+- **The filter's band-pass state saturates at ±4,** and the damping falls to −0.09 at Resonance 1.
+  - **Why:** at ±2 with −0.01, a full drone at the input used up the saturation, and the filter stopped singing (the strongest peak was a drone harmonic, at 392 Hz against a 1 kHz cutoff). Now it sings within 2 % of the cutoff over the drone, and still stays bounded.
+  - **The bass needs no makeup:** a state-variable low-pass keeps its bass under resonance (the 62 Hz fundamental moves under 2 dB from Resonance 0 to 0.9).
+- **The output** is ×0.42 into a ceiling (linear to 0.7, then a tanh knee to 1), as in D79, so a resonant, driven voice never reaches full scale. The siren's tone sits at 0.8 and the melodic mix is halved, so the three voices peak within 3 dB of each other: −8 to −11 dBFS, below the release test's −80 dB at release time plus 50 ms.
+- **Cost:** 37 % of real time for 8 parts of 16 voices at the defaults, and 48 % at FM 1, Resonance 0.8 and Drive 1. That is over the spec's "8 voices under 3 % of a core" (about 4.6 %), but in the middle of the engines' table.
+  - **What made it cheaper:** the filter's gain and damping (a `tan` and a `powf`) and the tunings' ratios are worked out once per call and ramped; drift's few cents use a cubic for `2^x`; Drive 0 skips the distortion.
+- **Seeds** come from the engine's note count and the key, so a render is deterministic; every walk advances a sample at a time, so the call size changes nothing.
+- **Pitch tests:**
+  - **Drift** is tracked by the FFT peak of half-second windows. Zero crossings picked up the drifting oscillators two octaves up as extra crossings.
+  - **Drift 0** holds within 0.5 cent: there are small phase-rounding beats against the oscillators two octaves up.
+

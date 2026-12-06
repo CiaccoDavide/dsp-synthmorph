@@ -60,6 +60,7 @@ pub mod helix;
 pub mod bloom;
 pub mod just;
 pub mod cicada;
+pub mod corona;
 pub mod rust;
 pub mod squall;
 pub mod sync;
@@ -120,10 +121,11 @@ pub enum EngineKind {
     Bloom,
     Just,
     Cicada,
+    Corona,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 50] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip, EngineKind::Speech, EngineKind::Theremin, EngineKind::Sitar, EngineKind::Reed, EngineKind::Undertow, EngineKind::Fern, EngineKind::Ratchet, EngineKind::Bounce, EngineKind::Life, EngineKind::Mesh, EngineKind::Sympathy, EngineKind::Squall, EngineKind::Rust, EngineKind::Huddle, EngineKind::Shard, EngineKind::Drip, EngineKind::Haze, EngineKind::Spiral, EngineKind::Helix, EngineKind::Bloom, EngineKind::Just, EngineKind::Cicada];
+    pub const ALL: [EngineKind; 51] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip, EngineKind::Speech, EngineKind::Theremin, EngineKind::Sitar, EngineKind::Reed, EngineKind::Undertow, EngineKind::Fern, EngineKind::Ratchet, EngineKind::Bounce, EngineKind::Life, EngineKind::Mesh, EngineKind::Sympathy, EngineKind::Squall, EngineKind::Rust, EngineKind::Huddle, EngineKind::Shard, EngineKind::Drip, EngineKind::Haze, EngineKind::Spiral, EngineKind::Helix, EngineKind::Bloom, EngineKind::Just, EngineKind::Cicada, EngineKind::Corona];
 
     pub fn index(self) -> usize {
         self as usize
@@ -185,6 +187,7 @@ impl EngineKind {
             EngineKind::Bloom => &bloom::INFO,
             EngineKind::Just => &just::INFO,
             EngineKind::Cicada => &cicada::INFO,
+            EngineKind::Corona => &corona::INFO,
         }
     }
 
@@ -254,6 +257,7 @@ pub struct EngineBank {
     bloom: bloom::Bloom,
     just: just::Just,
     cicada: cicada::Cicada,
+    corona: corona::Corona,
 }
 
 impl EngineBank {
@@ -305,6 +309,7 @@ impl EngineBank {
             bloom: bloom::Bloom::default(),
             just: just::Just::default(),
             cicada: cicada::Cicada::default(),
+            corona: corona::Corona::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -368,6 +373,7 @@ impl EngineBank {
             EngineKind::Bloom => &mut self.bloom,
             EngineKind::Just => &mut self.just,
             EngineKind::Cicada => &mut self.cicada,
+            EngineKind::Corona => &mut self.corona,
         }
     }
 
@@ -424,6 +430,7 @@ impl EngineBank {
             EngineKind::Bloom => &self.bloom,
             EngineKind::Just => &self.just,
             EngineKind::Cicada => &self.cicada,
+            EngineKind::Corona => &self.corona,
         }
     }
 }

@@ -957,6 +957,20 @@ const CICADA: Skin = Skin {
     live: Some(Live::Callers),
 };
 
+/// Corona: a drone machine's enamelled panel, maize yellow fading to cream, with small
+/// black knobs, a dark rule under the title and a warm orange-red arc.
+const CORONA: Skin = Skin {
+    fill: Fill::Gradient(rgb(0xf0c94a), rgb(0xf3e2b0)),
+    border: rgb(0xa8862a),
+    title: rgb(0x221a08),
+    label: rgb(0x2a210c),
+    value: rgb(0x5a4614),
+    accent: rgb(0xd2401e),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x1a1814), rim: rgb(0x3a352c), pointer: rgb(0xf6efd8), track: rgb(0xc8a84c), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Stripe { color: rgb(0x2a210c), y: 27.0, h: 1.5 }, Ornament::Screws],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -1009,6 +1023,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Bloom => &BLOOM,
         EngineKind::Just => &JUST,
         EngineKind::Cicada => &CICADA,
+        EngineKind::Corona => &CORONA,
     }
 }
 
