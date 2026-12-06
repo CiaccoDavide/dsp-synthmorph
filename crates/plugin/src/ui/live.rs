@@ -38,6 +38,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Nautilus => nautilus(p, area, scope, accent),
         Live::Lissajous => lissajous(p, area, scope, accent),
         Live::Petals => petals(p, area, scope, accent),
+        Live::Tuner => tuner(p, area, scope, accent),
     }
 }
 
@@ -861,6 +862,50 @@ fn petals(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
     p.circle_filled(c, base * (0.08 + 0.25 * open), fade(accent, 0.1 + 0.3 * open));
     p.add(egui::Shape::line(trace.clone(), Stroke::new(7.0_f32, fade(accent, 0.06 + 0.12 * open))));
     p.add(egui::Shape::line(trace, Stroke::new(1.6_f32, fade(accent, 0.3 + 0.3 * open))));
+}
+
+/// Just: the twelve pitch classes round a clock, each held note a dot pulled off its
+/// equal-tempered mark by its retune (×4), higher notes further out, the chord joined.
+fn tuner(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    let Some(&count) = scope.first() else {
+        return;
+    };
+    let count = count as usize;
+    if scope.len() != 1 + 2 * count {
+        return;
+    }
+    let c = area.center();
+    let reach = area.height().min(area.width()) * 0.44;
+    let dir = |pc: f32| {
+        let a = pc / 12.0 * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2;
+        (a.cos(), a.sin())
+    };
+    for pc in 0..12 {
+        let (x, y) = dir(pc as f32);
+        let w = if pc == 0 { 0.35 } else { 0.18 };
+        p.line_segment([pos2(c.x + 0.9 * reach * x, c.y + 0.9 * reach * y), pos2(c.x + reach * x, c.y + reach * y)], Stroke::new(1.5_f32, fade(accent, w)));
+    }
+    let mut notes: Vec<(f32, f32)> = (0..count).map(|k| (scope[1 + 2 * k], scope[2 + 2 * k])).collect();
+    notes.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let at = |key: f32, cents: f32| {
+        let r = reach * (0.35 + 0.5 * ((key - 36.0) / 60.0).clamp(0.0, 1.0));
+        let (x, y) = dir(key.rem_euclid(12.0) + 4.0 * cents / 100.0);
+        (r, pos2(c.x + r * x, c.y + r * y))
+    };
+    let shape: Vec<Pos2> = notes.iter().map(|&(k, ct)| at(k, ct).1).collect();
+    if shape.len() > 2 {
+        let mut closed = shape.clone();
+        closed.push(shape[0]);
+        p.add(egui::Shape::line(closed, Stroke::new(1.2_f32, fade(accent, 0.25))));
+    }
+    for &(key, cents) in &notes {
+        let (r, dot) = at(key, cents);
+        let (x, y) = dir(key.rem_euclid(12.0));
+        let mark = pos2(c.x + r * x, c.y + r * y);
+        p.line_segment([mark, dot], Stroke::new(2.0_f32, fade(accent, 0.45)));
+        p.circle_filled(mark, 2.0, fade(accent, 0.3));
+        p.circle_filled(dot, 4.5, fade(accent, 0.55));
+    }
 }
 
 #[cfg(test)]

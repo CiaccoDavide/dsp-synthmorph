@@ -154,6 +154,9 @@ pub enum Live {
     /// One period of the output drawn round a circle, so the bloom harmonic H shows as
     /// H petals, glowing as the feedback opens (Bloom).
     Petals,
+    /// A clock of the twelve pitch classes with each held note pulled off its
+    /// equal-tempered mark by its retune (four times over, so cents show) (Just).
+    Tuner,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -927,6 +930,18 @@ const BLOOM: Skin = Skin {
     live: Some(Live::Petals),
 };
 
+const JUST: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x14232c), rgb(0x0a1218)),
+    border: rgb(0x04080a),
+    title: rgb(0xf2ead4),
+    label: rgb(0xe2dac4),
+    value: rgb(0xe8c878),
+    accent: rgb(0xd8b45c),
+    knob: KnobStyle { cap: Cap::Ring, body: rgb(0x16262e), rim: rgb(0x8a7a52), pointer: rgb(0xf2ead4), track: rgb(0x0c181e), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Screws],
+    live: Some(Live::Tuner),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -977,6 +992,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Spiral => &SPIRAL,
         EngineKind::Helix => &HELIX,
         EngineKind::Bloom => &BLOOM,
+        EngineKind::Just => &JUST,
     }
 }
 

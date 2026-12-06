@@ -5,7 +5,7 @@ use synth_core::event::Ctl;
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 25] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop", "meend", "swell", "waltz", "solo", "rub", "riff"];
+pub const PHRASES: [&str; 26] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop", "meend", "swell", "waltz", "solo", "rub", "riff", "cadence"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -423,6 +423,25 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
             slide(&mut out, hold + 3.0, 0.3, 0.0, 0.5);
             out.push((hold + 5.05, Msg::PitchBend { channel: 0, value: 0.0 }));
         }
+        "cadence" => {
+            // the comma pump C – Am – Dm – G – C, four voices, common tones held across
+            // the changes, 0.75 s a chord, played twice
+            const CHORDS: [[u8; 4]; 5] = [[48, 64, 67, 72], [45, 64, 69, 72], [50, 65, 69, 74], [43, 67, 71, 74], [48, 64, 67, 72]];
+            let mut held: [u8; 4] = [0; 4];
+            for (k, chord) in CHORDS.iter().chain(CHORDS[1..].iter()).enumerate() {
+                let t = 0.75 * k as f32;
+                for &n in held.iter().filter(|n| **n != 0 && !chord.contains(n)) {
+                    out.push((t, Msg::NoteOff { channel: 0, note: n }));
+                }
+                for &n in chord.iter().filter(|n| !held.contains(n)) {
+                    out.push((t, Msg::note_on(0, n, 0.7)));
+                }
+                held = *chord;
+            }
+            for &n in &held {
+                out.push((0.75 * 9.0, Msg::NoteOff { channel: 0, note: n }));
+            }
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -446,6 +465,7 @@ pub fn tempo(name: &str) -> f32 {
         "meend" => 70.0,
         "waltz" => 160.0,
         "riff" => 110.0,
+        "cadence" => 80.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths

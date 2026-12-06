@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Bloom, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Bloom, Just, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -4232,6 +4232,66 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::route(0, 1), 7.0) // -> Distance
             .part(0, Pp::route(0, 2), 0.35)
             .part(0, Pp::SendReverb, 0.3),
+        // Just: a soft choir whose chords settle into pure ratios from their root
+        Preset::init("Pure Choir")
+            .engine(0, Just)
+            .macro_value(0, "timbre", 0.35)
+            .macro_value(0, "tone", 3000.0)
+            .macro_value(0, "reference", 1.0)
+            .macro_value(0, "retune", 0.12)
+            .part(0, Pp::Attack, 0.4)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.8)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendChorus, 0.3)
+            .part(0, Pp::SendReverb, 0.4),
+        // an organ without the beating: retunes almost at once
+        Preset::init("Still Organ")
+            .engine(0, Just)
+            .macro_value(0, "timbre", 0.8)
+            .macro_value(0, "tone", 5000.0)
+            .macro_value(0, "reference", 1.0)
+            .macro_value(0, "retune", 0.02)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendReverb, 0.25),
+        // each chord slides audibly into tune from its lowest note
+        Preset::init("Slow Settle")
+            .engine(0, Just)
+            .macro_value(0, "timbre", 1.0)
+            .macro_value(0, "tone", 2500.0)
+            .macro_value(0, "reference", 0.0)
+            .macro_value(0, "retune", 1.2)
+            .part(0, Pp::Attack, 0.05)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.4)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // barbershop sevenths: 7-limit ratios from the root
+        Preset::init("Blue Seventh")
+            .engine(0, Just)
+            .macro_value(0, "timbre", 0.6)
+            .macro_value(0, "reference", 1.0)
+            .macro_value(0, "limit", 1.0)
+            .macro_value(0, "tone", 4000.0)
+            .part(0, Pp::Attack, 0.08)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // static just intonation in A: every note tuned from the tonic
+        Preset::init("Fifths Drone")
+            .engine(0, Just)
+            .macro_value(0, "timbre", 0.5)
+            .macro_value(0, "reference", 2.0)
+            .macro_value(0, "key", 9.0)
+            .part(0, Pp::Attack, 1.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.5),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

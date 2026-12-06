@@ -288,6 +288,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "amp-wall", preset: "Amp Wall", phrase: "chords" },
     Sample { stem: "clean-swell", preset: "Clean Swell", phrase: "drone" },
     Sample { stem: "walk-up", preset: "Walk Up", phrase: "drone" },
+    Sample { stem: "pure-choir", preset: "Pure Choir", phrase: "chords" },
+    Sample { stem: "still-organ", preset: "Still Organ", phrase: "cadence" },
+    Sample { stem: "slow-settle", preset: "Slow Settle", phrase: "cadence" },
+    Sample { stem: "blue-seventh", preset: "Blue Seventh", phrase: "chords" },
+    Sample { stem: "fifths-drone", preset: "Fifths Drone", phrase: "drone" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];
