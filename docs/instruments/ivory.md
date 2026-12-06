@@ -150,7 +150,7 @@ A new hook, `Instrument::post(&mut self, macros, l, r)` (D94), runs on the part'
 - **Coupling:**
   - **Double decay emerges:** note 60's fundamental falls at least twice as fast over 0–0.5 s as over 2–5 s, with no imposed envelope (a single string at Unison 0 shows one rate).
   - **Beating:** the partials' ripple is under 1 dB at Unison 0 and over 3 dB at Unison 2.
-- **Longitudinal:** note 28: at ff, the phantom partials at f_m + f_n are present and rise by at least 1.7 dB per dB of the fundamental across velocities; at Knock 0, they are absent.
+- **Longitudinal:** note 28: at ff, the phantom partials at f_m + f_n are present and rise by at least 1.7 dB per dB of the fundamental across velocities; at Knock 0, they are absent. (Built on key 33 at 2 f8, D96.)
 - **T60:** the T60 per key against the table, within ±20 %.
 - **Silent key:** hold C3 (velocity 0.01, nearly silent) and strike C4 staccato: C3's 2nd partial rings at least 20 dB above the same test with C3 not held.
 - **Pedal:**

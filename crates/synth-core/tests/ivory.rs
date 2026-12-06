@@ -9,7 +9,8 @@
 //! adds no delay and rings on after the voices, then stops; the pedal holds and lifts
 //! the dampers by its depth, the dampers land by the release speed and slower in the
 //! bass, held and pedalled strings ring in sympathy, and a restruck string keeps its
-//! motion; and the call size, a second render and the macros' extremes
+//! motion; Knock adds phantom partials that grow faster than the note, Mechanics the
+//! keybed, damper and pedal noises, and Character each key's own tuning; and the call size, a second render and the macros' extremes
 //! change nothing they shouldn't.
 
 mod common;
@@ -116,7 +117,7 @@ fn run_released(set: &[(&str, f32)], note: f32, velocity: f32, hold: f32, second
 #[test]
 fn every_a_plays_its_note_with_no_stretch() {
     for key in (21..=105).step_by(12) {
-        let x = run(&[("stretch", 0.0), ("unison", 0.0)], key as f32, 0.6, 5.5);
+        let x = run(&[("stretch", 0.0), ("unison", 0.0), ("character", 0.0)], key as f32, 0.6, 5.5);
         let want = note_hz(key as f32);
         let got = peak_near(&x, want);
         assert!(cents(got, want).abs() < 1.0, "key {key}: {got:.3} Hz, {:.2} cents", cents(got, want));
@@ -125,7 +126,7 @@ fn every_a_plays_its_note_with_no_stretch() {
 
 #[test]
 fn the_partials_sit_where_a_stiff_string_puts_them() {
-    let x = run(&[("stretch", 0.0), ("unison", 0.0)], 33.0, 1.0, 3.0);
+    let x = run(&[("stretch", 0.0), ("unison", 0.0), ("phantom", 0.0)], 33.0, 1.0, 3.0);
     let (f0, key) = (note_hz(33.0), KeyModel::new(0, 33.0));
     for n in 1..=30 {
         let want = f0 * key.ratio(n);
@@ -142,7 +143,7 @@ fn the_stretch_follows_the_tuners_curve() {
     e.reset(SR, 256);
     assert!(e.stretch_cents(0, 108) > 15.0 && e.stretch_cents(0, 21) < -10.0);
     for key in [21u8, 45, 93, 108] {
-        let x = run(&[("unison", 0.0)], key as f32, 0.6, 5.5);
+        let x = run(&[("unison", 0.0), ("character", 0.0)], key as f32, 0.6, 5.5);
         let want = note_hz(key as f32 + e.stretch_cents(0, key) / 100.0);
         let got = peak_near(&x, want);
         assert!(cents(got, want).abs() < 1.0, "key {key}: {:.2} cents off the curve", cents(got, want));
@@ -543,8 +544,9 @@ fn a_quick_release_lands_the_damper_sooner() {
 
 #[test]
 fn a_silently_held_key_rings_in_sympathy() {
-    // pressed too slowly to throw its hammer, a key makes no sound of its own
-    let silent = play(&s(&[]), &[on(0, 48, 0.01)], 0.5);
+    // pressed too slowly to throw its hammer, a key makes no sound of its own (with the
+    // action's noises off: the key still bumps the keybed)
+    let silent = play(&s(&[("mechanics", 0.0)]), &[on(0, 48, 0.01)], 0.5);
     assert_eq!(peak(&silent), 0.0);
     // but its strings, free of their damper, answer C4 at C3's second partial
     let f = note_hz(60.0);
@@ -562,8 +564,10 @@ fn a_silently_held_key_rings_in_sympathy() {
 #[test]
 fn the_pedal_adds_a_halo_as_large_as_resonance() {
     let halo = |res: f32| {
-        let held = play(&s(&[("resonance", res)]), &[on(0, 60, 0.8)], 2.0);
-        let pedal = play(&s(&[("resonance", res)]), &[pedal_at(0.0, 1.0), on(0, 60, 0.8)], 2.0);
+        // (no Mechanics: the pedal's own thump is not the halo)
+        let set = s(&[("resonance", res), ("mechanics", 0.0)]);
+        let held = play(&set, &[on(0, 60, 0.8)], 2.0);
+        let pedal = play(&set, &[pedal_at(0.0, 1.0), on(0, 60, 0.8)], 2.0);
         db(rms(&pedal[secs(1.0)..]) / rms(&held[secs(1.0)..]))
     };
     assert_eq!(halo(0.0), 0.0);
@@ -579,4 +583,73 @@ fn a_restruck_string_keeps_its_motion_without_a_click() {
     // one set of strings, already moving: no quieter than a fresh strike, and no double
     let (a, f) = (rms(&again[secs(0.5)..secs(0.7)]), rms(&fresh[..secs(0.2)]));
     assert!(db(a / f) > -1.0 && db(a / f) < 4.0, "{:.1} dB", db(a / f));
+}
+
+#[test]
+fn the_knock_adds_a_phantom_partial_that_grows_faster_than_the_note() {
+    // the string's stretch pulls on itself along its length: the square of the motion,
+    // heard through the longitudinal resonance, puts energy at sums of partials (2 f8
+    // here, which no transverse partial shares)
+    let (f0, key) = (note_hz(33.0), KeyModel::new(0, 33.0));
+    let phantom = 2.0 * f0 * key.ratio(8);
+    let at = |knock: f32, velocity: f32| {
+        let x = run(&[("stretch", 0.0), ("unison", 0.0), ("character", 0.0), ("phantom", knock)], 33.0, velocity, 0.6);
+        let w = &x[secs(0.05)..secs(0.55)];
+        (partial(w, phantom), partial(w, f0))
+    };
+    let (none, _) = at(0.0, 1.0);
+    let (loud, note_loud) = at(1.0, 1.0);
+    let (soft, note_soft) = at(1.0, 0.4);
+    assert!(db(loud / none) > 12.0, "Knock adds {:.1} dB at 2 f8", db(loud / none));
+    let growth = db(loud / soft) / db(note_loud / note_soft);
+    assert!(growth > 1.7, "the phantom grows {growth:.2} dB per dB of the note");
+}
+
+/// The Mechanics noises alone: the same events at Mechanics 1, less Mechanics 0.
+fn mechanics_alone(events: &[synth_core::Event], seconds: f32) -> (Vec<f32>, Vec<f32>) {
+    let quiet = play(&s(&[("mechanics", 0.0)]), events, seconds);
+    let noisy = play(&s(&[("mechanics", 1.0)]), events, seconds);
+    let noise = quiet.iter().zip(&noisy).map(|(a, b)| b - a).collect();
+    (quiet, noise)
+}
+
+#[test]
+fn a_key_knocks_on_the_keybed_and_its_damper_lands_with_a_brush() {
+    let (note, noise) = mechanics_alone(&[on(0, 60, 0.2), off_at(0.5, 60, 1.0)], 0.8);
+    let onset = secs(0.04);
+    let thump = db(peak(&noise[..onset]) / peak(&note[..onset]));
+    assert!((-35.0..-15.0).contains(&thump), "the keybed {thump:.1} dB under a soft note");
+    assert!(band_peak(&noise[..onset], 50.0, 250.0) > 4.0 * band_peak(&noise[..onset], 1000.0, 8000.0), "and low");
+    let (a, b) = (secs(0.5), secs(0.58));
+    let brush = db(rms(&noise[a..b]) / rms(&note[a..b]));
+    assert!(brush > -25.0, "the damper's felt {brush:.1} dB under the dying note");
+    assert!(band_peak(&noise[a..b], 1500.0, 4000.0) > band_peak(&noise[a..b], 50.0, 500.0), "and bright");
+    assert!(rms(&noise[secs(0.1)..secs(0.45)]) < 1e-3 * rms(&note[secs(0.1)..secs(0.45)]), "nothing while the key is held");
+}
+
+#[test]
+fn the_pedal_thumps_only_with_mechanics() {
+    let events = [pedal_at(0.1, 1.0), pedal_at(0.6, 0.0)];
+    let silent = play(&s(&[("mechanics", 0.0)]), &events, 1.0);
+    assert!(silent.iter().all(|&x| x == 0.0), "no Mechanics, no sound");
+    let thump = play(&s(&[("mechanics", 1.0)]), &events, 1.0);
+    assert!(db(peak(&thump)) > -55.0, "the pedal at {:.1} dBFS", db(peak(&thump)));
+    assert!(thump[..secs(0.1)].iter().all(|&x| x == 0.0), "and on its event");
+    assert!(rms(&thump[secs(0.95)..]) < 1e-5, "then gone");
+}
+
+#[test]
+fn character_makes_each_key_its_own() {
+    let mut e = Ivory::default();
+    e.reset(SR, 256);
+    let off = |character: f32, key: u8| {
+        let x = run(&[("unison", 0.0), ("character", character)], key as f32, 0.6, 2.0);
+        let want = note_hz(key as f32 + e.stretch_cents(0, key) / 100.0);
+        cents(peak_near(&x, want), want)
+    };
+    let even: Vec<f32> = (57..=69).map(|k| off(0.0, k)).collect();
+    assert!(even.iter().all(|c| c.abs() < 0.5), "Character 0 keeps every key on the curve: {even:.2?}");
+    let worn: Vec<f32> = (57..=69).map(|k| off(1.0, k)).collect();
+    assert!(worn.iter().any(|c| c.abs() > 1.0), "Character 1 lets keys stray: {worn:.2?}");
+    assert!(worn.iter().all(|c| c.abs() < 3.5), "but not far: {worn:.2?}");
 }

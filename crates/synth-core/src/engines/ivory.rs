@@ -56,6 +56,9 @@ mod m {
     pub const LID: usize = 2;
     pub const BODY: usize = 10;
     pub const RESONANCE: usize = 9;
+    pub const KNOCK: usize = 11;
+    pub const MECHANICS: usize = 12;
+    pub const CHARACTER: usize = 13;
     pub const HAMMER: usize = 3;
     pub const DYNAMICS: usize = 4;
     pub const STRETCH: usize = 6;
@@ -332,6 +335,20 @@ struct Voice {
     released: bool,
     /// How fast the key came up (0..1): a quick release lands the damper sooner.
     release_speed: f32,
+    /// The key's own unevenness (Character): extra cents and a level.
+    cents: f32,
+    loudness: f32,
+    /// Knock: the phantom partials' gain, and the longitudinal ring (its state and
+    /// per-sample rotation), both driven by the square of the bridge force.
+    knock: f32,
+    long_z: (f32, f32),
+    long_c: (f32, f32),
+    /// The longitudinal ring's input weight (it peaks at 1).
+    long_in: f32,
+    /// How far the knock has faded in after the blow (0..1).
+    knock_in: f32,
+    /// Two one-pole high-passes on the square (output, input).
+    long_hp: [(f32, f32); 2],
     /// When the voice started (the engine's note count), to find the newest on a key.
     order: u64,
     /// The loudest output of the last call, for `finished`.
@@ -380,6 +397,14 @@ impl Voice {
             // a slot no note has used holds no key
             released: true,
             release_speed: 0.5,
+            cents: 0.0,
+            loudness: 1.0,
+            knock: 0.0,
+            long_z: (0.0, 0.0),
+            long_c: (0.0, 0.0),
+            long_hp: [(0.0, 0.0); 2],
+            knock_in: 0.0,
+            long_in: 0.0,
             order: 0,
             level: 0.0,
         }
@@ -514,6 +539,7 @@ pub struct Ivory {
     stretch: [[f32; 128]; 3],
     body: Body,
     sympathy: Sympathy,
+    mechanics: Mechanics,
     /// The sustain pedal's depth (D95), and the notes started so far.
     pedal: f32,
     notes: u64,
@@ -521,7 +547,7 @@ pub struct Ivory {
 
 impl Default for Ivory {
     fn default() -> Self {
-        Self { sample_rate: 48_000.0, voices: Vec::new(), stretch: [[0.0; 128]; 3], body: Body::default(), sympathy: Sympathy::default(), pedal: 0.0, notes: 0 }
+        Self { sample_rate: 48_000.0, voices: Vec::new(), stretch: [[0.0; 128]; 3], body: Body::default(), sympathy: Sympathy::default(), mechanics: Mechanics::new(48_000.0), pedal: 0.0, notes: 0 }
     }
 }
 
@@ -543,6 +569,20 @@ const SYMPATHY_GAIN: f32 = 1.0;
 /// A voice louder than this is its key's strings, and the sympathetic bank leaves the
 /// key out.
 const AUDIBLE: f32 = 1e-4;
+/// Character at 1: how far a key may stray (cents, dB, share of the strike point, and
+/// Hammer).
+const CHARACTER_CENTS: f32 = 3.0;
+const CHARACTER_DB: f32 = 1.5;
+const CHARACTER_STRIKE: f32 = 0.06;
+const CHARACTER_HARD: f32 = 0.15;
+/// Knock at 1: the gain on the squared bridge force through the longitudinal ring, and
+/// the ring's time (s: short, so it passes the phantoms near it).
+const KNOCK_GAIN: f32 = 60.0;
+/// The knock's ceiling (output units, about −30 dBFS).
+const KNOCK_CEILING: f32 = 2.0;
+/// The high-pass pole on the square (about 500 Hz at 48 kHz).
+const LONG_HP: f32 = 0.937;
+const LONG_T60: f32 = 0.05;
 /// Below this velocity the hammer never reaches the strings.
 pub const SILENT: f32 = 0.02;
 /// A closed key's strings: the damper's loss (1/s).
@@ -669,6 +709,139 @@ impl Sympathy {
     }
 }
 
+/// The action's own noises (Mechanics, D96), through the board: the key hitting the
+/// keybed, the damper's felt landing back on its strings, the pedal's thump, and the
+/// rush of every string freed at once as the pedal lifts the dampers. Each is queued by
+/// the event (note, key-up, pedal) and played by `post`.
+struct Mechanics {
+    /// Low resonators (state, rotation, input weight): the keybed (bass and treble side)
+    /// and the pedal (centred).
+    keybed: [(f32, f32); 2],
+    keybed_c: (f32, f32, f32),
+    trap: (f32, f32),
+    trap_c: (f32, f32, f32),
+    /// Kicks waiting for the next `post`: keybed per side, the pedal's.
+    kick: [f32; 2],
+    trap_kick: f32,
+    /// Noise bursts: the damper felt (level and decay per sample, per side) and the
+    /// whoosh (level and decay), with their band-pass states and the noise seed.
+    felt: [f32; 2],
+    felt_decay: f32,
+    felt_bp: [(f32, f32); 2],
+    felt_c: (f32, f32),
+    whoosh: f32,
+    whoosh_decay: f32,
+    seed: u32,
+    /// The Mechanics setting, from the `post` that plays the queued noises.
+    amount: f32,
+    level: f32,
+}
+
+/// A two-pole resonance at `hz` ringing for `t60`: (r cos, r sin, input 1 − r).
+fn ring(hz: f32, t60: f32, sr: f32) -> (f32, f32, f32) {
+    let r = (-6.908 / (t60 * sr)).exp();
+    let (s, c) = (2.0 * PI * hz / sr).sin_cos();
+    (r * c, r * s, 1.0 - r)
+}
+
+impl Mechanics {
+    fn new(sr: f32) -> Self {
+        // the damper felt's band: a state-variable band-pass at 2.5 kHz, Q 1
+        let g = (PI * 2500.0 / sr).tan();
+        Self {
+            keybed: [(0.0, 0.0); 2],
+            keybed_c: ring(110.0, 0.035, sr),
+            trap: (0.0, 0.0),
+            trap_c: ring(60.0, 0.08, sr),
+            kick: [0.0; 2],
+            trap_kick: 0.0,
+            felt: [0.0; 2],
+            felt_decay: (-6.908 / (0.04 * sr)).exp(),
+            felt_bp: [(0.0, 0.0); 2],
+            felt_c: (g, 1.0),
+            whoosh: 0.0,
+            whoosh_decay: (-6.908 / (0.25 * sr)).exp(),
+            seed: 0x2545_f491,
+            amount: 0.3,
+            level: 0.0,
+        }
+    }
+
+    fn noise(&mut self) -> f32 {
+        self.seed ^= self.seed << 13;
+        self.seed ^= self.seed >> 17;
+        self.seed ^= self.seed << 5;
+        self.seed as f32 / 2_147_483_648.0 - 1.0
+    }
+
+    /// Whether anything is queued or still sounding.
+    fn ringing(&self) -> bool {
+        self.level > 1e-7 || self.kick.iter().any(|&k| k != 0.0) || self.trap_kick != 0.0 || self.felt.iter().any(|&f| f > 1e-6) || self.whoosh > 1e-6
+    }
+
+    /// Add the noises to the bridge force in `l` and `r` (bass and treble side).
+    fn process(&mut self, l: &mut [f32], r: &mut [f32]) {
+        let (kc, tc) = (self.keybed_c, self.trap_c);
+        let amount = self.amount;
+        let mut level = 0.0f32;
+        for (i, (a, b)) in l.iter_mut().zip(r.iter_mut()).enumerate() {
+            let mut out = [0.0f32; 2];
+            for (side, o) in out.iter_mut().enumerate() {
+                // the keybed: a short low knock, kicked on the chunk's first sample
+                let x = if i == 0 { self.kick[side] * amount } else { 0.0 };
+                let (p, q) = self.keybed[side];
+                let p = p + x;
+                self.keybed[side] = (p * kc.0 - q * kc.1, p * kc.1 + q * kc.0);
+                *o += self.keybed[side].1;
+                // the damper felt: a band of noise dying in 40 ms
+                if self.felt[side] > 1e-6 {
+                    let n = self.noise() * self.felt[side] * amount;
+                    self.felt[side] *= self.felt_decay;
+                    // a state-variable band-pass (s1 the band state, s2 the low)
+                    let (s1, s2) = self.felt_bp[side];
+                    let (g, k) = self.felt_c;
+                    let hp = (n - (k + g) * s1 - s2) / (1.0 + g * (g + k));
+                    let bp = g * hp + s1;
+                    let lp = g * bp + s2;
+                    self.felt_bp[side] = (bp + g * hp, lp + g * bp);
+                    *o += bp;
+                }
+            }
+            // the pedal: a centred thump, and the strings' rush as the dampers lift
+            let x = if i == 0 { self.trap_kick * amount } else { 0.0 };
+            let (p, q) = self.trap;
+            let p = p + x;
+            self.trap = (p * tc.0 - q * tc.1, p * tc.1 + q * tc.0);
+            let mut centre = self.trap.1;
+            if self.whoosh > 1e-6 {
+                centre += self.noise() * self.whoosh * amount;
+                self.whoosh *= self.whoosh_decay;
+            }
+            *a += out[0] + 0.5 * centre;
+            *b += out[1] + 0.5 * centre;
+            level = level.max(out[0].abs()).max(out[1].abs()).max(centre.abs());
+        }
+        self.kick = [0.0; 2];
+        self.trap_kick = 0.0;
+        self.level = level;
+        for z in self.keybed.iter_mut().chain(self.felt_bp.iter_mut()).chain(std::iter::once(&mut self.trap)) {
+            if z.0.abs() < 1e-20 {
+                z.0 = 0.0;
+            }
+            if z.1.abs() < 1e-20 {
+                z.1 = 0.0;
+            }
+        }
+    }
+}
+
+/// Mechanics at 1: the keybed's knock at full velocity, the damper felt's noise at the
+/// fastest release, the pedal's thump and its strings' rush (bridge force units).
+const KEYBED: f32 = 0.1;
+const FELT: f32 = 0.04;
+const TRAP: f32 = 0.02;
+const WHOOSH: f32 = 0.002;
+
 impl Ivory {
     /// For tests: how many times the hammer has struck `voice`'s string, and how many
     /// samples the first contact lasted.
@@ -711,6 +884,7 @@ impl Instrument for Ivory {
         self.voices = (0..SLOTS).map(|_| Voice::new()).collect();
         self.stretch = [stretch_table(0), stretch_table(1), stretch_table(2)];
         self.body = Body::new(sample_rate);
+        self.mechanics = Mechanics::new(sample_rate);
     }
 
     fn velocity_is_loudness(&self) -> bool {
@@ -726,6 +900,8 @@ impl Instrument for Ivory {
         let choice = |i: usize| mac(i).round().max(0.0) as usize;
         let model = choice(m::MODEL).min(2);
         let resonance = mac(m::RESONANCE);
+        self.mechanics.amount = mac(m::MECHANICS);
+        self.mechanics.process(l, r);
         if resonance > 0.0 {
             // which keys are open: held, lifted by the pedal, or without dampers. A key
             // whose voice sounds is left out: that voice is its strings.
@@ -755,7 +931,7 @@ impl Instrument for Ivory {
     }
 
     fn post_ringing(&self) -> bool {
-        self.body.ringing() || self.sympathy.ringing()
+        self.body.ringing() || self.sympathy.ringing() || self.mechanics.ringing()
     }
 
     fn owns_pedal(&self) -> bool {
@@ -763,13 +939,31 @@ impl Instrument for Ivory {
     }
 
     fn pedal(&mut self, depth: f32) {
-        self.pedal = depth.clamp(0.0, 1.0);
+        let depth = depth.clamp(0.0, 1.0);
+        let (was, now) = (lift(self.pedal), lift(depth));
+        let mech = &mut self.mechanics;
+        // the trapwork thumps as the dampers lift off or fall back, by how far they move;
+        // lifting them frees every string at once
+        if (now - was).abs() > 0.05 {
+            mech.trap_kick += TRAP * (now - was).abs() * if now > was { 1.0 } else { 0.6 };
+            if now > was {
+                mech.whoosh = WHOOSH * (now - was);
+            }
+        }
+        self.pedal = depth;
     }
 
     fn key_up(&mut self, voice: usize, velocity: f32) {
         let v = &mut self.voices[voice];
         v.released = true;
         v.release_speed = velocity.clamp(0.0, 1.0);
+        // the damper's felt lands on the strings (unless the pedal holds it up)
+        if v.key_number < UNDAMPED && lift(self.pedal) < 0.5 {
+            let zone = ((v.key_number as f32 - 28.0) / 60.0).clamp(0.0, 1.0);
+            let felt = FELT * (0.3 + 0.7 * v.release_speed);
+            self.mechanics.felt[0] += felt * (1.0 - zone);
+            self.mechanics.felt[1] += felt * zone;
+        }
     }
 
     fn begin_chunk(&mut self, _len: usize, busy: &[bool; SLOTS]) {
@@ -788,6 +982,11 @@ impl Instrument for Ivory {
         let model = (mac(m::MODEL).round() as usize).min(2);
         let key = KeyModel::new(model, ctx.key as f32);
         let stretch = self.stretch[model][ctx.key.min(127) as usize] * mac(m::STRETCH);
+        // the key bottoms on the keybed (a silent press too, softly)
+        let zone = ((ctx.key as f32 - 28.0) / 60.0).clamp(0.0, 1.0);
+        let kick = KEYBED * ctx.velocity.clamp(0.0, 1.0);
+        self.mechanics.kick[0] += kick * (1.0 - zone);
+        self.mechanics.kick[1] += kick * zone;
         // a key struck again while its strings still ring: the hammer meets them moving.
         // The newest voice on the key hands its strings over (to itself when the part
         // reuses the slot), and any other falls silent: a key has one set of strings.
@@ -835,10 +1034,28 @@ impl Instrument for Ivory {
         v.strings = strings_for(ctx.key as f32);
         // the soft pedal shifts the action: the hammer misses one string
         v.struck = if ctx.soft && v.strings > 1 { v.strings - 1 } else { v.strings };
-        v.tune(ctx.note + stretch / 100.0, mac(m::UNISON), sr);
+        // Character: this key's own small faults, the same every time it is played
+        let worn = mac(m::CHARACTER);
+        let fault = |i: usize| unit(model, ctx.key, 10 + i) * worn;
+        v.cents = CHARACTER_CENTS * fault(0);
+        v.loudness = 10.0f32.powf(CHARACTER_DB * fault(1) / 20.0);
+        v.key.strike *= 1.0 + CHARACTER_STRIKE * fault(2);
+        v.tune(ctx.note + (stretch + v.cents) / 100.0, mac(m::UNISON), sr);
+        // Knock: the longitudinal ring sits where a lengthwise wave crosses the string
+        // and back (wound bass strings carry it slower)
+        v.knock = KNOCK_GAIN * mac(m::KNOCK);
+        let speed = if ctx.key < 48 { 3500.0 } else { 5100.0 };
+        let f = (speed / (2.0 * v.key.length)).min(MAX_NYQUIST * sr);
+        let (sn, cs) = (2.0 * PI * f / sr).sin_cos();
+        let r = (-6.908 / (LONG_T60 * sr)).exp();
+        v.long_c = (r * cs, r * sn);
+        v.long_in = 1.0 - r;
+        v.long_z = (0.0, 0.0);
+        v.long_hp = [(0.0, 0.0); 2];
+        v.knock_in = 0.0;
         // the hammer: its speed from velocity over the Dynamics range, its felt from
         // the table scaled by Hammer (softer felt is less stiff and less nonlinear)
-        let hard = mac(m::HAMMER);
+        let hard = (mac(m::HAMMER) + CHARACTER_HARD * fault(3)).clamp(0.0, 1.0);
         let low = V_LOW_NARROW + (V_LOW_WIDE - V_LOW_NARROW) * mac(m::DYNAMICS);
         v.vh = low * (V_TOP / low).powf(ctx.velocity.clamp(0.0, 1.0));
         v.yh = 0.0;
@@ -872,7 +1089,7 @@ impl Instrument for Ivory {
         let stretch = self.stretch[self.voices[voice].model][ctx.key.min(127) as usize] * mac(m::STRETCH);
         let pedal = self.pedal;
         let v = &mut self.voices[voice];
-        let note = ctx.note + stretch / 100.0;
+        let note = ctx.note + (stretch + v.cents) / 100.0;
         let unison = mac(m::UNISON);
         if (note - v.note).abs() > 1e-4 || (unison - v.unison).abs() > 1e-4 {
             v.tune(note, unison, sr);
@@ -957,7 +1174,32 @@ impl Instrument for Ivory {
             couple_strings(&mut v.zr, &v.couple, v.strings, n);
             couple_strings(&mut v.zi, &v.couple, v.strings, n);
             let out: f32 = lanes.iter().sum();
-            let y = OUT * out;
+            let mut y = OUT * out * v.loudness;
+            if v.knock > 0.0 {
+                // the string stretches as it swings: the square of its slope at the bridge
+                // pulls lengthwise, at the sums and differences of its partials (the
+                // phantoms) and through the longitudinal ring
+                // (high-passed twice: the lengthwise pull matters high up; its DC and
+                // low products only stretch the string a little)
+                let mut sq = y * y;
+                for h in v.long_hp.iter_mut() {
+                    let x = sq;
+                    sq = x - h.1 + LONG_HP * h.0;
+                    *h = (sq, x);
+                }
+                let (p, q) = (v.long_z.0 + sq * v.long_in, v.long_z.1);
+                v.long_z = (p * v.long_c.0 - q * v.long_c.1, p * v.long_c.1 + q * v.long_c.0);
+                // the felt's blow itself, squared, would be far louder than any knock: the
+                // pull fades in over 5 ms once the felt has left the strings, under a
+                // safety ceiling
+                if v.contacts > 0 && !v.in_contact {
+                    v.knock_in = (v.knock_in + 1.0 / (0.005 * sr)).min(1.0);
+                }
+                // the pull drives the lengthwise modes, which pass the products of the
+                // partials near them: the phantom partials gather around the knock
+                let pull = v.knock * v.knock_in * v.long_z.1;
+                y += pull / (1.0 + pull.abs() / KNOCK_CEILING);
+            }
             level = level.max(y.abs());
             // the force reaches the board along the bridge: bass left, treble right
             *a = y * (1.0 - zone);

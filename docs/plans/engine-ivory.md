@@ -40,7 +40,7 @@ It is several times the size of any engine so far, so it is built in **six miles
 - **Re-strike:** `start` finds the newest other voice on the same key and copies its string state (buffers sized alike in `reset`) before the hammer flies.
 - **Tests:** the silent-key resonance, the pedal's sympathetic energy, the half-pedal decay ordering, the damper T60 and its bass/treble order, the undamped top keys, and re-strike with no click and with added level.
 
-## Milestone 5: longitudinal modes, mechanics, character
+## Milestone 5: longitudinal modes, mechanics, character (done; D96 records what was built: one longitudinal ring per key on the squared bridge force, the damper buzz as the felt noise, and no duplex)
 - **Longitudinal resonators** per key (2–4), driven by the squared slope at a few taps, plus the quadratic phantom term; the Knock macro.
 - **Mechanics:** the keybed thump, the damper lift and return, the pedal thumps and the pedal "whoosh", all through the body.
 - **Character:** per-key seeded unevenness (hardness, mistuning, level and strike point), per model.

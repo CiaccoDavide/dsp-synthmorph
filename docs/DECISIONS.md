@@ -877,3 +877,16 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Cost:** a key runs while it rings or is driven and open; silent and undriven, it stops. The undamped top keys wake with every note.
 - **Re-strike:** a key struck while its strings still ring hands the newest voice's string state to the new voice (or keeps it, when the part reuses the slot), and silences any other voice on that key: one set of strings per key. A test checks there is no click and that the level is that of one string set, already moving.
 - **Left for milestone 5:** the damper's buzz as it lands and the treble duplex resonators (with Mechanics and Knock).
+
+## D96. Ivory's Knock, Mechanics and Character: what was built, and what was left out
+- **Knock (longitudinal waves):** a string's tension rises with the square of its motion, and that pull runs along the string at its longitudinal speed. Ivory squares each voice's bridge force, high-passes it twice (about 500 Hz, so the slow swell of the square stays out), and rings it through one longitudinal resonance per key (`speed / 2L`, 3500 m/s below key 48 and 5100 above, T60 50 ms), at `60 × Knock`.
+  - **Not 2–4 resonators driven at taps,** as the plan said: one short ring per key passes the phantom partials (sums of transverse partials) near it, and that is what is heard; more resonators cost per voice for a sound under the note.
+  - **The blow itself is kept out:** the felt's squeezing, squared, is far louder than any knock, so the pull fades in over 5 ms once the hammer has left the strings, under a soft ceiling (about −30 dBFS).
+  - **Measured:** Knock adds about 70 dB at 2 f8 of key 33 (nothing is there without it), and that phantom grows about 2 dB per dB of the fundamental across velocities, as a square should. A test asserts more than 1.7.
+- **Mechanics:** noises queued by the events and played in `post`, through the sympathetic strings and the body, as part of the bridge force.
+  - **The keybed:** each note kicks a 110 Hz resonance (35 ms) by velocity, on its side of the bridge. At Mechanics 1 it is about 19 dB under a soft note (velocity 0.2) in the first 40 ms, and lower against loud notes, which grow faster than the knock.
+  - **The damper's felt:** at a key-up below 89 with the pedal down less than half, a burst of noise band-passed at 2.5 kHz and dying in 40 ms, louder for a fast release. It is about 16 dB under the dying note.
+  - **The pedal:** a 60 Hz thump (80 ms) by how far the dampers move (softer as they fall), and a quarter-second rush of noise as they lift every string at once. About −48 dBFS at Mechanics 1, heard with no note playing. At Mechanics 0 the pedal alone is exact silence.
+  - **The damper's buzz** as it lands is the felt noise; nothing else was built for it.
+- **Character:** each key has a seeded tuning (±3 cents), level (±1.5 dB), strike point (±6 %) and hardness (±0.15 of Hammer), scaled by Character. At 0, keys 57–69 sit on the stretch curve within 0.01 cent; at 1, several stray by 1 to 3 cents. The tuning tests set Character 0.
+- **Not built: the treble duplex.** The undamped top strings (89 and up) already ring with every note, by the same Resonance, and a duplex scale would add little that is heard over them. The Resonance blurb still says "open strings and the duplex", which the undamped strings answer.
