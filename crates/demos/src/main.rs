@@ -293,6 +293,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "slow-settle", preset: "Slow Settle", phrase: "cadence" },
     Sample { stem: "blue-seventh", preset: "Blue Seventh", phrase: "chords" },
     Sample { stem: "fifths-drone", preset: "Fifths Drone", phrase: "drone" },
+    Sample { stem: "summer-field", preset: "Summer Field", phrase: "drone" },
+    Sample { stem: "night-cricket", preset: "Night Cricket", phrase: "lead" },
+    Sample { stem: "tick-tock", preset: "Tick Tock", phrase: "arp" },
+    Sample { stem: "rattle-bass", preset: "Rattle Bass", phrase: "bass" },
+    Sample { stem: "cicada-choir", preset: "Cicada Choir", phrase: "chords" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

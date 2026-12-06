@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Bloom, Just, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Bloom, Just, Cicada, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -4291,6 +4291,74 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Release, 2.0)
             .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.5),
+        // Cicada: a summer field, eight callers per note swelling out of step
+        Preset::init("Summer Field")
+            .engine(0, Cicada)
+            .macro_value(0, "callers", 8.0)
+            .macro_value(0, "spread", 0.06)
+            .macro_value(0, "phrase", 3.0)
+            .macro_value(0, "rise", 0.7)
+            .macro_value(0, "width", 1.0)
+            .part(0, Pp::Attack, 0.5)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.35),
+        // a cricket: a file scraped four times a second, each stroke a chirp
+        Preset::init("Night Cricket")
+            .engine(0, Cicada)
+            .macro_value(0, "mode", 1.0)
+            .macro_value(0, "stroke", 4.0)
+            .macro_value(0, "sweep", 0.6)
+            .macro_value(0, "body", 40.0)
+            .macro_value(0, "divide", 8.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::SendDelay, 0.2),
+        // ticking that follows the notes; harder notes snap more
+        Preset::init("Tick Tock")
+            .engine(0, Cicada)
+            .macro_value(0, "divide", 48.0)
+            .macro_value(0, "ribs", 2.0)
+            .macro_value(0, "click", 0.6)
+            .macro_value(0, "rest", 0.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Decay, 0.6)
+            .part(0, Pp::Sustain, 0.4)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 5.0) // -> Click
+            .part(0, Pp::route(0, 2), 0.3),
+        // a rattling buzz bass
+        Preset::init("Rattle Bass")
+            .engine(0, Cicada)
+            .macro_value(0, "divide", 12.0)
+            .macro_value(0, "ribs", 5.0)
+            .macro_value(0, "body", 8.0)
+            .macro_value(0, "rise", 0.0)
+            .macro_value(0, "rest", 0.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 5.0) // -> Click
+            .part(0, Pp::route(0, 2), 0.25),
+        // slow calls from four callers per note, swelling into the hall
+        Preset::init("Cicada Choir")
+            .engine(0, Cicada)
+            .macro_value(0, "callers", 4.0)
+            .macro_value(0, "phrase", 6.0)
+            .macro_value(0, "rise", 0.9)
+            .macro_value(0, "rest", 0.3)
+            .part(0, Pp::Attack, 1.2)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -9.0)
             .part(0, Pp::SendReverb, 0.5),
         Preset::init("Bass + Pad")
             .engine(0, Analog)

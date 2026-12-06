@@ -242,6 +242,12 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Helix, 1, 1, false, full), cost_with(EngineKind::Helix, 1, 8, false, full), cost_with(EngineKind::Helix, 8, 16, false, full)];
     println!("| Helix, six saw strands | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Cicada at its fullest chorus: eight callers a note, three ribs each
+    let full = |m: &mut [f32; 16]| {
+        m[5] = 1.0;
+    };
+    let row = [cost_with(EngineKind::Cicada, 1, 1, false, full), cost_with(EngineKind::Cicada, 1, 8, false, full), cost_with(EngineKind::Cicada, 8, 16, false, full)];
+    println!("| Cicada, 8 callers | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

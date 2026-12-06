@@ -39,6 +39,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Lissajous => lissajous(p, area, scope, accent),
         Live::Petals => petals(p, area, scope, accent),
         Live::Tuner => tuner(p, area, scope, accent),
+        Live::Callers => callers(p, area, scope, accent),
     }
 }
 
@@ -905,6 +906,33 @@ fn tuner(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
         p.line_segment([mark, dot], Stroke::new(2.0_f32, fade(accent, 0.45)));
         p.circle_filled(mark, 2.0, fade(accent, 0.3));
         p.circle_filled(dot, 4.5, fade(accent, 0.55));
+    }
+}
+
+/// Cicada: each caller an insect across the card by its pan, one row each, ringed by
+/// its call as it swells.
+fn callers(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    let Some(&count) = scope.first() else {
+        return;
+    };
+    let count = count as usize;
+    if count == 0 || scope.len() != 1 + 2 * count {
+        return;
+    }
+    let c = area.center();
+    for k in 0..count {
+        let (pan, level) = (scope[1 + 2 * k].clamp(-1.0, 1.0), scope[2 + 2 * k].clamp(0.0, 1.0));
+        let x = c.x + pan * area.width() * 0.38;
+        let y = area.top() + area.height() * (0.15 + 0.7 * (k as f32 + 0.5) / count as f32);
+        let at = pos2(x, y);
+        for ring in 1..=3 {
+            let r = (5.0 + 7.0 * ring as f32) * (0.4 + 0.6 * level);
+            p.circle_stroke(at, r, Stroke::new(1.2_f32, fade(accent, 0.3 * level / ring as f32)));
+        }
+        // the insect: a body and two wings
+        p.circle_filled(at, 3.5, fade(accent, 0.25 + 0.45 * level));
+        p.line_segment([pos2(x - 7.0, y - 4.0), pos2(x + 7.0, y + 4.0)], Stroke::new(1.0_f32, fade(accent, 0.2 + 0.3 * level)));
+        p.line_segment([pos2(x - 7.0, y + 4.0), pos2(x + 7.0, y - 4.0)], Stroke::new(1.0_f32, fade(accent, 0.2 + 0.3 * level)));
     }
 }
 

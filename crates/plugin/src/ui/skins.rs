@@ -157,6 +157,9 @@ pub enum Live {
     /// A clock of the twelve pitch classes with each held note pulled off its
     /// equal-tempered mark by its retune (four times over, so cents show) (Just).
     Tuner,
+    /// Each caller as an insect placed by its pan, ringed by its call as it swells
+    /// (Cicada).
+    Callers,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -942,6 +945,18 @@ const JUST: Skin = Skin {
     live: Some(Live::Tuner),
 };
 
+const CICADA: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x18220e), rgb(0x0a1006)),
+    border: rgb(0x040602),
+    title: rgb(0xeef4d8),
+    label: rgb(0xdce6c4),
+    value: rgb(0xc8ec6a),
+    accent: rgb(0xb4e04c),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x1e2a14), rim: rgb(0x6e8a44), pointer: rgb(0xeef4d8), track: rgb(0x0e1608), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Stars],
+    live: Some(Live::Callers),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -993,6 +1008,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Helix => &HELIX,
         EngineKind::Bloom => &BLOOM,
         EngineKind::Just => &JUST,
+        EngineKind::Cicada => &CICADA,
     }
 }
 

@@ -61,7 +61,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Helix | `helix` | new: a rotating stereo field | `helix.md` | `docs/plans/engine-helix.md` | done, `engines/helix.rs` |
 | Bloom | `bloom` | new: guitar-amp feedback | `bloom.md` | `docs/plans/engine-bloom.md` | done, `engines/bloom.rs` |
 | Just | `just` | new: adaptive just intonation | `just.md` | `docs/plans/engine-just.md` | done, `engines/just.rs` |
-| Cicada | `cicada` | new: insect song | `cicada.md` | `docs/plans/engine-cicada.md` | spec drafted |
+| Cicada | `cicada` | new: insect song | `cicada.md` | `docs/plans/engine-cicada.md` | done, `engines/cicada.rs` |
 
 Add a row for each new spec. The "classic" engines follow well-known synthesis designs, and their specs name the instruments they're in the spirit of. Their names, presets and UI are Synthmorph's own.
 
@@ -138,3 +138,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Helix (`helix`)
 - Bloom (`bloom`)
 - Just (`just`)
+- Cicada (`cicada`)
