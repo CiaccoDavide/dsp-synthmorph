@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Bloom, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -4160,6 +4160,78 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 0.8)
             .part(0, Pp::Level, -6.0)
             .part(0, Pp::SendDelay, 0.25),
+        // Bloom: the classic octave bloom on a held note
+        Preset::init("Hold Note")
+            .engine(0, Bloom)
+            .macro_value(0, "drive", 0.6)
+            .macro_value(0, "harmonic", 2.0)
+            .macro_value(0, "gain", 1.4)
+            .macro_value(0, "onset", 0.8)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::SendReverb, 0.2),
+        // the 3rd harmonic wails, wavering as the player moves
+        Preset::init("Fifth Wail")
+            .engine(0, Bloom)
+            .macro_value(0, "harmonic", 3.0)
+            .macro_value(0, "drive", 0.8)
+            .macro_value(0, "gain", 1.6)
+            .macro_value(0, "sway", 0.4)
+            .macro_value(0, "onset", 0.6)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::SendDelay, 0.15)
+            .part(0, Pp::SendReverb, 0.2),
+        // chords into feedback: the room picks each note's harmonic
+        Preset::init("Amp Wall")
+            .engine(0, Bloom)
+            .macro_value(0, "harmonic", 0.0)
+            .macro_value(0, "distance", 1.5)
+            .macro_value(0, "drive", 0.9)
+            .macro_value(0, "sway", 0.5)
+            .macro_value(0, "gain", 1.6)
+            .macro_value(0, "onset", 0.5)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -11.0)
+            .part(0, Pp::SendReverb, 0.35),
+        // a clean string that slowly swells back on its own fundamental
+        Preset::init("Clean Swell")
+            .engine(0, Bloom)
+            .macro_value(0, "drive", 0.15)
+            .macro_value(0, "tone", 6000.0)
+            .macro_value(0, "harmonic", 1.0)
+            .macro_value(0, "onset", 2.5)
+            .macro_value(0, "gain", 1.5)
+            .macro_value(0, "pick", 0.3)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.5),
+        // the player walks toward the amp and back: the bloom steps between harmonics
+        Preset::init("Walk Up")
+            .engine(0, Bloom)
+            .macro_value(0, "harmonic", 0.0)
+            .macro_value(0, "gain", 1.7)
+            .macro_value(0, "drive", 0.7)
+            .macro_value(0, "onset", 0.3)
+            .macro_value(0, "sway", 0.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::lfo(0, 0), 0.0) // Sine
+            .part(0, Pp::lfo(0, 1), 0.1) // Hz
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 7.0) // -> Distance
+            .part(0, Pp::route(0, 2), 0.35)
+            .part(0, Pp::SendReverb, 0.3),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

@@ -151,6 +151,9 @@ pub enum Live {
     /// A vectorscope: the newest note's last cycle as an L/R figure that opens into a
     /// circle, closes into a line and flips (Helix).
     Lissajous,
+    /// One period of the output drawn round a circle, so the bloom harmonic H shows as
+    /// H petals, glowing as the feedback opens (Bloom).
+    Petals,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -912,6 +915,18 @@ const HELIX: Skin = Skin {
     live: Some(Live::Lissajous),
 };
 
+const BLOOM: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x2c1614), rgb(0x150a09)),
+    border: rgb(0x080404),
+    title: rgb(0xf6e8d0),
+    label: rgb(0xecdcc2),
+    value: rgb(0xffc47a),
+    accent: rgb(0xff9a3c),
+    knob: KnobStyle { cap: Cap::Chicken, body: rgb(0x1c1311), rim: rgb(0x8c6c52), pointer: rgb(0xf6e8d0), track: rgb(0x1c0f0d), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Tolex, Ornament::Screws],
+    live: Some(Live::Petals),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -961,6 +976,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Haze => &HAZE,
         EngineKind::Spiral => &SPIRAL,
         EngineKind::Helix => &HELIX,
+        EngineKind::Bloom => &BLOOM,
     }
 }
 

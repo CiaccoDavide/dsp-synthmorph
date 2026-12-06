@@ -11,7 +11,7 @@ use synth_core::envelope::Adsr;
 use synth_core::{EngineKind, Settings, Synth, SCOPE};
 
 /// The engines that draw a live backdrop (their skins have one).
-const LIVE: [EngineKind; 21] = [EngineKind::Prism, EngineKind::Glyph, EngineKind::Chorale, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Undertow, EngineKind::Fern, EngineKind::Ratchet, EngineKind::Bounce, EngineKind::Life, EngineKind::Mesh, EngineKind::Sympathy, EngineKind::Squall, EngineKind::Rust, EngineKind::Huddle, EngineKind::Shard, EngineKind::Drip, EngineKind::Haze, EngineKind::Spiral, EngineKind::Helix];
+const LIVE: [EngineKind; 22] = [EngineKind::Prism, EngineKind::Glyph, EngineKind::Chorale, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Undertow, EngineKind::Fern, EngineKind::Ratchet, EngineKind::Bounce, EngineKind::Life, EngineKind::Mesh, EngineKind::Sympathy, EngineKind::Squall, EngineKind::Rust, EngineKind::Huddle, EngineKind::Shard, EngineKind::Drip, EngineKind::Haze, EngineKind::Spiral, EngineKind::Helix, EngineKind::Bloom];
 
 fn on_engine(kind: EngineKind) -> Settings {
     let mut s = Settings::default();

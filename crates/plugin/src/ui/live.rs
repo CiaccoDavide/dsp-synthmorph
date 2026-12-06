@@ -37,6 +37,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Fog => fog(p, area, scope, accent),
         Live::Nautilus => nautilus(p, area, scope, accent),
         Live::Lissajous => lissajous(p, area, scope, accent),
+        Live::Petals => petals(p, area, scope, accent),
     }
 }
 
@@ -837,6 +838,29 @@ fn lissajous(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
     let trace: Vec<Pos2> = (0..=POINTS).map(|k| at(k % POINTS)).collect();
     p.add(egui::Shape::line(trace.clone(), Stroke::new(6.0_f32, fade(accent, 0.12))));
     p.add(egui::Shape::line(trace, Stroke::new(1.6_f32, fade(accent, 0.5))));
+}
+
+/// Bloom: one period of the output round a circle (radius out with the wave), so the
+/// bloom harmonic H draws H petals; it glows as the feedback opens.
+fn petals(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    const POINTS: usize = 32;
+    if scope.len() != 2 + POINTS {
+        return;
+    }
+    let open = scope[1].clamp(0.0, 1.0);
+    let wave = &scope[2..];
+    let top = wave.iter().fold(1e-6f32, |m, &v| m.max(v.abs()));
+    let c = area.center();
+    let base = area.height().min(area.width()) * 0.24;
+    let at = |k: usize| {
+        let th = std::f32::consts::TAU * k as f32 / POINTS as f32 - std::f32::consts::FRAC_PI_2;
+        let r = base * (1.0 + 0.7 * wave[k % POINTS] / top);
+        pos2(c.x + r * th.cos(), c.y + r * th.sin())
+    };
+    let trace: Vec<Pos2> = (0..=POINTS).map(at).collect();
+    p.circle_filled(c, base * (0.08 + 0.25 * open), fade(accent, 0.1 + 0.3 * open));
+    p.add(egui::Shape::line(trace.clone(), Stroke::new(7.0_f32, fade(accent, 0.06 + 0.12 * open))));
+    p.add(egui::Shape::line(trace, Stroke::new(1.6_f32, fade(accent, 0.3 + 0.3 * open))));
 }
 
 #[cfg(test)]

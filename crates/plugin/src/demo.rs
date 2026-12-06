@@ -5,7 +5,7 @@ use synth_core::event::Ctl;
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 24] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop", "meend", "swell", "waltz", "solo", "rub"];
+pub const PHRASES: [&str; 25] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop", "meend", "swell", "waltz", "solo", "rub", "riff"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -411,6 +411,18 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                 note(&mut out, at, 7.4 - at, n, 0.75);
             }
         }
+        "riff" => {
+            // A minor pentatonic in eighths at 110 BPM, then A3 held 5 s, bent up a
+            // semitone at 3 s
+            let e = 60.0 / 110.0 / 2.0;
+            for (k, n) in [57u8, 60, 62, 64, 67, 64, 62, 60].into_iter().enumerate() {
+                note(&mut out, e * k as f32, 0.9 * e, n, if k % 2 == 0 { 0.85 } else { 0.7 });
+            }
+            let hold = 8.0 * e;
+            note(&mut out, hold, 5.0, 57, 0.9);
+            slide(&mut out, hold + 3.0, 0.3, 0.0, 0.5);
+            out.push((hold + 5.05, Msg::PitchBend { channel: 0, value: 0.0 }));
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -433,6 +445,7 @@ pub fn tempo(name: &str) -> f32 {
         "swoop" => 60.0,
         "meend" => 70.0,
         "waltz" => 160.0,
+        "riff" => 110.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths
