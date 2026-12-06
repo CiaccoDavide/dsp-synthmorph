@@ -815,3 +815,26 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Drift** is tracked by the FFT peak of half-second windows. Zero crossings picked up the drifting oscillators two octaves up as extra crossings.
   - **Drift 0** holds within 0.5 cent: there are small phase-rounding beats against the oscillators two octaves up.
 
+
+## D93. Ivory: a modal piano built in hidden milestones, owning its loudness
+- **What:** Ivory (`ivory`), the most realistic acoustic piano Synthmorph can make, beside Hammer (which stays as the light piano and keeps its sound). Spec `docs/instruments/ivory.md`, plan `docs/plans/engine-ivory.md`.
+- **The user's answers:**
+  - **A new engine,** Ivory; Hammer stays.
+  - **Continuous half-pedalling:** the part will carry the CC 64 depth (milestone 4).
+  - **Note-off velocity:** added to the messages and `VoiceCtx` (milestone 4).
+  - **Delivery:** each milestone is committed and pushed to `release-1.0`, with the engine hidden until the last.
+  - **Velocity:** the engine owns its loudness.
+  - **The soundboard** is modelled, in a shared stage after the voices (the `post` hook, milestone 3).
+  - **Reference recordings:** the user supplies them later, for listening only; tests rely on published measurements.
+- **Hidden while it is built:** `EngineKind::hidden()` (true for Ivory only) filters it out of the engine picker, the README's engine list and the demos' engine list. Ids are append-only, so the variant lands at once with its final id, and `no_alloc`, `far_notes` and every test see it from the first commit. It is a method on the kind rather than an `EngineInfo` field, so no other engine's info changes.
+- **`Instrument::velocity_is_loudness()`,** true by default. Ivory says false: its loudness and brightness both come from the hammer's speed, so the part's velocity gain would count velocity twice. It lands in milestone 1 (the plan had it in milestone 4), since the voicing is calibrated against it. A test plays two velocities through the part and checks the ratio is the engine's own.
+- **The strings are modal, not waveguides** (the first draft planned `dsp::string` with a 16-stage dispersion all-pass):
+  - **Why:** every partial sits exactly at the stiff string's frequency (no all-pass fit, which misses the bass partials above 20), each has its own decay from Chaigne and Askenfelt's `b1 + b3 k²` law, the hammer reads the string at the strike point directly, and per-partial coupling of the unisons (milestone 2) is one line. `dsp::string` and its six users don't change.
+  - **Cost:** up to 96 modes per string (below 12 kHz and 0.42 × the rate), a complex multiply each. Fewer up the keyboard. The mode loop sums into 8 lanes so it vectorises (1.8× faster than a plain sum): 16 voices of one string, keys 36–81, take about 11 % of one core. Eight parts of 16 voices were 107 % of real time before that; the budget is met in milestone 6, with three strings a key.
+- **The hammer is coupled implicitly.** The first, explicit version (string read before the force) blew up on stiff treble felt at speed: several contacts, peaks up to +38 dBFS. Now each sample predicts where the strike point and the hammer would be at the sample's end with no force, and Newton solves `F = K (ahead − c F)ᵖ`, where `c` is the string's one-sample give (`Σ φ gain sin`, recomputed with the rotations) plus the hammer's `dt²/m`. Every key gets one clean blow at every velocity, and its contact shortens as the speed rises (C4: 2.2 ms at velocity 0.2, 1.8 ms at 1).
+- **The treble double contact** in the spec's tests is dropped for one string: it does not occur, and faking it would break "don't fake what should emerge". It is checked again with the coupled unisons.
+- **Brightness is measured on partial 16, not the centroid.** The fundamental dominates the centroid, which barely moves; partial 16 against the fundamental rises about 24 dB from velocity 0.2 to 1, from the felt's nonlinearity alone.
+- **Dynamics** sets the slowest hammer, 1.5 m/s down to 0.2 m/s (the fastest is 6 m/s): peaks span 11 dB at Dynamics 0, 17 dB at the default and 30 dB at 1 (the spec's 35 dB would need hammers slower than any player's).
+- **The stretch** is an aural tuner's: each octave from A3 up matches lower partial 4 with upper partial 2, and below A3 partial 6 with partial 3. Each octave's widening is spread evenly over its twelve keys, out from A4, so the curve is smooth (chaining whole octaves left 3.7-cent steps at every A). Concert: −15 cents at A0, +22 at C8.
+- **Voicing:** a per-key gain table (`concert::VOICE`), measured so that velocity 1 peaks near −6 dBFS along the keyboard. A voicer does the same to a real piano's hammers.
+- **b3 in the bass** is raised from the first draft's values to between 9e-4 and 5.5e-4, so a bass note's partial 12 dies at least twice as fast as its fundamental; the draft's values left the bass partials ringing as long as the note.

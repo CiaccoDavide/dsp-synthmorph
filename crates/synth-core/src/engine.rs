@@ -189,6 +189,12 @@ pub trait Instrument: Send {
     fn scope(&self, _voice: usize, _out: &mut [f32; SCOPE]) -> usize {
         0
     }
+    /// Does the part scale this engine's voices by velocity (D93)? A physical model whose
+    /// velocity sets a hammer's speed, and so its loudness, says no: the part's velocity
+    /// curve still shapes `VoiceCtx::velocity`, but no gain follows it.
+    fn velocity_is_loudness(&self) -> bool {
+        true
+    }
 }
 
 #[cfg(test)]

@@ -39,7 +39,7 @@ fn the_readme_names_every_parameter_on_screen() {
 #[test]
 fn the_readme_names_every_engine_and_its_knobs() {
     let text = controls();
-    for kind in synth_core::EngineKind::ALL {
+    for kind in synth_core::EngineKind::ALL.into_iter().filter(|k| !k.hidden()) {
         let info = kind.info();
         assert!(has_word(&text, info.name), "engine {} missing from the README's Controls", info.name);
         let missing: Vec<&str> = info.macros.iter().map(|m| m.name).filter(|n| !has_word(&text, n)).collect();

@@ -390,6 +390,7 @@ fn manual_data(presets: &[Preset]) -> serde_json::Value {
         .collect();
     let engines: Vec<_> = synth_core::EngineKind::ALL
         .iter()
+        .filter(|k| !k.hidden())
         .map(|k| {
             let info = k.info();
             let macros: Vec<_> = info

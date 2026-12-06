@@ -61,6 +61,7 @@ pub mod bloom;
 pub mod just;
 pub mod cicada;
 pub mod corona;
+pub mod ivory;
 pub mod rust;
 pub mod squall;
 pub mod sync;
@@ -122,10 +123,11 @@ pub enum EngineKind {
     Just,
     Cicada,
     Corona,
+    Ivory,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 51] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip, EngineKind::Speech, EngineKind::Theremin, EngineKind::Sitar, EngineKind::Reed, EngineKind::Undertow, EngineKind::Fern, EngineKind::Ratchet, EngineKind::Bounce, EngineKind::Life, EngineKind::Mesh, EngineKind::Sympathy, EngineKind::Squall, EngineKind::Rust, EngineKind::Huddle, EngineKind::Shard, EngineKind::Drip, EngineKind::Haze, EngineKind::Spiral, EngineKind::Helix, EngineKind::Bloom, EngineKind::Just, EngineKind::Cicada, EngineKind::Corona];
+    pub const ALL: [EngineKind; 52] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip, EngineKind::Speech, EngineKind::Theremin, EngineKind::Sitar, EngineKind::Reed, EngineKind::Undertow, EngineKind::Fern, EngineKind::Ratchet, EngineKind::Bounce, EngineKind::Life, EngineKind::Mesh, EngineKind::Sympathy, EngineKind::Squall, EngineKind::Rust, EngineKind::Huddle, EngineKind::Shard, EngineKind::Drip, EngineKind::Haze, EngineKind::Spiral, EngineKind::Helix, EngineKind::Bloom, EngineKind::Just, EngineKind::Cicada, EngineKind::Corona, EngineKind::Ivory];
 
     pub fn index(self) -> usize {
         self as usize
@@ -188,7 +190,15 @@ impl EngineKind {
             EngineKind::Just => &just::INFO,
             EngineKind::Cicada => &cicada::INFO,
             EngineKind::Corona => &corona::INFO,
+            EngineKind::Ivory => &ivory::INFO,
         }
+    }
+
+    /// An engine still being built in milestones (D93): it renders, and every test
+    /// that loops over [`ALL`](Self::ALL) covers it, but the engine picker, the README
+    /// and the gallery leave it out until it is finished.
+    pub fn hidden(self) -> bool {
+        matches!(self, EngineKind::Ivory)
     }
 
     /// The engine's macro defaults, normalized; unused macros sit at 0.
@@ -258,6 +268,7 @@ pub struct EngineBank {
     just: just::Just,
     cicada: cicada::Cicada,
     corona: corona::Corona,
+    ivory: ivory::Ivory,
 }
 
 impl EngineBank {
@@ -310,6 +321,7 @@ impl EngineBank {
             just: just::Just::default(),
             cicada: cicada::Cicada::default(),
             corona: corona::Corona::default(),
+            ivory: ivory::Ivory::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -374,6 +386,7 @@ impl EngineBank {
             EngineKind::Just => &mut self.just,
             EngineKind::Cicada => &mut self.cicada,
             EngineKind::Corona => &mut self.corona,
+            EngineKind::Ivory => &mut self.ivory,
         }
     }
 
@@ -431,6 +444,7 @@ impl EngineBank {
             EngineKind::Just => &self.just,
             EngineKind::Cicada => &self.cicada,
             EngineKind::Corona => &self.corona,
+            EngineKind::Ivory => &self.ivory,
         }
     }
 }

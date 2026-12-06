@@ -1024,6 +1024,8 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Just => &JUST,
         EngineKind::Cicada => &CICADA,
         EngineKind::Corona => &CORONA,
+        // its own skin comes with its last milestone (D93)
+        EngineKind::Ivory => &DEFAULT,
     }
 }
 

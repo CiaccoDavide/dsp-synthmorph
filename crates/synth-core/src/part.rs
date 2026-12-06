@@ -691,7 +691,7 @@ impl Part {
                 let [gl1, gr1] = Self::voice_gain(&mods);
                 let (dl, dr) = ((gl1 - gl0) / m as f32, (gr1 - gr0) / m as f32);
                 let env = &mut self.env[v];
-                let gain = self.velocity[v];
+                let gain = if self.bank.get(self.kind[v]).velocity_is_loudness() { self.velocity[v] } else { 1.0 };
                 for j in 0..m {
                     let e = env.next(&amp) * gain;
                     let k = (j + 1) as f32;

@@ -1,0 +1,297 @@
+//! Ivory, by ear and by physics: every key plays its note, its partials sit where a
+//! stiff string puts them, and the stretch matches the tuner's curve; the felt hammer's
+//! contact shortens and its sound brightens as it strikes faster, over a wide dynamic
+//! range; each partial decays at its own rate and the fundamental rings for the
+//! table's T60; dampers stop the note except at the top; and the call size, a second
+//! render and the macros' extremes change nothing they shouldn't.
+
+mod common;
+use common::*;
+use synth_core::engine::{Instrument, VoiceCtx, MACROS};
+use synth_core::engines::ivory::{Ivory, KeyModel, INFO};
+use synth_core::envelope::Adsr;
+use synth_core::{note_hz, EngineKind, Settings, Synth};
+
+fn index(id: &str) -> usize {
+    INFO.macros.iter().position(|m| m.id == id).unwrap_or_else(|| panic!("no macro {id}"))
+}
+
+fn macros(set: &[(&str, f32)]) -> [f32; MACROS] {
+    let mut m = EngineKind::Ivory.default_macros();
+    for &(id, v) in set {
+        m[index(id)] = INFO.macros[index(id)].unmap(v);
+    }
+    m
+}
+
+fn ctx(note: f32, velocity: f32, set: &[(&str, f32)]) -> VoiceCtx {
+    VoiceCtx { note, key: note.round().clamp(0.0, 127.0) as u8, velocity, played_velocity: velocity, clock: 0, mod_wheel: 0.0, pressure: 0.0, brightness: 0.0, macros: macros(set), sample_rate: SR, sustain: false, soft: false }
+}
+
+/// One voice of a fresh engine, in calls of `call` samples: the left channel, and the
+/// engine (for its test hooks).
+fn run_calls(set: &[(&str, f32)], note: f32, velocity: f32, seconds: f32, call: usize) -> (Vec<f32>, Ivory) {
+    let mut e = Ivory::default();
+    e.reset(SR, 256);
+    let c = ctx(note, velocity, set);
+    e.start(0, &c);
+    let total = secs(seconds);
+    let mut l = Vec::with_capacity(total);
+    let (mut x, mut y) = (vec![0.0f32; call], vec![0.0f32; call]);
+    while l.len() < total {
+        e.render(0, &c, &mut x, &mut y);
+        l.extend_from_slice(&x);
+    }
+    l.truncate(total);
+    (l, e)
+}
+
+fn run(set: &[(&str, f32)], note: f32, velocity: f32, seconds: f32) -> Vec<f32> {
+    run_calls(set, note, velocity, seconds, 32).0
+}
+
+/// The frequency of the strongest component within 3 % of `hz`, interpolated between
+/// bins (Hz).
+fn peak_near(x: &[f32], hz: f32) -> f32 {
+    let (s, n) = spectrum(x);
+    let bin = hz * n as f32 / SR;
+    let (lo, hi) = (((bin * 0.97) as usize).max(1), ((bin * 1.03) as usize + 1).min(s.len() - 2));
+    let k = (lo..=hi).max_by(|&a, &b| s[a].total_cmp(&s[b])).unwrap();
+    let (a, b, c) = (s[k - 1].ln(), s[k].ln(), s[k + 1].ln());
+    let d = 0.5 * (a - c) / (a - 2.0 * b + c);
+    (k as f32 + d) * SR / n as f32
+}
+
+fn cents(hz: f32, want: f32) -> f32 {
+    1200.0 * (hz / want).log2()
+}
+
+/// A partial's amplitude over one second from `t`.
+fn amp_at(x: &[f32], t: f32, hz: f32) -> f32 {
+    partial(&x[secs(t)..secs(t + 1.0)], hz)
+}
+
+/// One voice through the engine alone, released after `hold` seconds.
+fn run_released(set: &[(&str, f32)], note: f32, velocity: f32, hold: f32, seconds: f32) -> (Vec<f32>, Ivory) {
+    let mut e = Ivory::default();
+    e.reset(SR, 256);
+    let c = ctx(note, velocity, set);
+    e.start(0, &c);
+    let mut l = Vec::new();
+    let (mut x, mut y) = ([0.0f32; 32], [0.0f32; 32]);
+    while l.len() < secs(seconds) {
+        if l.len() == secs(hold) / 32 * 32 {
+            e.release(0);
+        }
+        e.render(0, &c, &mut x, &mut y);
+        l.extend_from_slice(&x);
+    }
+    (l, e)
+}
+
+#[test]
+fn every_a_plays_its_note_with_no_stretch() {
+    for key in (21..=105).step_by(12) {
+        let x = run(&[("stretch", 0.0)], key as f32, 0.6, 5.5);
+        let want = note_hz(key as f32);
+        let got = peak_near(&x, want);
+        assert!(cents(got, want).abs() < 1.0, "key {key}: {got:.3} Hz, {:.2} cents", cents(got, want));
+    }
+}
+
+#[test]
+fn the_partials_sit_where_a_stiff_string_puts_them() {
+    let x = run(&[("stretch", 0.0)], 33.0, 1.0, 3.0);
+    let (f0, key) = (note_hz(33.0), KeyModel::new(0, 33.0));
+    for n in 1..=30 {
+        let want = f0 * key.ratio(n);
+        let got = peak_near(&x, want);
+        assert!(cents(got, want).abs() < 3.0, "partial {n}: {got:.2} Hz, want {want:.2}");
+    }
+    // and they really are stretched: partial 30 lies well above 30 f0
+    assert!(cents(f0 * key.ratio(30), 30.0 * f0) > 30.0);
+}
+
+#[test]
+fn the_stretch_follows_the_tuners_curve() {
+    let mut e = Ivory::default();
+    e.reset(SR, 256);
+    assert!(e.stretch_cents(0, 108) > 15.0 && e.stretch_cents(0, 21) < -10.0);
+    for key in [21u8, 45, 93, 108] {
+        let x = run(&[], key as f32, 0.6, 5.5);
+        let want = note_hz(key as f32 + e.stretch_cents(0, key) / 100.0);
+        let got = peak_near(&x, want);
+        assert!(cents(got, want).abs() < 1.0, "key {key}: {:.2} cents off the curve", cents(got, want));
+    }
+}
+
+#[test]
+fn a_faster_hammer_makes_a_shorter_contact_and_a_brighter_note() {
+    let (f0, key) = (note_hz(60.0), KeyModel::new(0, 60.0));
+    let mut last = (u32::MAX, f32::MIN);
+    let mut first = 0.0;
+    for vel in [0.2f32, 0.6, 1.0] {
+        let (x, e) = run_calls(&[], 60.0, vel, 0.4, 32);
+        let (count, len) = e.contacts(0);
+        assert_eq!(count, 1, "velocity {vel}: one blow, not a bounce");
+        let w = &x[..secs(0.3)];
+        let bright = db(partial(w, f0 * key.ratio(16)) / partial(w, f0));
+        assert!(len < last.0 && bright > last.1, "velocity {vel}: contact {len}, partial 16 at {bright:.1} dB");
+        if vel == 0.2 {
+            first = bright;
+        }
+        last = (len, bright);
+    }
+    assert!(last.1 - first > 15.0, "partial 16 rises {:.1} dB", last.1 - first);
+}
+
+#[test]
+fn velocity_spans_a_wide_dynamic_range_set_by_dynamics() {
+    let range = |d: f32| {
+        let soft = peak(&run(&[("dynamics", d)], 60.0, 0.1, 0.3));
+        let loud = peak(&run(&[("dynamics", d)], 60.0, 1.0, 0.3));
+        db(loud / soft)
+    };
+    let (narrow, normal, wide) = (range(0.0), range(0.6), range(1.0));
+    assert!(normal > 14.0 && wide > 28.0, "{normal:.1} / {wide:.1} dB");
+    assert!(narrow < normal - 4.0 && wide > normal + 4.0, "{narrow:.1} / {normal:.1} / {wide:.1} dB");
+}
+
+#[test]
+fn every_key_peaks_near_minus_6_dbfs_at_full_velocity() {
+    for key in (21..=108).step_by(7) {
+        let x = run(&[], key as f32, 1.0, 0.5);
+        let p = db(peak(&x));
+        assert!((-10.0..=-3.0).contains(&p), "key {key}: {p:.1} dBFS");
+    }
+}
+
+#[test]
+fn the_fundamental_rings_as_long_as_the_table_says() {
+    for key in [33.0f32, 60.0, 84.0] {
+        let t60 = KeyModel::new(0, key).t60;
+        let (t1, t2) = (0.5, 0.5 + (t60 / 3.0).min(4.0));
+        let x = run(&[("stretch", 0.0)], key, 0.6, t2 + 1.0);
+        let f0 = note_hz(key);
+        let fall = db(amp_at(&x, t1, f0) / amp_at(&x, t2, f0));
+        let got = 60.0 * (t2 - t1) / fall;
+        assert!((got / t60 - 1.0).abs() < 0.2, "key {key}: T60 {got:.2} s, table {t60:.2} s");
+    }
+    // and Sustain scales it
+    let x = run(&[("stretch", 0.0), ("decay", 2.0)], 60.0, 0.6, 6.0);
+    let f0 = note_hz(60.0);
+    let got = 60.0 * 4.0 / db(amp_at(&x, 0.5, f0) / amp_at(&x, 4.5, f0));
+    let t60 = 2.0 * KeyModel::new(0, 60.0).t60;
+    assert!((got / t60 - 1.0).abs() < 0.2, "Sustain 2: T60 {got:.2} s, want {t60:.2} s");
+}
+
+#[test]
+fn high_partials_die_faster_than_the_fundamental() {
+    let x = run(&[("stretch", 0.0)], 45.0, 1.0, 3.0);
+    let (f0, key) = (note_hz(45.0), KeyModel::new(0, 45.0));
+    let fall = |n: usize| db(amp_at(&x, 0.3, f0 * key.ratio(n)) / amp_at(&x, 1.8, f0 * key.ratio(n)));
+    assert!(fall(12) > 2.0 * fall(1), "partial 12 falls {:.1} dB, partial 1 {:.1} dB", fall(12), fall(1));
+}
+
+#[test]
+fn a_released_key_is_damped_but_the_top_octaves_ring_on() {
+    let before = |x: &[f32]| rms(&x[secs(0.4)..secs(0.5)]);
+    let after = |x: &[f32]| rms(&x[secs(0.9)..secs(1.0)]);
+    let (x, e) = run_released(&[], 60.0, 0.8, 0.5, 1.5);
+    assert!(db(after(&x) / before(&x)) < -50.0, "C4 falls {:.1} dB", db(after(&x) / before(&x)));
+    assert!(e.finished(0));
+    // a firmer damper stops it sooner
+    let quick = |d: f32| {
+        let (x, _) = run_released(&[("damper", d)], 60.0, 0.8, 0.5, 0.7);
+        db(rms(&x[secs(0.6)..secs(0.65)]) / before(&x))
+    };
+    assert!(quick(1.0) < quick(0.0) - 10.0, "Damper 1 {:.1} dB, Damper 0 {:.1} dB", quick(1.0), quick(0.0));
+    // keys from 89 up have no damper
+    let (held, _) = run_calls(&[], 96.0, 0.8, 1.5, 32);
+    let (released, _) = run_released(&[], 96.0, 0.8, 0.5, 1.5);
+    assert_eq!(held, released);
+}
+
+#[test]
+fn the_note_starts_on_its_first_sample_without_a_click() {
+    let x = run(&[], 60.0, 1.0, 0.05);
+    assert!(x[0] != 0.0, "the hammer meets the string at once");
+    assert!(x[0].abs() < 0.01, "{}", x[0]);
+    assert!(max_step(&x) < 0.1, "{}", max_step(&x));
+}
+
+#[test]
+fn the_call_size_changes_nothing() {
+    let (a, _) = run_calls(&[], 45.0, 0.9, 1.0, 32);
+    for call in [1, 7, 100] {
+        let (b, _) = run_calls(&[], 45.0, 0.9, 1.0, call);
+        let diff = a.iter().zip(&b).fold(0.0f32, |m, (x, y)| m.max((x - y).abs()));
+        assert!(diff < 1e-6, "calls of {call}: {diff:e}");
+    }
+}
+
+#[test]
+fn a_reused_voice_sounds_like_a_fresh_one() {
+    let mut e = Ivory::default();
+    e.reset(SR, 256);
+    let (old, new) = (ctx(30.0, 1.0, &[]), ctx(72.0, 0.7, &[]));
+    let (mut x, mut y) = ([0.0f32; 32], [0.0f32; 32]);
+    e.start(0, &old);
+    for _ in 0..200 {
+        e.render(0, &old, &mut x, &mut y);
+    }
+    e.start(0, &new);
+    let mut again = Vec::new();
+    while again.len() < secs(0.5) {
+        e.render(0, &new, &mut x, &mut y);
+        again.extend_from_slice(&x);
+    }
+    let fresh = run(&[], 72.0, 0.7, 0.5);
+    assert_eq!(again[..fresh.len()], fresh[..]);
+}
+
+#[test]
+fn the_part_leaves_loudness_to_the_engine() {
+    let st = s(&[]);
+    let loud = peak(&play(&st, &[on(0, 60, 1.0)], 0.3));
+    let soft = peak(&play(&st, &[on(0, 60, 0.3)], 0.3));
+    let own = db(peak(&run(&[], 60.0, 1.0, 0.3)) / peak(&run(&[], 60.0, 0.3, 0.3)));
+    assert!((db(loud / soft) - own).abs() < 0.5, "part {:.1} dB, engine {own:.1} dB", db(loud / soft));
+}
+
+#[test]
+fn every_macro_at_its_extremes_stays_bounded() {
+    for (i, spec) in INFO.macros.iter().enumerate() {
+        for v in [0.0, 1.0] {
+            let mut st = s(&[]);
+            st.parts[0].macros[i] = v;
+            for note in [21u8, 60, 108, 127] {
+                let x = play(&st, &[on(0, note, 1.0)], 1.0);
+                assert!(x.iter().all(|v| v.is_finite()), "{} at {v}, note {note}", spec.id);
+                assert!(peak(&x) < 1.0, "{} at {v}, note {note}: peak {:.2}", spec.id, peak(&x));
+            }
+        }
+    }
+}
+
+#[test]
+fn a_dying_string_settles_to_exact_silence() {
+    let (_, e) = run_released(&[], 40.0, 1.0, 0.3, 3.0);
+    assert!(e.finished(0));
+    let (x, _) = run_calls(&[], 100.0, 1.0, 20.0, 32);
+    assert!(x[secs(19.0)..].iter().all(|v| v.abs() < 1e-6));
+}
+
+fn s(set: &[(&str, f32)]) -> Settings {
+    let mut s = Settings::default();
+    let p = &mut s.parts[0];
+    p.engine = EngineKind::Ivory;
+    p.macros = macros(set);
+    p.amp = Adsr { attack: 0.0, decay: 0.1, sustain: 1.0, release: 4.0 };
+    s
+}
+
+fn play(settings: &Settings, events: &[synth_core::Event], seconds: f32) -> Vec<f32> {
+    let mut synth = Synth::new(SR, BLOCK);
+    render(&mut synth, settings, events, seconds)
+}

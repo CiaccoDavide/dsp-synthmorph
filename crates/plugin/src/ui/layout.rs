@@ -501,7 +501,7 @@ fn engine_picker(ui: &mut egui::Ui, part: usize, engine: EngineKind, rect: Rect,
         ui.set_width(ENGINE_PICKER_W);
         egui::ScrollArea::vertical().max_height(ENGINE_MENU_H).show(ui, |ui| {
             ui.with_layout(egui::Layout::top_down_justified(egui::Align::LEFT), |ui| {
-                for k in EngineKind::ALL {
+                for k in EngineKind::ALL.into_iter().filter(|k| !k.hidden()) {
                     let info = k.info();
                     let text = egui::RichText::new(info.name).size(11.5).color(theme::TEXT);
                     let row = ui.add(egui::SelectableLabel::new(k == engine, text)).on_hover_text(info.blurb);
