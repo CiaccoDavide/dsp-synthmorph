@@ -77,11 +77,12 @@ pub fn band_width(b: f32, f0: f32) -> f32 {
 fn lowpass(w: f32, sr: f32) -> (f32, f32) {
     // the cascade is −3 dB where each one-pole is −1.5 dB: at √(√2 − 1) of its corner;
     // the band is twice the low-pass's width
-    let corner = (0.5 * w / (SQRT_2 - 1.0).sqrt()).min(0.2 * sr);
-    let a = 1.0 - (-TAU * corner / sr).exp();
+    // (floored: a note far below the keyboard makes a band too narrow for f32)
+    let corner = (0.5 * w / (SQRT_2 - 1.0).sqrt()).clamp(1e-3, 0.2 * sr);
+    let a = -(-TAU * corner / sr).exp_m1();
     let p = 1.0 - a;
-    let p2 = p * p;
-    let var = a.powi(4) * (1.0 + p2) / (1.0 - p2).powi(3);
+    // a⁴(1 + p²)/(1 − p²)³ with 1 − p² = a(2 − a), which doesn't cancel when a is tiny
+    let var = a * (1.0 + p * p) / (2.0 - a).powi(3);
     (a, 1.0 / var.sqrt())
 }
 
