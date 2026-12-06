@@ -73,7 +73,7 @@ Every note is a bank of tuned resonators, like a string with its harmonics. Note
 | Rub | Pluck, Coupling 1, Reach 60 ct, Buzz 0.3: clusters rasp and beat | new: `rub` |
 | Steel Bass | Strike, 8 partials, Decay 2 s, Mono: a clean, stiff bass (no coupling in Mono) | bass |
 
-**New phrase `rub`:** a held C4, then D♭4, G4 and B4 added one by one every 2 s, so the spectrogram shows the clash (C–D♭), the bloom (C–G) and the beat (B–C) in turn.
+**New phrase `rub`:** a held C4, then D♭4, G4 and B4 added one by one every 1.75 s, so the spectrogram shows the clash (C–D♭), the bloom (C–G) and the beat (B–C) in turn.
 
 ## Tests that prove it works
 - **Pitch:** note 57 (Pluck, Stretch 0) measures 220 Hz ±3 cents.

@@ -50,6 +50,7 @@ pub mod life_rule;
 pub mod life;
 pub mod mesh_tuning;
 pub mod mesh;
+pub mod sympathy;
 pub mod sync;
 pub mod theremin;
 pub mod west;
@@ -96,10 +97,11 @@ pub enum EngineKind {
     Bounce,
     Life,
     Mesh,
+    Sympathy,
 }
 
 impl EngineKind {
-    pub const ALL: [EngineKind; 38] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip, EngineKind::Speech, EngineKind::Theremin, EngineKind::Sitar, EngineKind::Reed, EngineKind::Undertow, EngineKind::Fern, EngineKind::Ratchet, EngineKind::Bounce, EngineKind::Life, EngineKind::Mesh];
+    pub const ALL: [EngineKind; 39] = [EngineKind::Sine, EngineKind::Analog, EngineKind::Fm, EngineKind::Pluck, EngineKind::Prism, EngineKind::Glyph, EngineKind::Organ, EngineKind::Acid, EngineKind::Chorale, EngineKind::Epiano, EngineKind::Drums, EngineKind::Hollow, EngineKind::Swarm, EngineKind::Orbit, EngineKind::Strings, EngineKind::Wavetable, EngineKind::Pd, EngineKind::Vector, EngineKind::Piano, EngineKind::Clav, EngineKind::Harpsi, EngineKind::Vibes, EngineKind::Wind, EngineKind::Bowed, EngineKind::West, EngineKind::Sync, EngineKind::Granular, EngineKind::Chip, EngineKind::Speech, EngineKind::Theremin, EngineKind::Sitar, EngineKind::Reed, EngineKind::Undertow, EngineKind::Fern, EngineKind::Ratchet, EngineKind::Bounce, EngineKind::Life, EngineKind::Mesh, EngineKind::Sympathy];
 
     pub fn index(self) -> usize {
         self as usize
@@ -149,6 +151,7 @@ impl EngineKind {
             EngineKind::Bounce => &bounce::INFO,
             EngineKind::Life => &life::INFO,
             EngineKind::Mesh => &mesh::INFO,
+            EngineKind::Sympathy => &sympathy::INFO,
         }
     }
 
@@ -206,6 +209,7 @@ pub struct EngineBank {
     bounce: bounce::Bounce,
     life: life::Life,
     mesh: mesh::Mesh,
+    sympathy: sympathy::Sympathy,
 }
 
 impl EngineBank {
@@ -245,6 +249,7 @@ impl EngineBank {
             bounce: bounce::Bounce::default(),
             life: life::Life::default(),
             mesh: mesh::Mesh::default(),
+            sympathy: sympathy::Sympathy::default(),
         };
         b.reset(sample_rate, max_block);
         b
@@ -296,6 +301,7 @@ impl EngineBank {
             EngineKind::Bounce => &mut self.bounce,
             EngineKind::Life => &mut self.life,
             EngineKind::Mesh => &mut self.mesh,
+            EngineKind::Sympathy => &mut self.sympathy,
         }
     }
 
@@ -340,6 +346,7 @@ impl EngineBank {
             EngineKind::Bounce => &self.bounce,
             EngineKind::Life => &self.life,
             EngineKind::Mesh => &self.mesh,
+            EngineKind::Sympathy => &self.sympathy,
         }
     }
 }

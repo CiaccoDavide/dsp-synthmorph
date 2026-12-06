@@ -27,6 +27,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Balls => balls(p, area, scope, accent),
         Live::Cells => cells(p, area, scope, accent),
         Live::Sheet => sheet(p, area, scope, accent),
+        Live::Links => links(p, area, scope, accent),
     }
 }
 
@@ -437,6 +438,72 @@ fn sheet(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
     let white = Color32::from_rgb(0xee, 0xf3, 0xf6);
     p.circle_stroke(spot(scope[2], scope[3]), 6.0, Stroke::new(2.0_f32, fade(white, 0.9)));
     p.circle_filled(spot(scope[4], scope[5]), 3.5, fade(white, 0.9));
+}
+
+/// Sympathy's scope: [notes, partials, reach (cents), B], then for each held note its
+/// f0 and its partials' levels (0..1). Each note is a column, its partials placed by
+/// pitch (so shared partials sit level with each other), lit by level; lines join
+/// partials of different notes that lie within Reach and both sound.
+fn links(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.len() < 4 {
+        return;
+    }
+    let (notes, count, reach, b) = (scope[0] as usize, scope[1] as usize, scope[2].max(1.0), scope[3].max(0.0));
+    if notes == 0 || notes > 8 || !(4..=16).contains(&count) || scope.len() != 4 + notes * (1 + count) {
+        return;
+    }
+    let hz = |n: usize, k: usize| {
+        let f0 = scope[4 + n * (1 + count)];
+        let m = (k + 1) as f32;
+        f0 * m * (1.0 + b * m * m).sqrt()
+    };
+    let level = |n: usize, k: usize| scope[5 + n * (1 + count) + k];
+    let (mut lo, mut hi) = (f32::MAX, 0.0f32);
+    for n in 0..notes {
+        if hz(n, 0) <= 0.0 {
+            return;
+        }
+        lo = lo.min(hz(n, 0).log2());
+        hi = hi.max(hz(n, count - 1).log2());
+    }
+    let inner = area.shrink2(egui::vec2(area.width() * 0.08, area.height() * 0.1));
+    let span = (hi - lo).max(1.0);
+    // notes spread across in pitch order
+    let mut order = [0usize; 8];
+    for (i, o) in order.iter_mut().enumerate().take(notes) {
+        *o = i;
+    }
+    order[..notes].sort_by(|&a, &c| hz(a, 0).total_cmp(&hz(c, 0)));
+    let mut column = [0.0f32; 8];
+    for (slot, &n) in order[..notes].iter().enumerate() {
+        column[n] = inner.left() + (slot as f32 + 0.5) / notes as f32 * inner.width();
+    }
+    let at = |n: usize, k: usize| pos2(column[n], inner.bottom() - (hz(n, k).log2() - lo) / span * inner.height());
+    let white = Color32::from_rgb(0xfa, 0xee, 0xde);
+    for a in 0..notes {
+        for c in a + 1..notes {
+            for i in 0..count {
+                for j in 0..count {
+                    let both = level(a, i).min(level(c, j));
+                    if both < 0.03 {
+                        continue;
+                    }
+                    let cents = 1200.0 * (hz(c, j) / hz(a, i)).log2();
+                    let w = (-(cents / reach).powi(2)).exp();
+                    if w > 0.05 {
+                        p.line_segment([at(a, i), at(c, j)], Stroke::new(1.0 + 2.0 * both, fade(white, (both * w).sqrt() * 0.9)));
+                    }
+                }
+            }
+        }
+    }
+    for n in 0..notes {
+        p.line_segment([at(n, 0), at(n, count - 1)], Stroke::new(1.0_f32, fade(accent, 0.25)));
+        for k in 0..count {
+            let lv = level(n, k);
+            p.circle_filled(at(n, k), 1.5 + 2.5 * lv.sqrt(), fade(accent, 0.15 + 0.5 * lv.sqrt()));
+        }
+    }
 }
 
 #[cfg(test)]

@@ -607,9 +607,11 @@ impl Part {
         }
         self.level.set_target(level);
         self.pan.set_target(p.pan);
+        // an engine whose voices hear each other asks for short chunks (D79)
+        let cap = self.max_block.min(self.bank.get(p.engine).max_chunk().max(CONTROL));
         let mut start = 0;
         while start < out_l.len() {
-            let n = (out_l.len() - start).min(self.max_block);
+            let n = (out_l.len() - start).min(cap);
             self.render_chunk(&mut out_l[start..start + n], &mut out_r[start..start + n], mono.as_deref_mut().map(|m| &mut m[start..start + n]), p, t, tempo, level);
             start += n;
         }

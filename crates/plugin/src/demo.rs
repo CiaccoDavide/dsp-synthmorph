@@ -5,7 +5,7 @@ use synth_core::event::Ctl;
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 23] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop", "meend", "swell", "waltz", "solo"];
+pub const PHRASES: [&str; 24] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop", "meend", "swell", "waltz", "solo", "rub"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -403,6 +403,14 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
         // one note, C3, held 7.4 s: a single voice's evolution on its own (Fern's
         // unfurling detail)
         "solo" => note(&mut out, 0.0, 7.4, 48, 0.8),
+        // a held C4, then D♭4, G4 and B4 added one by one every 1.75 s, all held to
+        // 7.4 s: the clash (C–D♭), the bloom (C–G) and the beat (B–C) in turn (Sympathy)
+        "rub" => {
+            for (k, n) in [60u8, 61, 67, 71].into_iter().enumerate() {
+                let at = 1.75 * k as f32;
+                note(&mut out, at, 7.4 - at, n, 0.75);
+            }
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));

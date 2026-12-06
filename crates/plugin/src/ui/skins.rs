@@ -124,6 +124,9 @@ pub enum Live {
     /// The sheet's surface as a wire mesh lifted by its displacement, with the Hit and
     /// Listen points marked (Mesh).
     Sheet,
+    /// Each held note as a column of its partials, lit by level, with glowing lines
+    /// between partials that ring each other (Sympathy).
+    Links,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -768,6 +771,19 @@ const MESH: Skin = Skin {
     live: Some(Live::Sheet),
 };
 
+/// Sympathy: an invented lacquered zither, deep burgundy with gold strings and rings.
+const SYMPATHY: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x3e1624), rgb(0x1a0910)),
+    border: rgb(0x12060b),
+    title: rgb(0xfaeede),
+    label: rgb(0xf0dcc8),
+    value: rgb(0xf0cc78),
+    accent: rgb(0xe8c26a),
+    knob: KnobStyle { cap: Cap::Ring, body: rgb(0x4e2030), rim: rgb(0xc89a48), pointer: rgb(0xfaeede), track: rgb(0x2a0e18), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grain(rgb(0x461a2a))],
+    live: Some(Live::Links),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -808,6 +824,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Bounce => &BOUNCE,
         EngineKind::Life => &LIFE,
         EngineKind::Mesh => &MESH,
+        EngineKind::Sympathy => &SYMPATHY,
     }
 }
 

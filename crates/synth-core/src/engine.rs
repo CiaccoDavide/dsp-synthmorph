@@ -172,6 +172,13 @@ pub trait Instrument: Send {
     /// finished). Called on the part's engine every chunk, even when nothing sounds, and
     /// on any other engine kind that still has a busy voice.
     fn begin_chunk(&mut self, _len: usize, _busy: &[bool; crate::voice::SLOTS]) {}
+    /// The longest chunk this engine wants to render at once (D79): an engine whose voices
+    /// hear each other through `begin_chunk` asks for short chunks so the lag stays small
+    /// at large host blocks. The part renders its engine in chunks no longer than this
+    /// (and never shorter than [`crate::part::CONTROL`]).
+    fn max_chunk(&self) -> usize {
+        usize::MAX
+    }
     /// Write (not add) `l.len()` samples of `voice` into `l` and `r`, before the amp
     /// envelope and velocity. Called only while the voice sounds.
     fn render(&mut self, voice: usize, ctx: &VoiceCtx, l: &mut [f32], r: &mut [f32]);

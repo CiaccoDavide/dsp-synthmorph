@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -3351,7 +3351,7 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Attack, 0.0)
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Release, 0.6)
-            .part(0, Pp::Level, -4.0)
+            .part(0, Pp::Level, -8.0)
             .part(0, Pp::SendReverb, 0.12),
         // a rubbed skin whose listening point the mod wheel moves: a bass that talks
         Preset::init("Talking Skin")
@@ -3426,6 +3426,80 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 1.0)
             .part(0, Pp::Level, -8.0)
             .part(0, Pp::SendReverb, 0.2),
+        // Sympathy: plucked strings whose shared harmonics bloom as the chord holds
+        Preset::init("Open Strings")
+            .engine(0, Sympathy)
+            .macro_value(0, "exciter", 0.0) // Pluck
+            .macro_value(0, "decay", 6.0)
+            .macro_value(0, "coupling", 0.7)
+            .macro_value(0, "reach", 10.0)
+            .macro_value(0, "damper", 1.5)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.2),
+        // a bowed drone through a buzzing bridge, swelling as its notes feed each other
+        Preset::init("Tanpura")
+            .engine(0, Sympathy)
+            .macro_value(0, "exciter", 2.0) // Bow
+            .macro_value(0, "decay", 6.0)
+            .macro_value(0, "buzz", 0.6)
+            .macro_value(0, "reach", 25.0)
+            .macro_value(0, "coupling", 0.7)
+            .macro_value(0, "damper", 2.0)
+            .macro_value(0, "width", 0.8)
+            .part(0, Pp::Attack, 0.3)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // a felt piano with the pedal held: struck, stiff strings ringing each other
+        Preset::init("Pedal Down")
+            .engine(0, Sympathy)
+            .macro_value(0, "exciter", 1.0) // Strike
+            .macro_value(0, "hardness", 0.35)
+            .macro_value(0, "stretch", 0.3)
+            .macro_value(0, "coupling", 0.5)
+            .macro_value(0, "decay", 5.0)
+            .macro_value(0, "damper", 2.5)
+            .macro_value(0, "tone", 5000.0)
+            .part(0, Pp::Voices, 16.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.5)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.25),
+        // wide reach and full coupling: clusters rasp and beat
+        Preset::init("Rub")
+            .engine(0, Sympathy)
+            .macro_value(0, "exciter", 0.0) // Pluck
+            .macro_value(0, "decay", 8.0)
+            .macro_value(0, "coupling", 1.0)
+            .macro_value(0, "reach", 60.0)
+            .macro_value(0, "buzz", 0.3)
+            .macro_value(0, "damper", 1.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.15),
+        // a clean, stiff struck bass with eight partials (Mono, so nothing couples)
+        Preset::init("Steel Bass")
+            .engine(0, Sympathy)
+            .macro_value(0, "exciter", 1.0) // Strike
+            .macro_value(0, "partials", 8.0)
+            .macro_value(0, "decay", 2.0)
+            .macro_value(0, "stretch", 0.4)
+            .macro_value(0, "hardness", 0.6)
+            .macro_value(0, "damper", 0.15)
+            .macro_value(0, "buzz", 0.0)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -4.0),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

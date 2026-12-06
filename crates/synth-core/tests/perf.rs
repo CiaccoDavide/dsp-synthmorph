@@ -170,6 +170,16 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Mesh, 1, 1, false, heavy), cost_with(EngineKind::Mesh, 1, 8, false, heavy), cost_with(EngineKind::Mesh, 8, 16, false, heavy)];
     println!("| Mesh, 12 × 12 stiff | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Sympathy at its busiest: 16 partials, bowed (every partial's bow sine runs), full
+    // Coupling and a wide Reach (every partial has a sympathetic sine and a long search)
+    let bowed = |m: &mut [f32; 16]| {
+        m[0] = 1.0;
+        m[2] = 1.0;
+        m[6] = 1.0;
+        m[7] = 1.0;
+    };
+    let row = [cost_with(EngineKind::Sympathy, 1, 1, false, bowed), cost_with(EngineKind::Sympathy, 1, 8, false, bowed), cost_with(EngineKind::Sympathy, 8, 16, false, bowed)];
+    println!("| Sympathy, bowed and coupled | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }
