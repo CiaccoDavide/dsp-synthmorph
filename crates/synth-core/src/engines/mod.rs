@@ -62,6 +62,7 @@ pub mod just;
 pub mod cicada;
 pub mod corona;
 pub mod ivory;
+pub mod ivory_body;
 pub mod rust;
 pub mod squall;
 pub mod sync;

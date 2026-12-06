@@ -246,6 +246,11 @@ pub struct Part {
     voice_r: Vec<f32>,
     bus_l: Vec<f32>,
     bus_r: Vec<f32>,
+    /// The voices of the engine with a shared stage (D94), summed apart, and that
+    /// engine (kept while its stage still rings).
+    post_l: Vec<f32>,
+    post_r: Vec<f32>,
+    post_kind: Option<EngineKind>,
     sample_rate: f32,
     max_block: usize,
     /// Loudest output sample since the last `take_peak`.
@@ -292,6 +297,9 @@ impl Part {
             voice_r: vec![0.0; max_block],
             bus_l: vec![0.0; max_block],
             bus_r: vec![0.0; max_block],
+            post_l: vec![0.0; max_block],
+            post_r: vec![0.0; max_block],
+            post_kind: None,
             sample_rate,
             max_block,
             peak: 0.0,
@@ -644,8 +652,30 @@ impl Part {
                 self.bank.get(k).begin_chunk(n, &busy);
             }
         }
+        // D94: the engine whose shared stage runs this chunk: the part's, else one with
+        // a voice still sounding, else the last one while its stage rings on
+        let has_post = |bank: &mut EngineBank, k: EngineKind| bank.get(k).has_post();
+        let mut post_kind = None;
+        if has_post(&mut self.bank, p.engine) {
+            post_kind = Some(p.engine);
+        } else {
+            for (&b, &k) in busy.iter().zip(&self.kind) {
+                if b && has_post(&mut self.bank, k) {
+                    post_kind = Some(k);
+                    break;
+                }
+            }
+        }
+        if post_kind.is_none() {
+            post_kind = self.post_kind.filter(|&k| self.bank.get(k).post_ringing());
+        }
+        let ringing = match post_kind {
+            Some(k) => self.bank.get(k).post_ringing(),
+            None => false,
+        };
+        self.post_kind = post_kind;
         let any = busy.iter().any(|&b| b);
-        if !any {
+        if !any && !ringing {
             if let Some(m) = mono {
                 m.fill(0.0);
             }
@@ -657,6 +687,10 @@ impl Part {
         }
         self.bus_l[..n].fill(0.0);
         self.bus_r[..n].fill(0.0);
+        if post_kind.is_some() {
+            self.post_l[..n].fill(0.0);
+            self.post_r[..n].fill(0.0);
+        }
         for v in 0..SLOTS {
             if !self.alloc.busy(v) {
                 continue;
@@ -690,13 +724,14 @@ impl Part {
                 let [gl0, gr0] = self.vgain[v];
                 let [gl1, gr1] = Self::voice_gain(&mods);
                 let (dl, dr) = ((gl1 - gl0) / m as f32, (gr1 - gr0) / m as f32);
-                let env = &mut self.env[v];
                 let gain = if self.bank.get(self.kind[v]).velocity_is_loudness() { self.velocity[v] } else { 1.0 };
+                let env = &mut self.env[v];
+                let (bus_l, bus_r) = if post_kind == Some(self.kind[v]) { (&mut self.post_l, &mut self.post_r) } else { (&mut self.bus_l, &mut self.bus_r) };
                 for j in 0..m {
                     let e = env.next(&amp) * gain;
                     let k = (j + 1) as f32;
-                    self.bus_l[i + j] += self.voice_l[i + j] * e * (gl0 + dl * k);
-                    self.bus_r[i + j] += self.voice_r[i + j] * e * (gr0 + dr * k);
+                    bus_l[i + j] += self.voice_l[i + j] * e * (gl0 + dl * k);
+                    bus_r[i + j] += self.voice_r[i + j] * e * (gr0 + dr * k);
                 }
                 self.vgain[v] = [gl1, gr1];
                 // the modulation sources move on for the next piece
@@ -712,6 +747,14 @@ impl Part {
             // the amp envelope is done, or the engine's own one-shot is (D34)
             if self.env[v].is_idle() || self.bank.get(self.kind[v]).finished(v) {
                 self.alloc.finished(v);
+            }
+        }
+        if let Some(k) = post_kind {
+            let (pl, pr) = (&mut self.post_l[..n], &mut self.post_r[..n]);
+            self.bank.get(k).post(&p.macros, pl, pr);
+            for ((b, x), (c, y)) in self.bus_l[..n].iter_mut().zip(pl.iter()).zip(self.bus_r[..n].iter_mut().zip(pr.iter())) {
+                *b += x;
+                *c += y;
             }
         }
         let mut peak = self.peak;

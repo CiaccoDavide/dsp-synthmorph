@@ -4,7 +4,9 @@
 //! range; each partial decays at its own rate and the fundamental rings for the
 //! table's T60; dampers stop the note except at the top; the unisons, coupled at the
 //! bridge, decay twice over when mistuned and once when in tune, and the soft pedal
-//! misses a string; and the call size, a second render and the macros' extremes
+//! misses a string; the body rings at its modes, each mic hears the bass and treble on
+//! its own sides, Soundboard lengthens the ring and the lid brightens it, and the body
+//! adds no delay and rings on after the voices, then stops; and the call size, a second render and the macros' extremes
 //! change nothing they shouldn't.
 
 mod common;
@@ -33,8 +35,8 @@ fn ctx(note: f32, velocity: f32, set: &[(&str, f32)]) -> VoiceCtx {
     VoiceCtx { note, key: note.round().clamp(0.0, 127.0) as u8, velocity, played_velocity: velocity, clock: 0, mod_wheel: 0.0, pressure: 0.0, brightness: 0.0, macros: macros(set), sample_rate: SR, sustain: false, soft }
 }
 
-/// One voice of a fresh engine, in calls of `call` samples: the left channel, and the
-/// engine (for its test hooks).
+/// One voice of a fresh engine, in calls of `call` samples, before the body: the bridge
+/// force (both zones summed), and the engine (for its test hooks).
 fn run_calls(set: &[(&str, f32)], note: f32, velocity: f32, seconds: f32, call: usize) -> (Vec<f32>, Ivory) {
     let mut e = Ivory::default();
     e.reset(SR, 256);
@@ -45,7 +47,7 @@ fn run_calls(set: &[(&str, f32)], note: f32, velocity: f32, seconds: f32, call: 
     let (mut x, mut y) = (vec![0.0f32; call], vec![0.0f32; call]);
     while l.len() < total {
         e.render(0, &c, &mut x, &mut y);
-        l.extend_from_slice(&x);
+        l.extend(x.iter().zip(&y).map(|(a, b)| a + b));
     }
     l.truncate(total);
     (l, e)
@@ -53,6 +55,20 @@ fn run_calls(set: &[(&str, f32)], note: f32, velocity: f32, seconds: f32, call: 
 
 fn run(set: &[(&str, f32)], note: f32, velocity: f32, seconds: f32) -> Vec<f32> {
     run_calls(set, note, velocity, seconds, 32).0
+}
+
+/// One voice through the strings and then the body: the mics' left and right.
+fn run_body(set: &[(&str, f32)], note: f32, velocity: f32, seconds: f32) -> (Vec<f32>, Vec<f32>) {
+    let mut e = Ivory::default();
+    e.reset(SR, 256);
+    let c = ctx(note, velocity, set);
+    e.start(0, &c);
+    let (mut l, mut r) = (vec![0.0f32; secs(seconds)], vec![0.0f32; secs(seconds)]);
+    for (a, b) in l.chunks_mut(32).zip(r.chunks_mut(32)) {
+        e.render(0, &c, a, b);
+    }
+    e.body_run(&c.macros, &mut l, &mut r);
+    (l, r)
 }
 
 /// The frequency of the strongest component within 3 % of `hz`, interpolated between
@@ -89,7 +105,7 @@ fn run_released(set: &[(&str, f32)], note: f32, velocity: f32, hold: f32, second
             e.release(0);
         }
         e.render(0, &c, &mut x, &mut y);
-        l.extend_from_slice(&x);
+        l.extend(x.iter().zip(&y).map(|(a, b)| a + b));
     }
     (l, e)
 }
@@ -251,7 +267,7 @@ fn a_reused_voice_sounds_like_a_fresh_one() {
     let mut again = Vec::new();
     while again.len() < secs(0.5) {
         e.render(0, &new, &mut x, &mut y);
-        again.extend_from_slice(&x);
+        again.extend(x.iter().zip(&y).map(|(a, b)| a + b));
     }
     let fresh = run(&[], 72.0, 0.7, 0.5);
     assert_eq!(again[..fresh.len()], fresh[..]);
@@ -262,7 +278,7 @@ fn the_part_leaves_loudness_to_the_engine() {
     let st = s(&[]);
     let loud = peak(&play(&st, &[on(0, 60, 1.0)], 0.3));
     let soft = peak(&play(&st, &[on(0, 60, 0.3)], 0.3));
-    let own = db(peak(&run(&[], 60.0, 1.0, 0.3)) / peak(&run(&[], 60.0, 0.3, 0.3)));
+    let own = db(peak(&run_body(&[], 60.0, 1.0, 0.3).0) / peak(&run_body(&[], 60.0, 0.3, 0.3).0));
     assert!((db(loud / soft) - own).abs() < 0.5, "part {:.1} dB, engine {own:.1} dB", db(loud / soft));
 }
 
@@ -363,4 +379,112 @@ fn every_key_stays_bounded_at_the_widest_unison() {
         let x = run(&[("unison", 3.0)], key as f32, 1.0, 0.5);
         assert!(x.iter().all(|v| v.is_finite()) && peak(&x) < 1.0, "key {key}: {:.2}", peak(&x));
     }
+}
+
+/// The frequency of the strongest bin between `lo` and `hi` Hz.
+fn peak_in(x: &[f32], lo: f32, hi: f32) -> f32 {
+    let (s, n) = spectrum(x);
+    let bin = |hz: f32| (hz * n as f32 / SR) as usize;
+    let k = (bin(lo)..=bin(hi)).max_by(|&a, &b| s[a].total_cmp(&s[b])).unwrap();
+    k as f32 * SR / n as f32
+}
+
+/// The body alone, answering a force impulse at the bass bridge: left and right.
+fn body_impulse(set: &[(&str, f32)], seconds: f32) -> (Vec<f32>, Vec<f32>) {
+    let mut e = Ivory::default();
+    e.reset(SR, 256);
+    let (mut l, mut r) = (vec![0.0f32; secs(seconds)], vec![0.0f32; secs(seconds)]);
+    l[0] = 1.0;
+    e.body_run(&macros(set), &mut l, &mut r);
+    (l, r)
+}
+
+#[test]
+fn the_body_rings_at_its_modes() {
+    let mut e = Ivory::default();
+    e.reset(SR, 256);
+    for model in [0.0f32, 2.0] {
+        let modes = e.body_modes(model as usize).to_vec();
+        assert!(modes.len() > 25, "{} modes", modes.len());
+        let (l, _) = body_impulse(&[("model", model), ("body", 1.0)], 2.0);
+        // after the direct click, the lowest band rings at one of the board's modes
+        let hz = peak_in(&l[secs(0.05)..], 30.0, 200.0);
+        let near = modes.iter().map(|m| (hz / m).ln().abs()).fold(f32::MAX, f32::min);
+        assert!(near < 0.02, "piano {model}: rings at {hz:.1} Hz, the modes are {:?}", &modes[..6]);
+    }
+}
+
+#[test]
+fn each_mic_hears_the_bass_and_the_treble_on_its_own_sides() {
+    let side = |mic: f32, keys: &[f32]| {
+        let mut sum = 0.0;
+        for &key in keys {
+            let (l, r) = run_body(&[("mic", mic)], key, 0.8, 0.5);
+            sum += db(rms(&l) / rms(&r));
+        }
+        sum / keys.len() as f32
+    };
+    let (bass, treble) = ([21.0, 26.0, 31.0, 36.0], [96.0, 100.0, 104.0, 108.0]);
+    for mic in [0.0, 1.0] {
+        assert!(side(mic, &bass) > 3.0 && side(mic, &treble) < -3.0, "mic {mic}: bass {:.1} dB, treble {:.1} dB", side(mic, &bass), side(mic, &treble));
+    }
+    // the audience sees the piano from the other side
+    assert!(side(2.0, &bass) < -1.0 && side(2.0, &treble) > 1.0, "audience: bass {:.1} dB, treble {:.1} dB", side(2.0, &bass), side(2.0, &treble));
+}
+
+#[test]
+fn the_soundboard_lengthens_the_ring() {
+    let tail = |sb: f32| {
+        let (l, r) = body_impulse(&[("body", sb)], 1.0);
+        rms(&l[secs(0.2)..secs(0.6)]) + rms(&r[secs(0.2)..secs(0.6)])
+    };
+    assert!(db(tail(1.0) / tail(0.0)) > 10.0, "{:.1} dB", db(tail(1.0) / tail(0.0)));
+}
+
+#[test]
+fn the_open_lid_is_brighter_and_louder() {
+    let (f0, key) = (note_hz(48.0), KeyModel::new(0, 48.0));
+    let set = |lid: f32| [("lid", lid), ("stretch", 0.0), ("unison", 0.0)];
+    let (closed, _) = run_body(&set(0.0), 48.0, 0.8, 0.5);
+    let (open, _) = run_body(&set(2.0), 48.0, 0.8, 0.5);
+    let high = |x: &[f32]| db(partial(x, f0 * key.ratio(20)) / partial(x, f0));
+    assert!(high(&open) > high(&closed) + 5.0, "partial 20: closed {:.1}, open {:.1} dB", high(&closed), high(&open));
+    assert!(peak(&open) > peak(&closed));
+}
+
+#[test]
+fn every_key_peaks_near_minus_6_dbfs_through_the_body() {
+    for key in (21..=108).step_by(7) {
+        let (l, r) = run_body(&[], key as f32, 1.0, 0.5);
+        let p = db(peak(&l).max(peak(&r)));
+        assert!((-11.0..=-2.0).contains(&p), "key {key}: {p:.1} dBFS");
+    }
+}
+
+#[test]
+fn the_body_adds_no_delay() {
+    let x = play(&s(&[]), &[on(0, 60, 1.0)], 0.01);
+    assert!(x[0] != 0.0);
+}
+
+#[test]
+fn the_body_rings_on_after_the_voices_then_stops() {
+    let mut st = s(&[("body", 1.0)]);
+    st.parts[0].amp.release = 0.005;
+    let x = play(&st, &[on(0, 40, 1.0), off(secs(0.2) as u32, 40)], 8.0);
+    // the voice is gone 5 ms after the key; the board still rings
+    let after = rms(&x[secs(0.25)..secs(0.3)]);
+    assert!(db(after) > -90.0, "{:.1} dB", db(after));
+    // and then the part stops calling it: exact silence
+    assert!(x[secs(7.0)..].iter().all(|&v| v == 0.0));
+}
+
+#[test]
+fn changing_the_mic_does_not_click() {
+    let mut synth = Synth::new(SR, BLOCK);
+    let a = render(&mut synth, &s(&[("mic", 0.0)]), &[on(0, 50, 1.0)], 0.5);
+    let b = render(&mut synth, &s(&[("mic", 1.0)]), &[], 0.1);
+    let tail = &a[a.len() - 64..];
+    let jump = (b[0] - tail[63]).abs();
+    assert!(jump < 4.0 * max_step(tail) + 1e-3, "jump {jump:.4}, steps {:.4}", max_step(tail));
 }

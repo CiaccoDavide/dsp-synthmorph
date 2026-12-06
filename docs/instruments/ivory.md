@@ -55,10 +55,11 @@ hammer (nonlinear felt, mass) ⇄ string 1..3 (modes) → bridge (coupled) → b
 - **The voice's output** is the bridge force, not "sound", written to the part's bus. It goes left or right by where it lands on the bridge: the bass bridge to L, the treble to R, crossfaded across the break. The shared stage turns it into sound.
 
 ### The shared stage: the piano body (one per part)
-A new hook, `Instrument::post(&mut self, l, r)`, runs on the part's summed voice bus before its Level and Pan (see the plan). The soundboard is linear, so applying it once to the sum is the same as once per voice, at 1/32 of the cost.
+A new hook, `Instrument::post(&mut self, macros, l, r)` (D94), runs on the part's summed voice bus before its Level and Pan, in `engines/ivory_body.rs`. The soundboard is linear, so applying it once to the sum is the same as once per voice, at 1/32 of the cost.
 - **Soundboard:**
-  - **Low modes:** about 200 modes below about 1.5 kHz, with frequencies, dampings and shapes from a plate model of the board for each model (const-generated, seeded). Each mode has a gain per bridge zone (bass and treble), so a bass note and a treble note excite the body differently.
-  - **High band:** above about 1.5 kHz the body is dense: an 8-line feedback delay network with a body EQ, so no FFT runs on the audio thread (D37 holds).
+  - **Low modes:** the modes of an orthotropic plate below 1.5 kHz for each model (built in `reset`): about 45 on the concert grand, whose first mode is at 48 Hz, a mode every 30 Hz as on measured boards (a plate's mode density is set by its size and first mode). Each decays at `π η f`, and each has a gain at each bridge (bass and treble), so a bass note and a treble note excite the body differently. The board rings once per bridge, so each mic channel can hear more of its own side.
+  - **High band:** above about 1.2 kHz the body is dense: an 8-line feedback delay network (3–13 ms lines, a Hadamard mix), each bridge feeding the lines on its side, so no FFT runs on the audio thread (D37 holds).
+  - **Direct:** the bridge force itself, high-passed at 45 Hz (a board radiates little below its first mode), mixed by mic.
 - **Sympathetic strings:**
   - **The bank:** one resonator set per key, 8 partials each, at that key's own stretched and inharmonic partials: 88 × 8 two-poles. They are driven by the bridge force, and their output goes back to the soundboard.
   - **Which keys are open:** a key's set is undamped while:
@@ -122,7 +123,7 @@ A new hook, `Instrument::post(&mut self, l, r)`, runs on the part's summed voice
 - **Polyphony:** 32 voices with the pedal down is the real case.
 - **Budget:** 32 voices plus the body under 20 % of one M2 core at 48 kHz.
   - **Voice:** 3 strings × up to 96 modes (fewer up the keyboard: a mode is a complex multiply) plus 4 longitudinal resonators.
-  - **Body:** 200 modes × 2 mics, plus the FDN, plus the open sympathetic resonators (up to 704 two-poles with the pedal down): 3–5 k operations a sample.
+  - **Body:** about 45 modes × 2 bridges × 2 mic channels, plus the FDN, plus the open sympathetic resonators (up to 704 two-poles with the pedal down): 3–5 k operations a sample.
 - **Fallback:** the sympathetic bank renders in 16-sample pieces of the bridge force when it is over budget.
 
 ## Presets to ship (6)
@@ -162,7 +163,10 @@ A new hook, `Instrument::post(&mut self, l, r)`, runs on the part's summed voice
 - **Soundboard and mics:**
   - the body's low modes appear in the response to a bridge impulse (a test hook);
   - note 30 pans left and note 100 right on Player, and reversed on Audience;
-  - Soundboard 0 against 1 changes the 100–600 Hz energy by at least 6 dB.
+  - Soundboard 1 against 0 raises the body's ring 0.2–0.6 s after an impulse by at least 10 dB;
+  - the open lid lifts partial 20 at least 5 dB over the closed one;
+  - every key peaks between −11 and −2 dBFS through the body at full velocity;
+  - the body rings on after the voices end, then the part stops calling it (exact silence).
 - **Mechanics:** Mechanics 0 against 1 on a pp note: the keybed thump adds a low burst at the note's onset.
 - **Determinism and blocks:**
   - render-call independence (1-, 7- and 32-sample calls give the same output ±1e-5);

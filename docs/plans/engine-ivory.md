@@ -18,17 +18,13 @@ It is several times the size of any engine so far, so it is built in **six miles
 - **Cost:** once the hammer has gone, the top modes are dropped as they fall under −160 dB at the output. 16 voices of keys 36–81 take about 15 % of one core. The hammer strikes all of them, or one fewer under the soft pedal.
 - **Tests:** the strings per key and the soft pedal's missed string; the double decay emerges at Unison 1 and in-tune unisons fall at one rate; a wider Unison leaves a louder aftersound; a single-string key ignores Unison; una corda is softer and darker; every key stays bounded at Unison 3. Pitch, partial and T60 tests read in-tune unisons (Unison 0), since mistuned strings beat.
 
-## Milestone 3: the body (`post`) and the mics
-- **New hook:** `Instrument::post(&mut self, l: &mut [f32], r: &mut [f32])`, with an empty default.
-  - **Where it runs:** `Part::render_chunk` calls it on the part's bus after the voices are summed and before Level and Pan. While the engine is switching, it runs on the outgoing engine's own bus, so the crossfade stays clean.
-  - **Records:** D-entry; the BLUEPRINT's Instrument section; `no_alloc` calls it.
-- **The body:** about 200 plate modes per model (generated once, a `static OnceLock`, D36), with a gain per bridge zone and per mic. Above about 1.5 kHz, an 8-line FDN with a body EQ. Plus the mics (Player, Close, Audience), the lid (shelf and reflections) and the Soundboard macro.
-- **Voices** write the bridge force by zone: L is the bass bridge, R the treble.
-- **Tests:**
-  - a bridge-impulse test hook shows the modes;
-  - the mic stereo is mirrored on Audience;
-  - the Soundboard energy change;
-  - the body adds no latency (the first sample).
+## Milestone 3: the body (`post`) and the mics (done)
+- **New hooks (D94):** `has_post`, `post(&mut self, macros, l, r)` and `post_ringing`, all with defaults that change nothing.
+  - **Where it runs:** `Part::render_chunk` sums the voices of the engine with a shared stage into a bus of their own (after the amp envelope and voice gain), calls `post` on it, and adds it to the part's bus before Level and Pan. Other engines' voices (a switch in progress) stay on the plain bus. The part keeps calling `post` on silence while it says it rings, then stops.
+  - **Records:** D94; the BLUEPRINT's Instrument section; `no_alloc` reaches it through `EngineKind::ALL`.
+- **The body** (`engines/ivory_body.rs`): the plate's modes below 1.5 kHz per model (built in `reset`, about 45 on the concert grand), once per bridge; an 8-line FDN above 1.2 kHz; a high-passed direct path; the mics (Player, Close, Audience) as board points plus a direct mix; the lid (a high shelf, a level and a reflection off the lid); the Soundboard macro (the body's share and its ring).
+- **Voices** write the bridge force by zone: L is the bass bridge (keys up to 28), R the treble (all of it from key 88), shared linearly between.
+- **Tests:** the body rings at its modes after an impulse; each mic hears the bass and treble on its own sides (Audience mirrored); Soundboard lengthens the ring; the open lid is brighter and louder; every key peaks near −6 dBFS through the body; no delay; it rings on after the voices, then stops; a mic change doesn't click.
 
 ## Milestone 4: dampers, the pedal and resonance
 - **New hooks:**

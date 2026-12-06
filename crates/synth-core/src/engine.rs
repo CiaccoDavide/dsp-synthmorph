@@ -195,6 +195,24 @@ pub trait Instrument: Send {
     fn velocity_is_loudness(&self) -> bool {
         true
     }
+
+    /// Whether this engine runs a shared stage on its voices' sum (D94). An engine that
+    /// says yes has its voices summed into a bus of their own, after the amp envelope
+    /// and the voice gain, which `post` then processes in place before the part's Level
+    /// and Pan: a piano's soundboard, which all its strings share.
+    fn has_post(&self) -> bool {
+        false
+    }
+
+    /// The shared stage (see `has_post`), on one chunk of the voices' sum. `macros` are
+    /// the part's macro settings, unmodulated. Audio thread: no allocation.
+    fn post(&mut self, _macros: &[f32; MACROS], _l: &mut [f32], _r: &mut [f32]) {}
+
+    /// Whether the shared stage still rings with no voice sounding: the part keeps
+    /// calling `post` (on silence) until it says no.
+    fn post_ringing(&self) -> bool {
+        false
+    }
 }
 
 #[cfg(test)]

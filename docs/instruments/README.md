@@ -63,7 +63,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Just | `just` | new: adaptive just intonation | `just.md` | `docs/plans/engine-just.md` | done, `engines/just.rs` |
 | Cicada | `cicada` | new: insect song | `cicada.md` | `docs/plans/engine-cicada.md` | done, `engines/cicada.rs` |
 | Corona | `corona` | classic: multi-oscillator drone machine | `corona.md` | `docs/plans/engine-corona.md` | done, `engines/corona.rs` |
-| Ivory | `ivory` | classic: physically modelled acoustic piano | `ivory.md` | `docs/plans/engine-ivory.md` | building: milestones 1–2 of 6 (hidden, D93), `engines/ivory.rs` |
+| Ivory | `ivory` | classic: physically modelled acoustic piano | `ivory.md` | `docs/plans/engine-ivory.md` | building: milestones 1–3 of 6 (hidden, D93), `engines/ivory.rs` |
 
 Add a row for each new spec. The "classic" engines follow well-known synthesis designs, and their specs name the instruments they're in the spirit of. Their names, presets and UI are Synthmorph's own.
 

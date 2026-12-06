@@ -1,5 +1,6 @@
 //! "Ivory": a physically modelled acoustic piano (D93). Built in milestones: so far
-//! the strings and the hammer (1) and the unisons coupled at the bridge (2).
+//! the strings and the hammer (1), the unisons coupled at the bridge (2) and the body
+//! (3: `ivory_body.rs`, run once per part through `post`, D94).
 //!
 //! **The string is modal.** Each partial n is a damped resonator at the stiff string's
 //! frequency `n f0 sqrt((1 + B n²) / (1 + B))` (so partial 1 is the note), decaying at
@@ -32,7 +33,8 @@
 //! 1952; Bank et al. 2010), for a concert grand; the parlour grand and the upright
 //! scale them (shorter, stiffer strings that ring less).
 
-use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx};
+use crate::engine::{EngineInfo, Instrument, MacroScale, MacroSpec, VoiceCtx, MACROS};
+use crate::engines::ivory_body::Body;
 use crate::note_hz;
 use crate::voice::SLOTS;
 use std::f32::consts::PI;
@@ -49,6 +51,9 @@ const MAX_NYQUIST: f32 = 0.42;
 /// Macro slots, in `INFO.macros` order (stored by hosts: append only).
 mod m {
     pub const MODEL: usize = 0;
+    pub const MIC: usize = 1;
+    pub const LID: usize = 2;
+    pub const BODY: usize = 10;
     pub const HAMMER: usize = 3;
     pub const DYNAMICS: usize = 4;
     pub const STRETCH: usize = 6;
@@ -498,11 +503,12 @@ pub struct Ivory {
     sample_rate: f32,
     voices: Vec<Voice>,
     stretch: [[f32; 128]; 3],
+    body: Body,
 }
 
 impl Default for Ivory {
     fn default() -> Self {
-        Self { sample_rate: 48_000.0, voices: Vec::new(), stretch: [[0.0; 128]; 3] }
+        Self { sample_rate: 48_000.0, voices: Vec::new(), stretch: [[0.0; 128]; 3], body: Body::default() }
     }
 }
 
@@ -520,6 +526,18 @@ impl Ivory {
         (v.strings, v.struck)
     }
 
+    /// For tests: the body's modes (Hz) on piano `model`.
+    pub fn body_modes(&self, model: usize) -> &[f32] {
+        self.body.mode_hz(model)
+    }
+
+    /// For tests: run the body alone on `l` and `r` (the bass and treble bridge forces).
+    pub fn body_run(&mut self, macros: &[f32; MACROS], l: &mut [f32], r: &mut [f32]) {
+        for (a, b) in l.chunks_mut(32).zip(r.chunks_mut(32)) {
+            self.post(macros, a, b);
+        }
+    }
+
     /// For tests: the stretch of `key` (cents) on piano `model`.
     pub fn stretch_cents(&self, model: usize, key: u8) -> f32 {
         self.stretch[model.min(2)][key as usize]
@@ -535,10 +553,25 @@ impl Instrument for Ivory {
         self.sample_rate = sample_rate;
         self.voices = (0..SLOTS).map(|_| Voice::new()).collect();
         self.stretch = [stretch_table(0), stretch_table(1), stretch_table(2)];
+        self.body = Body::new(sample_rate);
     }
 
     fn velocity_is_loudness(&self) -> bool {
         false
+    }
+
+    fn has_post(&self) -> bool {
+        true
+    }
+
+    fn post(&mut self, macros: &[f32; MACROS], l: &mut [f32], r: &mut [f32]) {
+        let mac = |i: usize| INFO.macros[i].map(macros[i]);
+        let choice = |i: usize| mac(i).round().max(0.0) as usize;
+        self.body.process(choice(m::MODEL), choice(m::MIC), choice(m::LID), mac(m::BODY), l, r);
+    }
+
+    fn post_ringing(&self) -> bool {
+        self.body.ringing()
     }
 
     fn start(&mut self, voice: usize, ctx: &VoiceCtx) {
@@ -613,6 +646,9 @@ impl Instrument for Ivory {
         }
         let dt = 1.0 / sr;
         let n = v.modes;
+        // where the key's strings cross the board: the bass bridge up to key 28, then
+        // along the treble bridge, whose far end the top octaves share
+        let zone = ((ctx.key as f32 - 28.0) / 60.0).clamp(0.0, 1.0);
         let mut level = 0.0f32;
         for (a, b) in l.iter_mut().zip(r.iter_mut()) {
             let mut force = 0.0;
@@ -676,8 +712,9 @@ impl Instrument for Ivory {
             let out: f32 = lanes.iter().sum();
             let y = OUT * out;
             level = level.max(y.abs());
-            *a = y;
-            *b = y;
+            // the force reaches the board along the bridge: bass left, treble right
+            *a = y * (1.0 - zone);
+            *b = y * zone;
         }
         v.level = level;
         // once the hammer has gone, stop computing the top modes as they die out (the

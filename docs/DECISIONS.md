@@ -844,3 +844,17 @@ Short records of choices another agent might otherwise re-open. Newest last. For
   - **Partial 12 falls 1.5× faster than the fundamental** at key 45, not 2×: the bridge takes the same share from every partial.
   - **Voicing** steps at keys 29 and 48 where the strings per key change; the table has points on both sides.
 - **b3 in the bass** is raised from the first draft's values to between 9e-4 and 5.5e-4, so a bass note's partial 12 dies at least twice as fast as its fundamental; the draft's values left the bass partials ringing as long as the note.
+
+## D94. The shared stage after the voices: `post`, for Ivory's soundboard
+- **What:** three `Instrument` hooks with defaults that change nothing: `has_post()` (false), `post(macros, l, r)` (does nothing) and `post_ringing()` (false). Ivory is the only engine that uses them, for its soundboard, mics and lid (`engines/ivory_body.rs`), as the user asked: "modelled, in a shared stage".
+- **Why a shared stage:** a soundboard is linear and shared by every string, so running it once on the voices' sum is the same as once per voice, at a fraction of the cost.
+- **Where it runs:** `Part::render_chunk` sums the voices of the shared-stage engine into their own bus (after the amp envelope and the voice gain), calls `post` on it, and adds the result to the part's bus before Level and Pan.
+  - **Which engine:** the part's engine if it has a stage; else the first sounding voice's kind that has one; else the last one while it still rings. Voices of other kinds (an engine switch in progress) stay on the plain bus, so a switch never runs one engine's body on another's voices.
+  - **The tail:** while `post_ringing` says yes, the part keeps calling `post` on silence after the last voice ends; then it stops, and the output is exactly zero again. A part with no voices and no ringing stage does no work, as before.
+  - **`macros`** are the part's settings, unmodulated: the matrix modulates voices, and the body is not a voice.
+- **Ivory's body choices:**
+  - **Voices write the bridge force by zone:** left is the bass bridge (keys up to 28), right the treble (from key 88), shared linearly between. The raw engine's output, before the body, is that force; tests on the strings read both channels summed.
+  - **About 45 plate modes on the concert grand,** not the spec's 200: a plate's mode density is fixed by its size and first mode (Weyl), and a board whose first mode is at 48 Hz has a mode every 30 Hz up to 1.5 kHz, as measured boards do. The upright has about 31.
+  - **The board rings once per bridge.** A mode heard at one point varies with frequency, so a single board made some notes louder on the wrong side. Ringing it once for what each bridge put in lets each mic channel hear more of its own side's bridge, by the same weights as its direct mix. The FDN takes each bridge into the lines on its side for the same reason.
+  - **Mic stereo** is tested as an average over four bass and four treble keys: Player and Close hear the bass left and the treble right by more than 3 dB, Audience the other way round by more than 1 dB. A single key in the top octave can sit near the middle.
+  - **Cost:** the body adds about 1.5 % of one core per part (16 voices: about 16 %).
