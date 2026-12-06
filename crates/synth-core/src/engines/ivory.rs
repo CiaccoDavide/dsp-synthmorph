@@ -1,5 +1,5 @@
-//! "Ivory": a physically modelled acoustic piano (D93). Built in milestones; this one
-//! is the string and the hammer.
+//! "Ivory": a physically modelled acoustic piano (D93). Built in milestones: so far
+//! the strings and the hammer (1) and the unisons coupled at the bridge (2).
 //!
 //! **The string is modal.** Each partial n is a damped resonator at the stiff string's
 //! frequency `n f0 sqrt((1 + B n²) / (1 + B))` (so partial 1 is the note), decaying at
@@ -16,7 +16,15 @@
 //! So everything about the strike (its contact time, its brightness growing with
 //! speed, the thump of the pulse) comes out of the physics, not from an envelope.
 //!
-//! **The output** is the force the string puts on the bridge, `T Σ (nπ/L)(−1)ⁿ qn`.
+//! **The unisons.** A key has one, two or three strings, each mistuned by a seeded
+//! amount scaled by Unison. The bridge takes a share of every partial's loss, but only
+//! from the strings' common motion: mode by mode, it removes part of their mean each
+//! sample. Strings in tune move as one and die at one, faster rate; mistuned, they
+//! drift apart into motion the bridge can't take, and the note falls fast and then
+//! rings on (Weinreich's double decay and aftersound), with beating. The soft pedal
+//! makes the hammer miss one string and strike with softer felt.
+//!
+//! **The output** is the force the strings put on the bridge, `T Σ (nπ/L)(−1)ⁿ qn`.
 //!
 //! **The tables** (string length, tension, inharmonicity B, the fundamental's T60, the
 //! loss b3, strike point, hammer mass and felt) are smooth curves through values from
@@ -46,6 +54,7 @@ mod m {
     pub const STRETCH: usize = 6;
     pub const DECAY: usize = 7;
     pub const DAMPER: usize = 8;
+    pub const UNISON: usize = 5;
 }
 
 pub static INFO: EngineInfo = EngineInfo {
@@ -106,8 +115,9 @@ mod concert {
     pub const STIFF: &[(f32, f32)] = &[(21.0, 2.0e8), (36.0, 4.0e8), (60.0, 4.5e9), (96.0, 1.0e11), (108.0, 3.0e11)];
     pub const EXPONENT: &[(f32, f32)] = &[(21.0, 2.2), (36.0, 2.3), (60.0, 2.5), (96.0, 3.0), (108.0, 3.2)];
     /// The voicer's gain on each key, so a full-speed blow peaks near −6 dBFS along
-    /// the keyboard (measured on the concert model, Hammer and Dynamics at default).
-    pub const VOICE: &[(f32, f32)] = &[(21.0, 0.181), (27.0, 0.202), (33.0, 0.263), (36.0, 0.322), (45.0, 0.369), (48.0, 0.403), (60.0, 0.413), (72.0, 0.406), (84.0, 0.425), (96.0, 0.42), (105.0, 0.42), (108.0, 0.9)];
+    /// the keyboard (measured on the concert model with its unisons, every macro at
+    /// its default; it steps where the strings per key change, at 29 and 48).
+    pub const VOICE: &[(f32, f32)] = &[(21.0, 0.183), (24.0, 0.187), (28.0, 0.205), (29.0, 0.167), (33.0, 0.188), (36.0, 0.206), (45.0, 0.221), (47.0, 0.222), (48.0, 0.181), (51.0, 0.192), (60.0, 0.185), (78.0, 0.186), (84.0, 0.21), (90.0, 0.228), (96.0, 0.257), (99.0, 0.313), (102.0, 0.313), (105.0, 0.35), (108.0, 0.739)];
 }
 
 /// One key's string and hammer, for one piano model.
@@ -212,30 +222,88 @@ const FELT_LOSS: f32 = 0.2;
 /// The output's scale.
 const OUT: f32 = 0.06;
 
-/// A voice: one string's modes, the hammer, and the damper.
+/// The share of the fundamental's loss that goes into the bridge: the strings of a
+/// key moving together lose it `strings` times over, against each other not at all.
+pub const BRIDGE_LOSS: f32 = 0.6;
+/// The unisons' spread at Unison 1 (cents, the farthest string from the mean).
+const UNISON_CENTS: f32 = 0.6;
+/// How much softer the felt is where the shifted hammer meets the strings (una corda).
+const SOFT_FELT: f32 = 0.7;
+
+/// Strings per key on a concert grand: one in the lowest bass, then two, then three.
+pub fn strings_for(key: f32) -> usize {
+    if key < 29.0 {
+        1
+    } else if key < 48.0 {
+        2
+    } else {
+        3
+    }
+}
+
+/// A seeded number in −1..1 for `key`'s string `s` on piano `model`.
+fn unit(model: usize, key: u8, s: usize) -> f32 {
+    let mut x = (model as u64) << 32 | (key as u64) << 8 | s as u64;
+    x = x.wrapping_add(0x9e37_79b9_7f4a_7c15);
+    x = (x ^ (x >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
+    x = (x ^ (x >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
+    x ^= x >> 31;
+    (x >> 40) as f32 / (1u64 << 23) as f32 - 1.0
+}
+
+/// Each string's mistuning (cents) for `key` at Unison `unison`: seeded, with the mean
+/// taken out so the note stays in tune, the farthest at `UNISON_CENTS × unison`.
+fn unison_cents(model: usize, key: u8, strings: usize, unison: f32) -> [f32; 3] {
+    let mut c = [0.0f32; 3];
+    if strings < 2 {
+        return c;
+    }
+    for (s, v) in c.iter_mut().enumerate().take(strings) {
+        // never two strings in the same place: an even spread, jittered
+        *v = s as f32 - 0.5 * (strings - 1) as f32 + 0.35 * unit(model, key, s);
+    }
+    let mean = c[..strings].iter().sum::<f32>() / strings as f32;
+    let far = c[..strings].iter().fold(0.0f32, |m, v| m.max((v - mean).abs()));
+    for v in c[..strings].iter_mut() {
+        *v = (*v - mean) / far * UNISON_CENTS * unison;
+    }
+    c
+}
+
+/// A voice: the key's strings as modes, the hammer, and the damper. Each string's
+/// state sits at `s × MAX_MODES` in the per-string arrays.
 #[derive(Clone, Debug)]
 struct Voice {
     modes: usize,
-    /// Complex mode state (displacement is `zi`), and the per-sample rotation as
-    /// `r cos`, `r sin`, with `cos`, `sin`, `r` kept to rescale on a damper change.
+    strings: usize,
+    /// Strings the hammer meets: all, or one fewer under the soft pedal.
+    struck: usize,
+    /// Complex mode state per string (displacement is `zi`), and the per-sample
+    /// rotation as `r cos`, `r sin`; `cos`, `sin` per string, kept to rescale on a
+    /// damper change.
     zr: Vec<f32>,
     zi: Vec<f32>,
     cr: Vec<f32>,
     ci: Vec<f32>,
     cos: Vec<f32>,
     sin: Vec<f32>,
+    /// Each mode's own loss (the string's, without the bridge's share when coupled),
+    /// and how much of the strings' common motion the bridge takes each sample.
     sigma: Vec<f32>,
+    couple: Vec<f32>,
     /// The force's push on each mode, its shape at the strike point, and its pull on
     /// the bridge (scaled to the output).
     gain: Vec<f32>,
     phi: Vec<f32>,
     bridge: Vec<f32>,
-    /// The string's give under the hammer (m/N), see `rotate`.
+    /// The struck strings' give under the hammer (m/N), see `rotate`.
     give: f32,
-    /// The note the modes are tuned for, and the sample period.
+    /// The note the modes are tuned for, Unison, and the sample period.
     note: f32,
+    unison: f32,
     dt: f32,
     key: KeyModel,
+    key_number: u8,
     model: usize,
     decay: f32,
     /// Hammer: position, speed (m, m/s), mass, felt, and whether it still flies.
@@ -262,22 +330,28 @@ struct Voice {
 impl Voice {
     fn new() -> Self {
         let v = || vec![0.0f32; MAX_MODES];
+        let s = || vec![0.0f32; 3 * MAX_MODES];
         Self {
             modes: 0,
-            zr: v(),
-            zi: v(),
-            cr: v(),
-            ci: v(),
-            cos: v(),
-            sin: v(),
+            strings: 1,
+            struck: 1,
+            zr: s(),
+            zi: s(),
+            cr: s(),
+            ci: s(),
+            cos: s(),
+            sin: s(),
             sigma: v(),
+            couple: v(),
             gain: v(),
             phi: v(),
             bridge: v(),
             give: 0.0,
             note: f32::NAN,
+            unison: f32::NAN,
             dt: 1.0 / 48_000.0,
             key: KeyModel::default(),
+            key_number: 60,
             model: 0,
             decay: 1.0,
             yh: 0.0,
@@ -297,9 +371,11 @@ impl Voice {
         }
     }
 
-    /// Tune the modes for `note` (with stretch already in it), keeping their state.
-    fn tune(&mut self, note: f32, sr: f32) {
+    /// Tune the modes for `note` (with stretch already in it) and Unison, keeping
+    /// their state.
+    fn tune(&mut self, note: f32, unison: f32, sr: f32) {
         self.note = note;
+        self.unison = unison;
         let f0 = note_hz(note);
         let top = MAX_HZ.min(MAX_NYQUIST * sr);
         let key = &self.key;
@@ -307,18 +383,28 @@ impl Voice {
         let modal_mass = 0.5 * rho * key.length;
         let dt = 1.0 / sr;
         self.dt = dt;
+        let strings = self.strings;
+        let detune = unison_cents(self.model, self.key_number, strings, unison).map(|c| (c / 1200.0).exp2());
+        // the bridge's share of the loss, the same for every partial (it is the flat
+        // part, b1), taken by the strings' common motion
+        let bridge_loss = if strings > 1 { BRIDGE_LOSS * key.sigma(1, self.decay) } else { 0.0 };
+        let couple = 1.0 - (-(strings as f32) * bridge_loss * dt).exp();
         let mut count = 0;
         for n in 1..=MAX_MODES {
-            let f = f0 * key.ratio(n);
+            let f = f0 * key.ratio(n) * detune[..strings].iter().fold(1.0f32, |m, &d| m.max(d));
             if f >= top {
                 break;
             }
             let i = n - 1;
+            let f = f0 * key.ratio(n);
             let w = 2.0 * PI * f;
-            let (s, c) = (w * dt).sin_cos();
-            self.cos[i] = c;
-            self.sin[i] = s;
-            self.sigma[i] = key.sigma(n, self.decay);
+            for (s, d) in detune.iter().enumerate().take(strings) {
+                let (sn, cs) = (w * d * dt).sin_cos();
+                self.cos[s * MAX_MODES + i] = cs;
+                self.sin[s * MAX_MODES + i] = sn;
+            }
+            self.sigma[i] = key.sigma(n, self.decay) - bridge_loss;
+            self.couple[i] = couple;
             let phi = (n as f32 * PI * key.strike).sin();
             self.phi[i] = phi;
             // an impulse of force F dt starts the mode at amplitude phi F dt / (m w)
@@ -327,28 +413,57 @@ impl Voice {
             self.bridge[i] = sign * key.voice * key.tension * n as f32 * PI / key.length;
             count = n;
         }
-        for i in count..self.modes {
-            self.zr[i] = 0.0;
-            self.zi[i] = 0.0;
+        for s in 0..3 {
+            for i in count..MAX_MODES {
+                self.zr[s * MAX_MODES + i] = 0.0;
+                self.zi[s * MAX_MODES + i] = 0.0;
+            }
         }
         self.modes = count;
         self.rotate();
     }
 
     /// The per-sample rotations from the frequencies, decays and the damper, and the
-    /// string's give under the hammer: how far a force F applied this sample moves the
-    /// strike point by the sample's end (`F × give`).
+    /// struck strings' give under the hammer: how far a force F, shared among them,
+    /// moves their mean strike point by the sample's end (`F × give`).
     fn rotate(&mut self) {
         let mut give = 0.0;
         for i in 0..self.modes {
             let r = (-(self.sigma[i] + self.damp * damper_weight(i)) * self.dt).exp();
-            self.cr[i] = r * self.cos[i];
-            self.ci[i] = r * self.sin[i];
-            give += self.phi[i] * self.gain[i] * self.ci[i];
+            for s in 0..self.strings {
+                let j = s * MAX_MODES + i;
+                self.cr[j] = r * self.cos[j];
+                self.ci[j] = r * self.sin[j];
+                if s < self.struck {
+                    give += self.phi[i] * self.gain[i] * self.ci[j];
+                }
+            }
         }
-        self.give = give;
+        let k = self.struck as f32;
+        self.give = give / (k * k);
     }
+}
 
+/// The bridge takes `couple` of the strings' common motion from each of them, mode by
+/// mode: strings moving together lose energy into it, strings moving against each
+/// other don't (Weinreich). It only ever removes energy, so it is always stable.
+fn couple_strings(z: &mut [f32], couple: &[f32], strings: usize, n: usize) {
+    let (a, rest) = z.split_at_mut(MAX_MODES);
+    let (b, c) = rest.split_at_mut(MAX_MODES);
+    if strings == 2 {
+        for ((a, b), k) in a[..n].iter_mut().zip(&mut b[..n]).zip(&couple[..n]) {
+            let m = 0.5 * (*a + *b) * k;
+            *a -= m;
+            *b -= m;
+        }
+    } else if strings == 3 {
+        for (((a, b), c), k) in a[..n].iter_mut().zip(&mut b[..n]).zip(&mut c[..n]).zip(&couple[..n]) {
+            let m = (*a + *b + *c) * (k / 3.0);
+            *a -= m;
+            *b -= m;
+            *c -= m;
+        }
+    }
 }
 
 /// The felt's force when the hammer would compress it by `ahead` with no force, a force
@@ -399,6 +514,12 @@ impl Ivory {
         (v.contacts, v.contact_len)
     }
 
+    /// For tests: how many strings `voice` has, and how many the hammer meets.
+    pub fn strings(&self, voice: usize) -> (usize, usize) {
+        let v = &self.voices[voice];
+        (v.strings, v.struck)
+    }
+
     /// For tests: the stretch of `key` (cents) on piano `model`.
     pub fn stretch_cents(&self, model: usize, key: u8) -> f32 {
         self.stretch[model.min(2)][key as usize]
@@ -429,16 +550,18 @@ impl Instrument for Ivory {
         let v = &mut self.voices[voice];
         v.model = model;
         v.key = key;
+        v.key_number = ctx.key;
         v.decay = mac(m::DECAY);
         v.damp = 0.0;
         v.damp_to = 0.0;
         v.released = false;
-        for i in 0..MAX_MODES {
-            v.zr[i] = 0.0;
-            v.zi[i] = 0.0;
-        }
+        v.zr.fill(0.0);
+        v.zi.fill(0.0);
         v.modes = 0;
-        v.tune(ctx.note + stretch / 100.0, sr);
+        v.strings = strings_for(ctx.key as f32);
+        // the soft pedal shifts the action: the hammer misses one string
+        v.struck = if ctx.soft && v.strings > 1 { v.strings - 1 } else { v.strings };
+        v.tune(ctx.note + stretch / 100.0, mac(m::UNISON), sr);
         // the hammer: its speed from velocity over the Dynamics range, its felt from
         // the table scaled by Hammer (softer felt is less stiff and less nonlinear)
         let hard = mac(m::HAMMER);
@@ -446,7 +569,8 @@ impl Instrument for Ivory {
         v.vh = low * (V_TOP / low).powf(ctx.velocity.clamp(0.0, 1.0));
         v.yh = 0.0;
         v.hmass = key.mass;
-        v.hk = key.stiff * (8.0f32).powf(hard - 0.5);
+        // and meets the strings with the felt's softer, less worn part
+        v.hk = key.stiff * (8.0f32).powf(hard - 0.5) * if ctx.soft { SOFT_FELT } else { 1.0 };
         v.hp = key.exponent + 0.4 * (hard - 0.5);
         v.flying = true;
         v.last_d = 0.0;
@@ -472,8 +596,9 @@ impl Instrument for Ivory {
         let stretch = self.stretch[self.voices[voice].model][ctx.key.min(127) as usize] * mac(m::STRETCH);
         let v = &mut self.voices[voice];
         let note = ctx.note + stretch / 100.0;
-        if (note - v.note).abs() > 1e-4 {
-            v.tune(note, sr);
+        let unison = mac(m::UNISON);
+        if (note - v.note).abs() > 1e-4 || (unison - v.unison).abs() > 1e-4 {
+            v.tune(note, unison, sr);
         }
         // the damper: a released key below the undamped top lands its damper
         if v.released && ctx.key < 89 {
@@ -496,7 +621,13 @@ impl Instrument for Ivory {
                 // end with no force, and how much a force F closes the gap by then: the
                 // string gives F × give, the hammer F dt² / m. Solving F = K d^p for the
                 // compression d at the end keeps the stiff felt stable at any speed.
-                let free: f32 = (0..n).map(|i| v.phi[i] * (v.zr[i] * v.ci[i] + v.zi[i] * v.cr[i])).sum();
+                let free = (0..v.struck)
+                    .map(|st| {
+                        let o = st * MAX_MODES;
+                        (0..n).map(|i| v.phi[i] * (v.zr[o + i] * v.ci[o + i] + v.zi[o + i] * v.cr[o + i])).sum::<f32>()
+                    })
+                    .sum::<f32>()
+                    / v.struck as f32;
                 let ahead = v.yh + v.vh * dt - free;
                 if ahead > 0.0 {
                     let c = v.give + dt * dt / v.hmass;
@@ -523,17 +654,25 @@ impl Instrument for Ivory {
                 v.yh += v.vh * dt - force * dt * dt / v.hmass;
                 v.vh -= force / v.hmass * dt;
             }
-            // the modes, in lanes of 8 so the loop vectorises (the sum's order is fixed)
+            // the modes, in lanes of 8 so the loop vectorises (the sum's order is fixed);
+            // the struck strings share the force
             let mut lanes = [0.0f32; 8];
-            let (zr, zi) = (&mut v.zr[..n], &mut v.zi[..n]);
-            let (cr, ci, gain, bridge) = (&v.cr[..n], &v.ci[..n], &v.gain[..n], &v.bridge[..n]);
-            for (j, (((((zr, zi), cr), ci), gain), bridge)) in zr.iter_mut().zip(zi.iter_mut()).zip(cr).zip(ci).zip(gain).zip(bridge).enumerate() {
-                let a = *zr + gain * force;
-                let b = *zi;
-                *zr = a * cr - b * ci;
-                *zi = a * ci + b * cr;
-                lanes[j & 7] += *zi * bridge;
+            let each = force / v.struck as f32;
+            for st in 0..v.strings {
+                let push = if st < v.struck { each } else { 0.0 };
+                let o = st * MAX_MODES;
+                let (zr, zi) = (&mut v.zr[o..o + n], &mut v.zi[o..o + n]);
+                let (cr, ci, gain, bridge) = (&v.cr[o..o + n], &v.ci[o..o + n], &v.gain[..n], &v.bridge[..n]);
+                for (j, (((((zr, zi), cr), ci), gain), bridge)) in zr.iter_mut().zip(zi.iter_mut()).zip(cr).zip(ci).zip(gain).zip(bridge).enumerate() {
+                    let a = *zr + gain * push;
+                    let b = *zi;
+                    *zr = a * cr - b * ci;
+                    *zi = a * ci + b * cr;
+                    lanes[j & 7] += *zi * bridge;
+                }
             }
+            couple_strings(&mut v.zr, &v.couple, v.strings, n);
+            couple_strings(&mut v.zi, &v.couple, v.strings, n);
             let out: f32 = lanes.iter().sum();
             let y = OUT * out;
             level = level.max(y.abs());
@@ -541,13 +680,30 @@ impl Instrument for Ivory {
             *b = y;
         }
         v.level = level;
-        // flush tiny modes so a dying string never runs into denormals
-        for i in 0..n {
-            if v.zr[i].abs() < 1e-20 {
-                v.zr[i] = 0.0;
+        // once the hammer has gone, stop computing the top modes as they die out (the
+        // treble partials go within a second): a mode under −160 dB at the output on
+        // every string is dropped, and a retune brings it back at zero
+        if !v.flying {
+            while v.modes > 1 {
+                let i = v.modes - 1;
+                let quiet = (0..v.strings).all(|st| {
+                    let j = st * MAX_MODES + i;
+                    OUT * v.bridge[i].abs() * (v.zr[j].abs() + v.zi[j].abs()) < 1e-8
+                });
+                if !quiet {
+                    break;
+                }
+                for st in 0..v.strings {
+                    v.zr[st * MAX_MODES + i] = 0.0;
+                    v.zi[st * MAX_MODES + i] = 0.0;
+                }
+                v.modes = i;
             }
-            if v.zi[i].abs() < 1e-20 {
-                v.zi[i] = 0.0;
+        }
+        // flush tiny modes so a dying string never runs into denormals
+        for z in v.zr.iter_mut().chain(v.zi.iter_mut()) {
+            if z.abs() < 1e-20 {
+                *z = 0.0;
             }
         }
     }
@@ -564,6 +720,19 @@ mod tests {
             let want = k * (ahead - c * f).max(0.0).powf(p);
             assert!((f - want).abs() <= 1e-3 * want.max(1e-6), "{f} vs {want}");
         }
+    }
+
+    #[test]
+    fn unisons_are_centred_and_spread_by_unison() {
+        for key in [30u8, 50, 90] {
+            for strings in [2, 3] {
+                let c = unison_cents(0, key, strings, 2.0);
+                let mean: f32 = c[..strings].iter().sum::<f32>() / strings as f32;
+                let far = c[..strings].iter().fold(0.0f32, |m, v| m.max(v.abs()));
+                assert!(mean.abs() < 1e-5 && (far - 2.0 * UNISON_CENTS).abs() < 1e-5, "{c:?}");
+            }
+        }
+        assert_eq!(unison_cents(0, 60, 3, 0.0), [0.0; 3]);
     }
 
     #[test]

@@ -2,13 +2,15 @@
 //! stiff string puts them, and the stretch matches the tuner's curve; the felt hammer's
 //! contact shortens and its sound brightens as it strikes faster, over a wide dynamic
 //! range; each partial decays at its own rate and the fundamental rings for the
-//! table's T60; dampers stop the note except at the top; and the call size, a second
-//! render and the macros' extremes change nothing they shouldn't.
+//! table's T60; dampers stop the note except at the top; the unisons, coupled at the
+//! bridge, decay twice over when mistuned and once when in tune, and the soft pedal
+//! misses a string; and the call size, a second render and the macros' extremes
+//! change nothing they shouldn't.
 
 mod common;
 use common::*;
 use synth_core::engine::{Instrument, VoiceCtx, MACROS};
-use synth_core::engines::ivory::{Ivory, KeyModel, INFO};
+use synth_core::engines::ivory::{strings_for, Ivory, KeyModel, BRIDGE_LOSS, INFO};
 use synth_core::envelope::Adsr;
 use synth_core::{note_hz, EngineKind, Settings, Synth};
 
@@ -25,7 +27,10 @@ fn macros(set: &[(&str, f32)]) -> [f32; MACROS] {
 }
 
 fn ctx(note: f32, velocity: f32, set: &[(&str, f32)]) -> VoiceCtx {
-    VoiceCtx { note, key: note.round().clamp(0.0, 127.0) as u8, velocity, played_velocity: velocity, clock: 0, mod_wheel: 0.0, pressure: 0.0, brightness: 0.0, macros: macros(set), sample_rate: SR, sustain: false, soft: false }
+    let soft = set.iter().any(|&(id, v)| id == "soft" && v > 0.5);
+    let set: Vec<_> = set.iter().copied().filter(|&(id, _)| id != "soft").collect();
+    let set = &set[..];
+    VoiceCtx { note, key: note.round().clamp(0.0, 127.0) as u8, velocity, played_velocity: velocity, clock: 0, mod_wheel: 0.0, pressure: 0.0, brightness: 0.0, macros: macros(set), sample_rate: SR, sustain: false, soft }
 }
 
 /// One voice of a fresh engine, in calls of `call` samples: the left channel, and the
@@ -92,7 +97,7 @@ fn run_released(set: &[(&str, f32)], note: f32, velocity: f32, hold: f32, second
 #[test]
 fn every_a_plays_its_note_with_no_stretch() {
     for key in (21..=105).step_by(12) {
-        let x = run(&[("stretch", 0.0)], key as f32, 0.6, 5.5);
+        let x = run(&[("stretch", 0.0), ("unison", 0.0)], key as f32, 0.6, 5.5);
         let want = note_hz(key as f32);
         let got = peak_near(&x, want);
         assert!(cents(got, want).abs() < 1.0, "key {key}: {got:.3} Hz, {:.2} cents", cents(got, want));
@@ -101,7 +106,7 @@ fn every_a_plays_its_note_with_no_stretch() {
 
 #[test]
 fn the_partials_sit_where_a_stiff_string_puts_them() {
-    let x = run(&[("stretch", 0.0)], 33.0, 1.0, 3.0);
+    let x = run(&[("stretch", 0.0), ("unison", 0.0)], 33.0, 1.0, 3.0);
     let (f0, key) = (note_hz(33.0), KeyModel::new(0, 33.0));
     for n in 1..=30 {
         let want = f0 * key.ratio(n);
@@ -118,7 +123,7 @@ fn the_stretch_follows_the_tuners_curve() {
     e.reset(SR, 256);
     assert!(e.stretch_cents(0, 108) > 15.0 && e.stretch_cents(0, 21) < -10.0);
     for key in [21u8, 45, 93, 108] {
-        let x = run(&[], key as f32, 0.6, 5.5);
+        let x = run(&[("unison", 0.0)], key as f32, 0.6, 5.5);
         let want = note_hz(key as f32 + e.stretch_cents(0, key) / 100.0);
         let got = peak_near(&x, want);
         assert!(cents(got, want).abs() < 1.0, "key {key}: {:.2} cents off the curve", cents(got, want));
@@ -169,28 +174,30 @@ fn every_key_peaks_near_minus_6_dbfs_at_full_velocity() {
 #[test]
 fn the_fundamental_rings_as_long_as_the_table_says() {
     for key in [33.0f32, 60.0, 84.0] {
-        let t60 = KeyModel::new(0, key).t60;
+        // in tune, a key's strings move as one and the bridge takes its share from each
+        let t60 = KeyModel::new(0, key).t60 / (1.0 + BRIDGE_LOSS * (strings_for(key) - 1) as f32);
         let (t1, t2) = (0.5, 0.5 + (t60 / 3.0).min(4.0));
-        let x = run(&[("stretch", 0.0)], key, 0.6, t2 + 1.0);
+        let x = run(&[("stretch", 0.0), ("unison", 0.0)], key, 0.6, t2 + 1.0);
         let f0 = note_hz(key);
         let fall = db(amp_at(&x, t1, f0) / amp_at(&x, t2, f0));
         let got = 60.0 * (t2 - t1) / fall;
         assert!((got / t60 - 1.0).abs() < 0.2, "key {key}: T60 {got:.2} s, table {t60:.2} s");
     }
     // and Sustain scales it
-    let x = run(&[("stretch", 0.0), ("decay", 2.0)], 60.0, 0.6, 6.0);
-    let f0 = note_hz(60.0);
+    let x = run(&[("stretch", 0.0), ("unison", 0.0), ("decay", 2.0)], 24.0, 0.6, 6.0);
+    let f0 = note_hz(24.0);
     let got = 60.0 * 4.0 / db(amp_at(&x, 0.5, f0) / amp_at(&x, 4.5, f0));
-    let t60 = 2.0 * KeyModel::new(0, 60.0).t60;
+    let t60 = 2.0 * KeyModel::new(0, 24.0).t60;
     assert!((got / t60 - 1.0).abs() < 0.2, "Sustain 2: T60 {got:.2} s, want {t60:.2} s");
 }
 
 #[test]
 fn high_partials_die_faster_than_the_fundamental() {
-    let x = run(&[("stretch", 0.0)], 45.0, 1.0, 3.0);
+    let x = run(&[("stretch", 0.0), ("unison", 0.0)], 45.0, 1.0, 3.0);
     let (f0, key) = (note_hz(45.0), KeyModel::new(0, 45.0));
     let fall = |n: usize| db(amp_at(&x, 0.3, f0 * key.ratio(n)) / amp_at(&x, 1.8, f0 * key.ratio(n)));
-    assert!(fall(12) > 2.0 * fall(1), "partial 12 falls {:.1} dB, partial 1 {:.1} dB", fall(12), fall(1));
+    // (by less than on one string: the bridge takes the same share from every partial)
+    assert!(fall(12) > 1.5 * fall(1), "partial 12 falls {:.1} dB, partial 1 {:.1} dB", fall(12), fall(1));
 }
 
 #[test]
@@ -294,4 +301,66 @@ fn s(set: &[(&str, f32)]) -> Settings {
 fn play(settings: &Settings, events: &[synth_core::Event], seconds: f32) -> Vec<f32> {
     let mut synth = Synth::new(SR, BLOCK);
     render(&mut synth, settings, events, seconds)
+}
+
+/// The fundamental's fall (dB per second) between `a` and `b` seconds, from quarter-
+/// second windows.
+fn fall_rate(x: &[f32], hz: f32, a: f32, b: f32) -> f32 {
+    let at = |t: f32| partial(&x[secs(t)..secs(t + 0.25)], hz);
+    db(at(a) / at(b)) / (b - a)
+}
+
+#[test]
+fn keys_have_one_two_or_three_strings_and_the_soft_pedal_misses_one() {
+    let mut e = Ivory::default();
+    e.reset(SR, 256);
+    for (key, want) in [(24.0, (1, 1)), (40.0, (2, 2)), (60.0, (3, 3))] {
+        e.start(0, &ctx(key, 0.5, &[]));
+        assert_eq!(e.strings(0), want, "key {key}");
+    }
+    e.start(0, &ctx(60.0, 0.5, &[("soft", 1.0)]));
+    assert_eq!(e.strings(0), (3, 2));
+    e.start(0, &ctx(24.0, 0.5, &[("soft", 1.0)]));
+    assert_eq!(e.strings(0), (1, 1), "one string can't be missed");
+}
+
+#[test]
+fn mistuned_unisons_decay_twice_over() {
+    let f0 = note_hz(60.0);
+    let x = run(&[("stretch", 0.0), ("unison", 1.0)], 60.0, 0.8, 5.5);
+    let (prompt, after) = (fall_rate(&x, f0, 0.05, 0.55), fall_rate(&x, f0, 2.0, 5.0));
+    assert!(prompt > 2.0 * after, "prompt {prompt:.1} dB/s, aftersound {after:.1} dB/s");
+    // in tune, the strings move as one: one rate throughout
+    let x = run(&[("stretch", 0.0), ("unison", 0.0)], 60.0, 0.8, 5.5);
+    let (prompt, after) = (fall_rate(&x, f0, 0.05, 0.55), fall_rate(&x, f0, 2.0, 5.0));
+    assert!((prompt / after - 1.0).abs() < 0.15, "prompt {prompt:.1} dB/s, aftersound {after:.1} dB/s");
+}
+
+#[test]
+fn wider_unisons_leave_a_longer_aftersound() {
+    let late = |u: f32| rms(&run(&[("unison", u)], 60.0, 0.8, 5.0)[secs(4.0)..]);
+    assert!(db(late(2.0) / late(0.0)) > 6.0, "{:.1} dB", db(late(2.0) / late(0.0)));
+}
+
+#[test]
+fn a_single_string_has_no_unison() {
+    assert_eq!(run(&[("unison", 0.0)], 24.0, 0.8, 1.0), run(&[("unison", 3.0)], 24.0, 0.8, 1.0));
+}
+
+#[test]
+fn the_soft_pedal_is_quieter_and_darker() {
+    let (f0, key) = (note_hz(60.0), KeyModel::new(0, 60.0));
+    let tone = |x: &[f32]| db(partial(&x[..secs(0.3)], f0 * key.ratio(12)) / partial(&x[..secs(0.3)], f0));
+    let open = run(&[("unison", 0.0)], 60.0, 0.8, 0.5);
+    let soft = run(&[("unison", 0.0), ("soft", 1.0)], 60.0, 0.8, 0.5);
+    assert!(db(peak(&soft) / peak(&open)) < -1.0, "{:.1} dB", db(peak(&soft) / peak(&open)));
+    assert!(tone(&soft) < tone(&open) - 2.0, "partial 12: {:.1} -> {:.1} dB", tone(&open), tone(&soft));
+}
+
+#[test]
+fn every_key_stays_bounded_at_the_widest_unison() {
+    for key in 21..=108 {
+        let x = run(&[("unison", 3.0)], key as f32, 1.0, 0.5);
+        assert!(x.iter().all(|v| v.is_finite()) && peak(&x) < 1.0, "key {key}: {:.2}", peak(&x));
+    }
 }

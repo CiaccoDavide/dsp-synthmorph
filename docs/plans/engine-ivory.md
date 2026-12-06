@@ -13,9 +13,10 @@ It is several times the size of any engine so far, so it is built in **six miles
 - **Tests** (`tests/ivory.rs`): every A at its pitch; partials 1–30 of note 33 on the stiff-string formula; the stretch on the tuner's curve; one blow whose contact shortens and whose partial 16 rises 15 dB from velocity 0.2 to 1; the dynamic range set by Dynamics; every key near −6 dBFS at full velocity; the fundamental's T60 against the table, and scaled by Sustain; high partials dying faster; the damper and the undamped top; the first sample; call independence; voice reuse; the part leaving loudness to the engine; macro extremes; exact silence at the end.
 - **The treble double contact** from the first draft is dropped: with one string and the implicit hammer, no key bounces at any velocity, and a real double contact needs the coupled unisons. Milestone 2 checks again.
 
-## Milestone 2: unisons and the bridge
-- 2 or 3 strings per key, with per-key seeded mistuning × Unison. Each partial of the strings couples through the bridge (`z_s ← rot·z_s − κ Σ z`, per partial, κ passive), so they exchange energy. The hammer strikes all of them, or one fewer under the soft pedal.
-- **Tests:** the double decay emerges, the beating rises with Unison, the single-string notes have one rate, and una corda is softer and darker.
+## Milestone 2: unisons and the bridge (done)
+- 1, 2 or 3 strings per key (from keys 29 and 48), with per-key seeded mistuning × Unison (the farthest string 0.6 cent out at Unison 1, the mean kept on the note). Each partial of the strings couples through the bridge: after each sample the bridge takes a share of the strings' mean, mode by mode, so their common motion loses `strings ×` the bridge's share of the loss (60 % of the fundamental's) and their differences none. It only removes energy, so it is passive at any setting (D93).
+- **Cost:** once the hammer has gone, the top modes are dropped as they fall under −160 dB at the output. 16 voices of keys 36–81 take about 15 % of one core. The hammer strikes all of them, or one fewer under the soft pedal.
+- **Tests:** the strings per key and the soft pedal's missed string; the double decay emerges at Unison 1 and in-tune unisons fall at one rate; a wider Unison leaves a louder aftersound; a single-string key ignores Unison; una corda is softer and darker; every key stays bounded at Unison 3. Pitch, partial and T60 tests read in-tune unisons (Unison 0), since mistuned strings beat.
 
 ## Milestone 3: the body (`post`) and the mics
 - **New hook:** `Instrument::post(&mut self, l: &mut [f32], r: &mut [f32])`, with an empty default.
