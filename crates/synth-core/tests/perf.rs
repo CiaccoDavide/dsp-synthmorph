@@ -11,6 +11,8 @@
 //! and Chorale with Ensemble at full. Kit, whose drums end on their own, is measured on
 //! its costliest drum: every voice on a cymbal, at its longest. Hollow is measured bowed (16
 //! modes), for the same reason. Grain also gets a row at its fullest cloud, and Lexi at its highest internal rate.
+//! Ivory also gets a row as a pianist plays it, 32 keys under the pedal, with a check
+//! that it stays under 20 % of real time.
 
 use std::time::Instant;
 use synth_core::envelope::Adsr;
@@ -256,6 +258,55 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Corona, 1, 1, false, full), cost_with(EngineKind::Corona, 1, 8, false, full), cost_with(EngineKind::Corona, 8, 16, false, full)];
     println!("| Corona, Drone with FM and Drive | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Ivory as a pianist plays it: one part, 32 keys struck and let go under the pedal,
+    // so every damper is up and all 88 keys' sympathetic strings are open
+    let pedal = ivory_pedal_down(32);
+    println!("| Ivory, 32 voices, pedal down | | | {pedal:.0} ({:.0} % of real time) |", pedal / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
+}
+
+/// Ivory on one part: the pedal down, then `voices` keys struck (velocity 0.8) and let go
+/// at once; the pedal holds them. The median µs per block, measured from 1 s in.
+fn ivory_pedal_down(voices: usize) -> f64 {
+    let mut s = Settings::default();
+    let p = &mut s.parts[0];
+    p.engine = EngineKind::Ivory;
+    p.macros = EngineKind::Ivory.default_macros();
+    p.voices = voices;
+    for q in s.parts.iter_mut().skip(1) {
+        q.on = false;
+    }
+    let mut synth = Synth::new(SR, BLOCK);
+    let (mut l, mut r) = (vec![0.0f32; BLOCK], vec![0.0f32; BLOCK]);
+    let mut events = vec![Event::new(0, Msg::Sustain { channel: 0, depth: 1.0 })];
+    for v in 0..voices {
+        events.push(Event::new(1, Msg::note_on(0, 28 + (v * 7 % 60) as u8, 0.8)));
+    }
+    synth.process(&events, &mut l, &mut r, &s);
+    let offs: Vec<Event> = (0..voices).map(|v| Event::new(0, Msg::note_off(0, 28 + (v * 7 % 60) as u8))).collect();
+    synth.process(&offs, &mut l, &mut r, &s);
+    for _ in 0..100 {
+        synth.process(&[], &mut l, &mut r, &s);
+    }
+    assert_eq!(synth.active_voices(0), voices, "the pedal holds every key");
+    let mut times = Vec::with_capacity(BLOCKS);
+    for _ in 0..BLOCKS {
+        let t = Instant::now();
+        synth.process(&[], &mut l, &mut r, &s);
+        times.push(t.elapsed().as_secs_f64() * 1e6);
+        std::hint::black_box(&l);
+    }
+    times.sort_by(f64::total_cmp);
+    times[BLOCKS / 2]
+}
+
+#[test]
+#[ignore = "a timing check: run with --ignored in release"]
+fn ivory_with_the_pedal_down_fits_its_budget() {
+    // the plan's budget: 32 voices and the body under 20 % of one core
+    let budget = BLOCK as f64 / SR as f64 * 1e6;
+    let cost = ivory_pedal_down(32);
+    println!("Ivory, 32 voices, pedal down: {cost:.0} µs ({:.0} % of real time)", cost / budget * 100.0);
+    assert!(cost < 0.2 * budget, "{cost:.0} µs of {budget:.0}");
 }

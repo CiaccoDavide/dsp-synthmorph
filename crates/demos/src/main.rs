@@ -304,6 +304,12 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "shortwave", preset: "Shortwave", phrase: "drone" },
     Sample { stem: "low-siren", preset: "Low Siren", phrase: "bass" },
     Sample { stem: "sun-lead", preset: "Sun Lead", phrase: "lead" },
+    Sample { stem: "concert-stage", preset: "Concert Stage", phrase: "dynamics" },
+    Sample { stem: "recital-hall", preset: "Recital Hall", phrase: "pedal" },
+    Sample { stem: "studio-close", preset: "Studio Close", phrase: "chords" },
+    Sample { stem: "parlour-grand", preset: "Parlour Grand", phrase: "waltz" },
+    Sample { stem: "home-upright", preset: "Home Upright", phrase: "pedal" },
+    Sample { stem: "felt-night", preset: "Felt Night", phrase: "nocturne" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

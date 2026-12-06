@@ -653,3 +653,21 @@ fn character_makes_each_key_its_own() {
     assert!(worn.iter().any(|c| c.abs() > 1.0), "Character 1 lets keys stray: {worn:.2?}");
     assert!(worn.iter().all(|c| c.abs() < 3.5), "but not far: {worn:.2?}");
 }
+
+#[test]
+fn a_pedal_change_leaves_no_cloud_in_the_open_strings() {
+    // the dampers falling for a moment must not charge every string: a damper stops a
+    // string, it doesn't make the bridge drive it harder (D97)
+    let chord = |t0: f32| (0..5).map(move |j| (t0 + 0.28 * j as f32, [36u8, 43, 48, 52, 55][j]));
+    let mut events = vec![pedal_at(0.08, 1.0), pedal_at(2.0, 0.0), pedal_at(2.08, 1.0)];
+    for (t, n) in chord(0.0).chain(chord(2.0)) {
+        events.push(synth_core::Event::new(secs(t) as u32, synth_core::Msg::note_on(0, n, 0.6)));
+        events.push(off_at(t + 0.35, n, 0.5));
+    }
+    events.sort_by_key(|e| e.time);
+    let with = play(&s(&[("mechanics", 0.0)]), &events, 4.0);
+    let without = play(&s(&[("mechanics", 0.0), ("resonance", 0.0)]), &events, 4.0);
+    let w = secs(2.5)..secs(3.9);
+    let added = db(rms(&with[w.clone()]) / rms(&without[w]));
+    assert!(added < 1.0, "the open strings add {added:.1} dB after the pedal change");
+}

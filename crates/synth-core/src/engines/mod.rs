@@ -197,9 +197,11 @@ impl EngineKind {
 
     /// An engine still being built in milestones (D93): it renders, and every test
     /// that loops over [`ALL`](Self::ALL) covers it, but the engine picker, the README
-    /// and the gallery leave it out until it is finished.
+    /// and the gallery leave it out until it is finished. None is, now: Ivory was, until
+    /// its last milestone.
     pub fn hidden(self) -> bool {
-        matches!(self, EngineKind::Ivory)
+        const HIDDEN: &[EngineKind] = &[];
+        HIDDEN.contains(&self)
     }
 
     /// The engine's macro defaults, normalized; unused macros sit at 0.

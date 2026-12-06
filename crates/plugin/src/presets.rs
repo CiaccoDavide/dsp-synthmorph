@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Bloom, Just, Cicada, Corona, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Bloom, Just, Cicada, Corona, Ivory, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -4443,6 +4443,73 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 0.6)
             .part(0, Pp::Level, -7.0)
             .part(0, Pp::SendDelay, 0.25),
+        // Ivory: a modelled acoustic piano that owns its loudness, its dampers and the
+        // pedal (D93, D95): the amp envelope just holds; the engine ends the notes.
+        // Piano 0 Concert, 1 Parlour, 2 Upright; Mic 0 Player, 1 Close, 2 Audience; Lid
+        // 0 Closed, 1 Half, 2 Open.
+        Preset::init("Concert Stage")
+            .engine(0, Ivory)
+            .part(0, Pp::Voices, 32.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Level, -3.0)
+            .part(0, Pp::SendReverb, 0.15),
+        // from the hall: the lid's reflection and more of the strings ringing together
+        Preset::init("Recital Hall")
+            .engine(0, Ivory)
+            .macro_value(0, "mic", 2.0)
+            .macro_value(0, "resonance", 0.6)
+            .part(0, Pp::Voices, 32.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Level, -3.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // mics inside the lid on a brighter hammer: a pop and jazz piano
+        Preset::init("Studio Close")
+            .engine(0, Ivory)
+            .macro_value(0, "mic", 1.0)
+            .macro_value(0, "hammer", 0.6)
+            .macro_value(0, "mechanics", 0.4)
+            .part(0, Pp::Voices, 32.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Level, -3.0)
+            .part(0, Pp::SendReverb, 0.08),
+        // a smaller grand with the lid half up and a little unevenness
+        Preset::init("Parlour Grand")
+            .engine(0, Ivory)
+            .macro_value(0, "model", 1.0)
+            .macro_value(0, "lid", 1.0)
+            .macro_value(0, "character", 0.5)
+            .part(0, Pp::Voices, 32.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Level, -3.0)
+            .part(0, Pp::SendReverb, 0.15),
+        // the upright at home: lid shut, a worn action you can hear
+        Preset::init("Home Upright")
+            .engine(0, Ivory)
+            .macro_value(0, "model", 2.0)
+            .macro_value(0, "lid", 0.0)
+            .macro_value(0, "character", 0.6)
+            .macro_value(0, "mechanics", 0.5)
+            .part(0, Pp::Voices, 32.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Level, -3.0)
+            .part(0, Pp::SendReverb, 0.1),
+        // the felt strip down: a soft, close, intimate upright with its noises
+        Preset::init("Felt Night")
+            .engine(0, Ivory)
+            .macro_value(0, "model", 2.0)
+            .macro_value(0, "lid", 0.0)
+            .macro_value(0, "hammer", 0.05)
+            .macro_value(0, "mechanics", 0.6)
+            .part(0, Pp::Voices, 32.0)
+            .part(0, Pp::Attack, 0.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Level, 0.0)
+            .part(0, Pp::SendReverb, 0.2),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

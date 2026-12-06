@@ -971,6 +971,31 @@ const CORONA: Skin = Skin {
     live: None,
 };
 
+const IV_WHITE: Color32 = rgb(0xf2ead6);
+const IV_BLACK: Color32 = rgb(0x141414);
+
+/// Ivory: a concert grand's fallboard. Deep gloss lacquer, caps alternating ivory and
+/// ebony like the keys, a thin gold line and the hammer felt's red on the arcs.
+const IVORY: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x26262a), rgb(0x050506)),
+    border: rgb(0x2e2e32),
+    title: rgb(0xf6f0e2),
+    label: rgb(0xe8e0cc),
+    value: rgb(0xd8c48e),
+    accent: rgb(0xc2303a),
+    knob: KnobStyle {
+        cap: Cap::Round,
+        body: rgb(0x18181a),
+        rim: rgb(0x58585e),
+        pointer: rgb(0xc2303a),
+        track: rgb(0x2a2a2e),
+        caps: &[IV_WHITE, IV_BLACK, IV_WHITE, IV_BLACK, IV_WHITE, IV_WHITE, IV_BLACK, IV_WHITE, IV_BLACK, IV_WHITE, IV_BLACK, IV_WHITE, IV_WHITE, IV_BLACK, IV_WHITE, IV_BLACK],
+        arc_from_cap: false,
+    },
+    ornaments: &[Ornament::Stripe { color: rgb(0xc9a24a), y: 27.0, h: 1.0 }],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -1025,7 +1050,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Cicada => &CICADA,
         EngineKind::Corona => &CORONA,
         // its own skin comes with its last milestone (D93)
-        EngineKind::Ivory => &DEFAULT,
+        EngineKind::Ivory => &IVORY,
     }
 }
 

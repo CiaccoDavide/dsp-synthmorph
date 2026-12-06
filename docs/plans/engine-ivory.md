@@ -49,7 +49,7 @@ It is several times the size of any engine so far, so it is built in **six miles
   - Mechanics adds the onset burst;
   - Character 0 gives identical neighbouring keys (an equal spectral shape after transposition), and 1 gives measurable spread.
 
-## Milestone 6: ship
+## Milestone 6: ship (done; D97)
 - **CPU:** a perf row "Ivory, 32 voices, pedal down", under the budget. Optimisations if needed, in order:
   1. skip silent resonators;
   2. fewer modes in the bass, where the top partials are tiny;

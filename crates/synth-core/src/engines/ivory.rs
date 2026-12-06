@@ -599,6 +599,8 @@ struct Sympathy {
     zi: Vec<f32>,
     cr: Vec<f32>,
     ci: Vec<f32>,
+    /// Each partial's input weight, from the open string's loss.
+    win: Vec<f32>,
     cos: Vec<f32>,
     sin: Vec<f32>,
     sigma: Vec<f32>,
@@ -613,7 +615,7 @@ struct Sympathy {
 impl Default for Sympathy {
     fn default() -> Self {
         let v = || vec![0.0f32; KEYS * SYMPATHY_PARTIALS];
-        Self { zr: v(), zi: v(), cr: v(), ci: v(), cos: v(), sin: v(), sigma: v(), open: vec![-1.0; KEYS], live: vec![false; KEYS], model: usize::MAX, stretch: f32::NAN, dt: 1.0 / 48_000.0 }
+        Self { zr: v(), zi: v(), cr: v(), ci: v(), win: v(), cos: v(), sin: v(), sigma: v(), open: vec![-1.0; KEYS], live: vec![false; KEYS], model: usize::MAX, stretch: f32::NAN, dt: 1.0 / 48_000.0 }
     }
 }
 
@@ -656,6 +658,9 @@ impl Sympathy {
             let r = (-(self.sigma[j] + (1.0 - open) * SHUT * (1.0 + 0.1 * n as f32)) * self.dt).exp();
             self.cr[j] = r * self.cos[j];
             self.ci[j] = r * self.sin[j];
+            // the bridge drives a string by its own loss (as a resonance's peak of 1),
+            // not by the damper's: a damper stops a string, it doesn't make it listen
+            self.win[j] = 1.0 - (-self.sigma[j] * self.dt).exp();
         }
     }
 
@@ -674,24 +679,30 @@ impl Sympathy {
             let zone = ((FIRST_KEY + k) as f32 - 28.0) / 60.0;
             let zone = zone.clamp(0.0, 1.0);
             let o = k * SYMPATHY_PARTIALS;
+            // the key's partials as fixed-size lanes, kept in registers for the chunk
+            const P: usize = SYMPATHY_PARTIALS;
+            let lane = |v: &[f32]| -> [f32; P] { v[o..o + P].try_into().unwrap() };
+            let (mut zr, mut zi) = (lane(&self.zr), lane(&self.zi));
+            let (cr, ci, win) = (lane(&self.cr), lane(&self.ci), lane(&self.win));
             let mut loud = 0.0f32;
             for (a, b) in l.iter_mut().zip(r.iter_mut()) {
                 let x = (*a + *b) * gain;
-                let mut y = 0.0;
-                for n in 0..SYMPATHY_PARTIALS {
-                    let j = o + n;
-                    // each partial is driven in proportion to how little it is damped
-                    let p = self.zr[j] + x * (1.0 - self.cr[j].hypot(self.ci[j]));
-                    let q = self.zi[j];
-                    self.zr[j] = p * self.cr[j] - q * self.ci[j];
-                    self.zi[j] = p * self.ci[j] + q * self.cr[j];
+                let mut out = [0.0f32; P];
+                for n in 0..P {
+                    let p = zr[n] + x * win[n];
+                    let q = zi[n];
+                    zr[n] = p * cr[n] - q * ci[n];
+                    zi[n] = p * ci[n] + q * cr[n];
                     // the bridge hears odd and even partials with opposite signs
-                    y += if n % 2 == 0 { -self.zi[j] } else { self.zi[j] };
+                    out[n] = if n % 2 == 0 { -zi[n] } else { zi[n] };
                 }
+                let y: f32 = out.iter().sum();
                 loud = loud.max(y.abs());
                 *a += y * (1.0 - zone);
                 *b += y * zone;
             }
+            self.zr[o..o + P].copy_from_slice(&zr);
+            self.zi[o..o + P].copy_from_slice(&zi);
             // a key that has fallen silent, with nothing driving it, stops costing anything
             if loud < 1e-9 && drive <= 1e-9 {
                 self.live[k] = false;
@@ -885,6 +896,7 @@ impl Instrument for Ivory {
         self.stretch = [stretch_table(0), stretch_table(1), stretch_table(2)];
         self.body = Body::new(sample_rate);
         self.mechanics = Mechanics::new(sample_rate);
+        self.sympathy = Sympathy::default();
     }
 
     fn velocity_is_loudness(&self) -> bool {

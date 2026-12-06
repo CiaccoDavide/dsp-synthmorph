@@ -5,7 +5,7 @@ use synth_core::event::Ctl;
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 26] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop", "meend", "swell", "waltz", "solo", "rub", "riff", "cadence"];
+pub const PHRASES: [&str; 27] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop", "meend", "swell", "waltz", "solo", "rub", "riff", "cadence", "nocturne"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -442,6 +442,28 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                 out.push((0.75 * 9.0, Msg::note_off(0, n)));
             }
         }
+        // a slow, soft piece for the felt piano: a C major chord pressed silently
+        // and held throughout, so its strings ring only in sympathy; staccato notes in the
+        // treble over it; then a soft bass note under half a pedal (0.45: part way on
+        // Ivory, and just short of down for engines that hear a switch), a few notes, and
+        // the pedal let up by degrees
+        "nocturne" => {
+            for n in [48u8, 55, 64] {
+                note(&mut out, 0.0, 7.2, n, 0.01);
+            }
+            let melody = [(0.4f32, 79u8, 0.35f32), (0.9, 76, 0.3), (1.4, 72, 0.3), (1.9, 76, 0.35), (2.4, 84, 0.4), (2.9, 79, 0.3)];
+            for (t, n, v) in melody {
+                note(&mut out, t, 0.12, n, v);
+            }
+            out.push((3.45, Msg::Sustain { channel: 0, depth: 0.45 }));
+            note(&mut out, 3.5, 0.6, 33, 0.35);
+            let line = [(4.0f32, 69u8, 0.3f32), (4.6, 72, 0.28), (5.2, 76, 0.32), (5.8, 74, 0.25)];
+            for (t, n, v) in line {
+                note(&mut out, t, 0.4, n, v);
+            }
+            out.push((6.4, Msg::Sustain { channel: 0, depth: 0.3 }));
+            out.push((6.9, Msg::Sustain { channel: 0, depth: 0.0 }));
+        }
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -466,6 +488,7 @@ pub fn tempo(name: &str) -> f32 {
         "waltz" => 160.0,
         "riff" => 110.0,
         "cadence" => 80.0,
+        "nocturne" => 60.0,
         // eighths of 0.2 s
         "lead" => 150.0,
         // "chords": a chord every two beats; "arp": sixteenths
@@ -522,6 +545,25 @@ mod tests {
         let offs: Vec<f32> = p.iter().filter(|e| matches!(e.1, Msg::NoteOff { .. })).map(|e| e.0).collect();
         let held = |t: f32| pedals.iter().rev().find(|(u, _)| *u <= t).is_some_and(|(_, on)| *on);
         assert!(offs.iter().filter(|&&t| held(t)).count() * 10 >= offs.len() * 9, "most keys end under the pedal");
+    }
+
+    #[test]
+    fn the_nocturne_phrase_plays_staccato_over_a_silent_chord_and_half_pedals() {
+        let p = phrase("nocturne").unwrap();
+        let mut notes: Vec<(f32, f32, f32)> = Vec::new();
+        for (i, e) in p.iter().enumerate() {
+            if let Msg::NoteOn { note, velocity, .. } = e.1 {
+                let end = p[i..].iter().find(|f| matches!(f.1, Msg::NoteOff { note: m, .. } if m == note)).unwrap().0;
+                notes.push((e.0, end - e.0, velocity));
+            }
+        }
+        let silent: Vec<_> = notes.iter().filter(|n| n.2 < 0.02).collect();
+        assert!(silent.len() >= 3 && silent.iter().all(|n| n.1 > 6.0), "a silent chord held throughout");
+        assert!(notes.iter().filter(|n| n.1 <= 0.2).count() >= 5, "staccato notes");
+        assert!(notes.iter().all(|n| n.2 <= 0.4), "all soft");
+        let depths: Vec<f32> = p.iter().filter_map(|e| if let Msg::Sustain { depth, .. } = e.1 { Some(depth) } else { None }).collect();
+        assert!(depths.iter().any(|d| (0.25..0.75).contains(d)), "half pedal: {depths:?}");
+        assert_eq!(depths.last(), Some(&0.0), "and it ends up");
     }
 
     #[test]
