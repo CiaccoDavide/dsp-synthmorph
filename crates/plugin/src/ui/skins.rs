@@ -136,6 +136,9 @@ pub enum Live {
     /// Each oscillator as a firefly on a ring at its phase, with an arrow from the
     /// centre as long as the order parameter r (Huddle).
     Circle,
+    /// The buffer as a strip of slices with the playhead, the recent shards lit on it
+    /// and in a row beneath, coloured by what happened to each (Shard).
+    Strip,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -832,6 +835,19 @@ const HUDDLE: Skin = Skin {
     live: Some(Live::Circle),
 };
 
+/// Shard: an invented broken screen, blue-black glass with cyan and magenta fringes.
+const SHARD: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x141a26), rgb(0x06080e)),
+    border: rgb(0x020306),
+    title: rgb(0xeaf4fa),
+    label: rgb(0xd6e2ec),
+    value: rgb(0x7af0f6),
+    accent: rgb(0x4ee0ec),
+    knob: KnobStyle { cap: Cap::Flat, body: rgb(0x1e2634), rim: rgb(0xc85ad8), pointer: rgb(0xeaf4fa), track: rgb(0x0e1320), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Scanlines, Ornament::Stripe { color: rgb(0xc85ad8), y: 27.0, h: 1.2 }],
+    live: Some(Live::Strip),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -876,6 +892,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Squall => &SQUALL,
         EngineKind::Rust => &RUST,
         EngineKind::Huddle => &HUDDLE,
+        EngineKind::Shard => &SHARD,
     }
 }
 

@@ -17,6 +17,7 @@ set -o pipefail
 
 id="${1:?usage: scripts/test-engine.sh <engine id> [log dir]}"
 logs="${2:-$(mktemp -d)}"
+mkdir -p "$logs"
 cd "$(dirname "$0")/.."
 
 allowed() {

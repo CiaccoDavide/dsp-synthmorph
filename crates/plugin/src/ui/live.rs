@@ -31,6 +31,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Storm => storm(p, area, scope, accent),
         Live::Tape => tape(p, area, scope, accent),
         Live::Circle => circle(p, area, scope, accent),
+        Live::Strip => strip(p, area, scope, accent),
     }
 }
 
@@ -622,6 +623,68 @@ fn circle(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
         let dot = at(ph, radius);
         p.circle_filled(dot, 9.0, fade(accent, 0.15 + 0.25 * r));
         p.circle_filled(dot, 3.5, fade(Color32::from_rgb(0xf4, 0xff, 0xc8), 0.9));
+    }
+}
+
+/// Shard's scope: [shard length over the buffer, the playhead (0..1), count], then
+/// (start 0..1, action) of the recent shards, newest first. The buffer is a strip cut
+/// into slices with the playhead on it; the recent shards light their place on the
+/// strip, fading with age, and a row of tiles beneath reads them in order, oldest on
+/// the left. Forward is the accent, Repeat yellow, Reverse magenta, Skip grey,
+/// Stutter orange, and a Gap only an outline.
+fn strip(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.len() < 3 {
+        return;
+    }
+    let (len, head, n) = (scope[0], scope[1].clamp(0.0, 1.0), scope[2] as usize);
+    if !(len > 0.0 && len <= 1.0) || !(1..=16).contains(&n) || scope.len() != 3 + 2 * n {
+        return;
+    }
+    let colour = |a: f32| match a as u8 {
+        1 => Color32::from_rgb(0xf6, 0xd8, 0x4a),
+        2 => Color32::from_rgb(0xd8, 0x5a, 0xe8),
+        3 => Color32::from_rgb(0x9a, 0xa4, 0xb0),
+        4 => Color32::from_rgb(0xf6, 0x8a, 0x3a),
+        5 => Color32::from_rgb(0x50, 0x58, 0x66),
+        _ => accent,
+    };
+    let inner = area.shrink(area.width() * 0.04);
+    let band = Rect::from_min_max(pos2(inner.left(), inner.top() + inner.height() * 0.3), pos2(inner.right(), inner.top() + inner.height() * 0.55));
+    let x_at = |u: f32| band.left() + band.width() * u;
+    p.rect_stroke(band, 0.0, Stroke::new(1.0_f32, fade(accent, 0.5)), egui::StrokeKind::Inside);
+    // the slice grid (thinned out when the slices are tiny)
+    let every = (1.0 / len / 64.0).ceil().max(1.0);
+    let mut u = 0.0;
+    while u < 1.0 {
+        p.line_segment([pos2(x_at(u), band.top()), pos2(x_at(u), band.bottom())], Stroke::new(1.0_f32, fade(accent, 0.25)));
+        u += len * every;
+    }
+    // the recent shards on the strip, oldest first so the newest is on top
+    for k in (0..n).rev() {
+        let (start, action) = (scope[3 + 2 * k].clamp(0.0, 1.0), scope[4 + 2 * k]);
+        let age = 1.0 - k as f32 / n as f32;
+        let r = Rect::from_min_max(pos2(x_at(start), band.top()), pos2(x_at((start + len).min(1.0)), band.bottom()));
+        if action as u8 == 5 {
+            p.rect_stroke(r, 0.0, Stroke::new(1.5_f32, fade(colour(action), 0.9 * age)), egui::StrokeKind::Inside);
+        } else {
+            p.rect_filled(r, 0.0, fade(colour(action), 0.85 * age));
+        }
+    }
+    // the playhead
+    let x = x_at(head);
+    p.line_segment([pos2(x, band.top() - 8.0), pos2(x, band.bottom() + 8.0)], Stroke::new(2.0_f32, fade(Color32::WHITE, 1.0)));
+    // the row of tiles, in the order they played
+    let row = Rect::from_min_max(pos2(inner.left(), inner.top() + inner.height() * 0.68), pos2(inner.right(), inner.top() + inner.height() * 0.8));
+    let w = row.width() / 16.0;
+    for k in 0..n {
+        let action = scope[4 + 2 * k];
+        let slot = 15 - k;
+        let r = Rect::from_min_size(pos2(row.left() + w * slot as f32 + 1.0, row.top()), egui::vec2(w - 2.0, row.height()));
+        if action as u8 == 5 {
+            p.rect_stroke(r, 1.0, Stroke::new(1.5_f32, fade(colour(action), 0.9)), egui::StrokeKind::Inside);
+        } else {
+            p.rect_filled(r, 1.0, fade(colour(action), 0.9));
+        }
     }
 }
 

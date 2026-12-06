@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -3741,6 +3741,105 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Release, 0.15)
             .part(0, Pp::Level, -3.0),
+        // a folded sine cut into 15 ms shards that stutter and run backwards: a skittering arp
+        Preset::init("Glass Shatter")
+            .engine(0, Shard)
+            .macro_value(0, "wave", 2.0)
+            .macro_value(0, "morph", 0.8)
+            .macro_value(0, "slice", 15.0)
+            .macro_value(0, "repeat", 0.1)
+            .macro_value(0, "reverse", 0.3)
+            .macro_value(0, "skip", 0.1)
+            .macro_value(0, "stutter", 0.5)
+            .macro_value(0, "gap", 0.0)
+            .macro_value(0, "width", 0.6)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Decay, 0.5)
+            .part(0, Pp::Sustain, 0.4)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendDelay, 0.25)
+            .part(0, Pp::SendReverb, 0.2),
+        // a saw-square lead that repeats and reverses its shards, at 10 bits
+        Preset::init("Broken Lead")
+            .engine(0, Shard)
+            .macro_value(0, "wave", 0.0)
+            .macro_value(0, "morph", 0.7)
+            .macro_value(0, "slice", 60.0)
+            .macro_value(0, "repeat", 0.3)
+            .macro_value(0, "reverse", 0.2)
+            .macro_value(0, "skip", 0.05)
+            .macro_value(0, "stutter", 0.1)
+            .macro_value(0, "gap", 0.0)
+            .macro_value(0, "bits", 10.0)
+            .macro_value(0, "tone", 7000.0)
+            .part(0, Pp::Mode, 2.0) // Legato
+            .part(0, Pp::Glide, 0.05)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendDelay, 0.2),
+        // pulses at 6 bits and 8 kHz, the crush locked to each note: crunchy chords in tune
+        Preset::init("Chip Choir")
+            .engine(0, Shard)
+            .macro_value(0, "wave", 1.0)
+            .macro_value(0, "morph", 0.5)
+            .macro_value(0, "slice", 50.0)
+            .macro_value(0, "repeat", 0.05)
+            .macro_value(0, "reverse", 0.05)
+            .macro_value(0, "skip", 0.05)
+            .macro_value(0, "stutter", 0.05)
+            .macro_value(0, "gap", 0.0)
+            .macro_value(0, "bits", 6.0)
+            .macro_value(0, "rate", 8000.0)
+            .macro_value(0, "rate_lock", 0.0)
+            .macro_value(0, "width", 0.5)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.4)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendChorus, 0.2)
+            .part(0, Pp::SendReverb, 0.2),
+        // a synced saw that skips shards and drops out: a bass that trips over itself
+        Preset::init("Skip Bass")
+            .engine(0, Shard)
+            .macro_value(0, "wave", 3.0)
+            .macro_value(0, "morph", 0.6)
+            .macro_value(0, "slice", 50.0)
+            .macro_value(0, "repeat", 0.0)
+            .macro_value(0, "reverse", 0.0)
+            .macro_value(0, "skip", 0.4)
+            .macro_value(0, "stutter", 0.0)
+            .macro_value(0, "gap", 0.2)
+            .macro_value(0, "edge", 1.0)
+            .macro_value(0, "width", 0.0)
+            .macro_value(0, "tone", 3000.0)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.12)
+            .part(0, Pp::Level, -4.0),
+        // a 2-second folded buffer, every glitch at 0.2, each side its own: data falling
+        Preset::init("Data Rain")
+            .engine(0, Shard)
+            .macro_value(0, "wave", 2.0)
+            .macro_value(0, "morph", 1.0)
+            .macro_value(0, "length", 2000.0)
+            .macro_value(0, "slice", 30.0)
+            .macro_value(0, "repeat", 0.2)
+            .macro_value(0, "reverse", 0.2)
+            .macro_value(0, "skip", 0.2)
+            .macro_value(0, "stutter", 0.2)
+            .macro_value(0, "gap", 0.2)
+            .macro_value(0, "width", 1.0)
+            .macro_value(0, "tone", 6000.0)
+            .part(0, Pp::Attack, 0.8)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.45)
+            .part(0, Pp::SendDelay, 0.2),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

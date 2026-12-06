@@ -202,6 +202,16 @@ fn cost_per_block_for_every_engine() {
     };
     let row = [cost_with(EngineKind::Huddle, 1, 1, false, crowd), cost_with(EngineKind::Huddle, 1, 8, false, crowd), cost_with(EngineKind::Huddle, 8, 16, false, crowd)];
     println!("| Huddle, 16 saws a note | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Shard with every glitch on, both sides their own, crossfades and the crusher
+    let broken = |m: &mut [f32; 16]| {
+        for k in [4, 5, 6, 7, 8, 9, 13] {
+            m[k] = 1.0;
+        }
+        m[10] = 0.3;
+        m[11] = 0.5;
+    };
+    let row = [cost_with(EngineKind::Shard, 1, 1, false, broken), cost_with(EngineKind::Shard, 1, 8, false, broken), cost_with(EngineKind::Shard, 8, 16, false, broken)];
+    println!("| Shard, every glitch on | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }
