@@ -28,6 +28,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Cells => cells(p, area, scope, accent),
         Live::Sheet => sheet(p, area, scope, accent),
         Live::Links => links(p, area, scope, accent),
+        Live::Storm => storm(p, area, scope, accent),
     }
 }
 
@@ -505,6 +506,57 @@ fn links(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
         }
     }
 }
+
+/// Squall's scope: [gust, wind level, thunder strike, drops], then each recent drop
+/// as (age 0..1, harmonic height 0..1, pan −1..1). Drops fall as short streaks to a
+/// height set by their harmonic and spread by pan, rippling out as they age; the wind
+/// is a wavy line that swells with the gust; a strike flashes the card and draws a bolt.
+fn storm(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.len() < 4 {
+        return;
+    }
+    let (gust, wind, strike, count) = (scope[0], scope[1], scope[2], scope[3] as usize);
+    if count > 20 || scope.len() != 4 + 3 * count || !(gust.is_finite() && wind.is_finite() && strike.is_finite()) {
+        return;
+    }
+    let white = Color32::from_rgb(0xee, 0xf2, 0xf6);
+    let inner = area.shrink2(egui::vec2(area.width() * 0.04, area.height() * 0.08));
+    // lightning: a flash and a jagged bolt, fixed in shape so it doesn't flicker about
+    if strike > 0.05 {
+        p.rect_filled(area, 8.0, fade(white, 0.35 * strike));
+        let mut x = inner.left() + inner.width() * 0.72;
+        let mut prev = pos2(x, inner.top());
+        for (i, dx) in [-14.0, 10.0, -18.0, 12.0, -10.0, 16.0].iter().enumerate() {
+            x += dx;
+            let next = pos2(x, inner.top() + (i + 1) as f32 / 6.0 * inner.height() * 0.8);
+            p.line_segment([prev, next], Stroke::new(2.5_f32, fade(white, strike)));
+            prev = next;
+        }
+    }
+    // the wind: a line across the middle, its waves deeper as the gust swells
+    let t = p.ctx().input(|i| i.time) as f32;
+    let depth = inner.height() * 0.12 * (wind * gust).clamp(0.0, 1.0);
+    let mid = inner.center().y;
+    let points: Vec<Pos2> = (0..=48).map(|i| {
+        let u = i as f32 / 48.0;
+        pos2(inner.left() + u * inner.width(), mid + depth * (TAU_F * (2.0 * u - 0.4 * t)).sin() * (0.6 + 0.4 * (TAU_F * (0.7 * u + 0.13 * t)).sin()))
+    }).collect();
+    p.add(egui::Shape::line(points, Stroke::new(1.5_f32, fade(white, 0.4 + 0.5 * wind))));
+    // the drops
+    for &[age, height, pan] in scope[4..].as_chunks::<3>().0 {
+        let (age, height, pan) = (age.clamp(0.0, 1.0), height.clamp(0.0, 1.0), pan.clamp(-1.0, 1.0));
+        let x = inner.center().x + pan * inner.width() * 0.46;
+        let y = inner.bottom() - height * inner.height() * 0.85;
+        if age < 0.25 {
+            let fall = 1.0 - age / 0.25;
+            p.line_segment([pos2(x, y - 18.0 - 30.0 * fall), pos2(x, y - 30.0 * fall)], Stroke::new(1.5_f32, fade(accent, 0.9)));
+        }
+        let r = 3.0 + 16.0 * age;
+        p.add(egui::Shape::ellipse_stroke(pos2(x, y), egui::vec2(r, r * 0.35), Stroke::new(1.2_f32, fade(accent, 1.0 - age))));
+    }
+}
+
+const TAU_F: f32 = std::f32::consts::TAU;
 
 #[cfg(test)]
 mod tests {

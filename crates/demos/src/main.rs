@@ -243,6 +243,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "pedal-down", preset: "Pedal Down", phrase: "arp" },
     Sample { stem: "rub", preset: "Rub", phrase: "rub" },
     Sample { stem: "steel-bass", preset: "Steel Bass", phrase: "bass" },
+    Sample { stem: "monsoon", preset: "Monsoon", phrase: "chords" },
+    Sample { stem: "howl", preset: "Howl", phrase: "lead" },
+    Sample { stem: "tin-roof", preset: "Tin Roof", phrase: "arp" },
+    Sample { stem: "far-front", preset: "Far Front", phrase: "drone" },
+    Sample { stem: "gale-bass", preset: "Gale Bass", phrase: "bass" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

@@ -359,8 +359,16 @@ impl Instrument for Mesh {
             l2 *= k;
             m2 *= k;
         }
-        let (l2a, m2a) = if v.fresh { (l2, m2) } else { (v.l2, v.m2) };
+        let (mut l2a, mut m2a) = if v.fresh { (l2, m2) } else { (v.l2, v.m2) };
         v.fresh = false;
+        // the ramp starts where the last call ended, but under this call's tension field:
+        // a Warp that raised the peak tension must not start the ramp past the bound
+        let ca = tuning::cfl(l2a as f64, m2a as f64, tuning::cmax(warp as f64)) as f32;
+        if ca > tuning::CFL as f32 {
+            let k = tuning::CFL as f32 / ca;
+            l2a *= k;
+            m2a *= k;
+        }
         // losses: the fundamental rings for Decay; Damp highs tilts toward the top
         let loss = 6.91 / (mac(m::DECAY) * rate);
         let dk = mac(m::DAMPHI).clamp(0.0, 1.0) * DAMP_SLOPE;
@@ -458,7 +466,8 @@ impl Instrument for Mesh {
                 let [x1, y1] = v.dc[ch];
                 let y = pick[ch] - x1 + dc_r * y1;
                 v.dc[ch] = [pick[ch], y];
-                loud = loud.max(y.abs());
+                // f32::max skips a NaN, so a NaN counts as infinitely loud for the guard
+                loud = if y.is_finite() { loud.max(y.abs()) } else { f32::INFINITY };
                 *o = soft_limit(gain * y);
             }
         }
@@ -466,6 +475,12 @@ impl Instrument for Mesh {
         if !loud.is_finite() {
             v.u = [0.0; 3 * PAD];
             v.lap = [0.0; 2 * PAD];
+            v.ll = [0.0; PAD];
+            v.lp = 0.0;
+            v.dc = [[0.0; 2]; 2];
+            for d in &mut v.dec {
+                d.z = [[0.0; 2]; 2];
+            }
             l[..n].fill(0.0);
             r[..n].fill(0.0);
             loud = 0.0;

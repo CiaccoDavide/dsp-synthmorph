@@ -51,7 +51,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Life | `life` | new: a cellular automaton as a spectrum | `life.md` | `docs/plans/engine-life.md` | done, `engines/life.rs` |
 | Mesh | `mesh` | new: a 2-D mass-spring membrane | `mesh.md` | `docs/plans/engine-mesh.md` | done, `engines/mesh.rs` |
 | Sympathy | `sympathy` | new: held notes ring each other | `sympathy.md` | `docs/plans/engine-sympathy.md` | done, `engines/sympathy.rs` |
-| Squall | `squall` | new: pitched weather | `squall.md` | `docs/plans/engine-squall.md` | spec drafted |
+| Squall | `squall` | new: pitched weather | `squall.md` | `docs/plans/engine-squall.md` | done, `engines/squall.rs` |
 | Rust | `rust` | new: a decaying tape loop | `rust.md` | `docs/plans/engine-rust.md` | spec drafted |
 | Huddle | `huddle` | new: oscillators that synchronise | `huddle.md` | `docs/plans/engine-huddle.md` | spec drafted |
 | Shard | `shard` | new: micro-montage glitch | `shard.md` | `docs/plans/engine-shard.md` | spec drafted |
@@ -128,3 +128,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Life (`life`)
 - Mesh (`mesh`)
 - Sympathy (`sympathy`)
+- Squall (`squall`)

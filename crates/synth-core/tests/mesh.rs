@@ -397,3 +397,35 @@ fn eight_voices_of_an_8x8_sheet_run_12_times_faster_than_real_time() {
     eprintln!("8 voices of 8 × 8: {speed:.1} × real time");
     assert!(speed > 12.0);
 }
+
+#[test]
+fn warp_moving_on_a_note_bent_past_the_top_never_blows_up() {
+    // Above the note + 12 range the substeps cover, λ sits on the stability bound. A Warp
+    // that raises the peak tension must pull the start of the next ramp under the bound
+    // too, or the first substeps of the call run unstable and the sheet explodes. An LFO
+    // up to 60 Hz on Warp, a rubbed sheet, notes bent far past the top.
+    for hz in [2.0f32, 20.0, 60.0] {
+    for rate in [44_100.0, 96_000.0] {
+        for (start, top) in [(48.0, 60.0), (84.0, 96.0), (110.0, 160.0), (127.0, 190.0)] {
+            let mut m = Mesh::default();
+            m.reset(rate, 512);
+            let mut c = ctx(start, 1.0, rate, &[("excite", 1.0), ("decay", 20.0), ("stiff", 0.6)]);
+            m.start(0, &c);
+            let w = index("warp");
+            let (mut l, mut r) = ([0.0f32; 32], [0.0f32; 32]);
+            let mut out = Vec::new();
+            for call in 0..600 {
+                c.note = start + (top - start) * (call as f32 / 200.0).min(1.0);
+                c.macros[w] = 0.5 + 0.5 * (std::f32::consts::TAU * hz * call as f32 * 32.0 / rate).sin();
+                m.render(0, &c, &mut l, &mut r);
+                out.extend_from_slice(&l);
+                out.extend_from_slice(&r);
+            }
+            assert!(out.iter().all(|x| x.is_finite()), "{rate} Hz, {start} → {top}: not finite");
+            // the guard would silence an explosion: the rubbed sheet must still sound, below full scale
+            let tail = &out[out.len() - 2 * 32 * 100..];
+            assert!(peak(tail) < 0.9 && rms(tail) > 1e-4, "lfo {hz}: {rate} Hz, {start} → {top}: peak {} rms {}", peak(tail), rms(tail));
+        }
+    }
+    }
+}

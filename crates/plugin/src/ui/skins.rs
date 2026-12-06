@@ -127,6 +127,9 @@ pub enum Live {
     /// Each held note as a column of its partials, lit by level, with glowing lines
     /// between partials that ring each other (Sympathy).
     Links,
+    /// Raindrops landing by harmonic and pan, the wind as a swelling line, and a flash
+    /// when thunder strikes (Squall).
+    Storm,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -784,6 +787,19 @@ const SYMPATHY: Skin = Skin {
     live: Some(Live::Links),
 };
 
+/// Squall: an invented storm-warning panel, slate cloud greys with an electric yellow.
+const SQUALL: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x2e3844), rgb(0x10151c)),
+    border: rgb(0x0a0e13),
+    title: rgb(0xeef2f6),
+    label: rgb(0xd8e0e8),
+    value: rgb(0xf6e06a),
+    accent: rgb(0xf2d84a),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x3c4856), rim: rgb(0x8a9aac), pointer: rgb(0xeef2f6), track: rgb(0x1a222c), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grain(rgb(0x34404c))],
+    live: Some(Live::Storm),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -825,6 +841,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Life => &LIFE,
         EngineKind::Mesh => &MESH,
         EngineKind::Sympathy => &SYMPATHY,
+        EngineKind::Squall => &SQUALL,
     }
 }
 
