@@ -111,6 +111,8 @@ pub enum Live {
     Trail,
     /// The wave over one period, its foam and backwash, and where the note is (Undertow).
     Surf,
+    /// One cycle of the waveform, drawn from its partials (Fern).
+    Cycle,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -688,6 +690,20 @@ const UNDERTOW: Skin = Skin {
     live: Some(Live::Surf),
 };
 
+/// Fern: a fictional greenhouse panel, moss to forest green with a pale frond accent and
+/// soft round caps; one cycle of the fractal waveform grows behind the knobs.
+const FERN: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x1f3a22), rgb(0x0a1a0d)),
+    border: rgb(0x0d2410),
+    title: rgb(0xeef6e4),
+    label: rgb(0xdcebd0),
+    value: rgb(0xb6e08a),
+    accent: rgb(0xa8e070),
+    knob: KnobStyle { cap: Cap::Round, body: rgb(0x2a4a2c), rim: rgb(0x4e7a44), pointer: rgb(0xeef6e4), track: rgb(0x14301a), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::Grain(rgb(0x24442a))],
+    live: Some(Live::Cycle),
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -723,6 +739,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Sitar => &JAWARI,
         EngineKind::Reed => &BELLOWS,
         EngineKind::Undertow => &UNDERTOW,
+        EngineKind::Fern => &FERN,
     }
 }
 

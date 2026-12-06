@@ -22,6 +22,7 @@ pub fn paint(p: &egui::Painter, area: Rect, kind: Live, scope: &[f32], accent: C
         Live::Birds => birds(p, area, scope, accent),
         Live::Trail => trail(p, area, scope, accent),
         Live::Surf => surf(p, area, scope, accent),
+        Live::Cycle => cycle(p, area, scope, accent),
     }
 }
 
@@ -281,6 +282,23 @@ fn surf(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
     let at_phi = pos2(x_at(phi), y_at(level.max(0.0)));
     p.circle_filled(at_phi, 7.0, fade(accent, 0.5));
     p.circle_filled(at_phi, 3.0, fade(Color32::WHITE, 1.0));
+}
+
+/// Fern: one cycle of the waveform (64 points, normalised to ±1) as a line with a soft
+/// glow under it, through the middle of the card.
+fn cycle(p: &egui::Painter, area: Rect, scope: &[f32], accent: Color32) {
+    if scope.len() != 64 {
+        return;
+    }
+    let mid = area.center().y;
+    let amp = area.height() * 0.38;
+    let pt = |i: usize| pos2(area.left() + area.width() * i as f32 / 63.0, mid - scope[i].clamp(-1.0, 1.0) * amp);
+    p.line_segment([pos2(area.left(), mid), pos2(area.right(), mid)], Stroke::new(1.0_f32, fade(accent, 0.25)));
+    for i in 1..64 {
+        let (a, b) = (pt(i - 1), pt(i));
+        p.line_segment([a, b], Stroke::new(6.0_f32, fade(accent, 0.15)));
+        p.line_segment([a, b], Stroke::new(2.0_f32, fade(accent, 0.9)));
+    }
 }
 
 #[cfg(test)]

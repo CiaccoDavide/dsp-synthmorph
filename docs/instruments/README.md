@@ -45,7 +45,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Jawari | `sitar` | classic: sitar with buzzing bridge | `sitar.md` | `docs/plans/engine-sitar.md` | done, `engines/sitar.rs` |
 | Bellows | `reed` | classic: accordion, harmonica, harmonium | `reed.md` | `docs/plans/engine-reed.md` | done, `engines/reed.rs` |
 | Undertow | `undertow` | new: pitched breaking waves | `undertow.md` | `docs/plans/engine-undertow.md` | done, `engines/undertow.rs` |
-| Fern | `fern` | new: fractal waveforms | `fern.md` | `docs/plans/engine-fern.md` | spec drafted |
+| Fern | `fern` | new: fractal waveforms | `fern.md` | `docs/plans/engine-fern.md` | done, `engines/fern.rs` |
 | Ratchet | `ratchet` | new: pitch becomes rhythm | `ratchet.md` | `docs/plans/engine-ratchet.md` | spec drafted |
 | Bounce | `bounce` | new: bouncing-ball physics | `bounce.md` | `docs/plans/engine-bounce.md` | spec drafted |
 | Life | `life` | new: a cellular automaton as a spectrum | `life.md` | `docs/plans/engine-life.md` | spec drafted |
@@ -122,3 +122,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Jawari (`sitar`)
 - Bellows (`reed`)
 - Undertow (`undertow`)
+- Fern (`fern`)

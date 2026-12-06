@@ -213,6 +213,11 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "spray-lead", preset: "Spray Lead", phrase: "lead" },
     Sample { stem: "breaker-bass", preset: "Breaker Bass", phrase: "bass" },
     Sample { stem: "tide-pool", preset: "Tide Pool", phrase: "arp" },
+    Sample { stem: "fiddlehead", preset: "Fiddlehead", phrase: "solo" },
+    Sample { stem: "koch-organ", preset: "Koch Organ", phrase: "chords" },
+    Sample { stem: "endless-frond", preset: "Endless Frond", phrase: "drone" },
+    Sample { stem: "bramble-lead", preset: "Bramble Lead", phrase: "lead" },
+    Sample { stem: "ratio-bells", preset: "Ratio Bells", phrase: "arp" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];

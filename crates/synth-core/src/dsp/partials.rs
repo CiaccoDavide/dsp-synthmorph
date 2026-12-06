@@ -21,6 +21,10 @@ pub struct Bank {
     /// The amplitudes reached at the end of the last call.
     gl: [f32; MAX_PARTIALS],
     gr: [f32; MAX_PARTIALS],
+    /// Keep a silent partial's phase turning (one rotation per call), so it comes back
+    /// in step with partials it coincides with. Off by default: a silent partial then
+    /// costs nothing and stops where it was.
+    pub free_run: bool,
 }
 
 impl Default for Bank {
@@ -33,6 +37,7 @@ impl Default for Bank {
             sw: [0.0; MAX_PARTIALS],
             gl: [0.0; MAX_PARTIALS],
             gr: [0.0; MAX_PARTIALS],
+            free_run: false,
         }
     }
 }
@@ -79,6 +84,13 @@ impl Bank {
             if al.abs().max(ar.abs()).max(gl[k].abs()).max(gr[k].abs()) < SILENT {
                 self.gl[k] = gl[k];
                 self.gr[k] = gr[k];
+                if self.free_run && w[k] > 0.0 {
+                    // turn the phase on by the whole call at once
+                    let (sn, cn) = (w[k] * n as f32).rem_euclid(std::f32::consts::TAU).sin_cos();
+                    let (s, c) = (self.s[k], self.c[k]);
+                    self.s[k] = s * cn + c * sn;
+                    self.c[k] = c * cn - s * sn;
+                }
                 continue;
             }
             if w[k] > 0.0 && w[k] != self.w[k] {
@@ -112,6 +124,28 @@ impl Bank {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_free_running_partial_comes_back_in_step() {
+        let w = {
+            let mut w = [0.0; MAX_PARTIALS];
+            w[0] = 0.05;
+            w[1] = 0.05;
+            w
+        };
+        let (on, mut off) = ([1.0; MAX_PARTIALS], [1.0; MAX_PARTIALS]);
+        off[1] = 0.0;
+        let mut b = Bank { free_run: true, ..Bank::default() };
+        b.start(&on, &on);
+        let (mut l, mut r) = (vec![0.0; 32], vec![0.0; 32]);
+        // partial 1 silent for 100 calls, then back: it must match partial 0 again
+        for i in 0..300 {
+            l.fill(0.0);
+            r.fill(0.0);
+            b.render(&w, if (100..200).contains(&i) { &off } else { &on }, &on, &mut l, &mut r);
+        }
+        assert!((b.s[0] - b.s[1]).abs() < 1e-3 && (b.c[0] - b.c[1]).abs() < 1e-3, "{} {} / {} {}", b.s[0], b.c[0], b.s[1], b.c[1]);
+    }
 
     #[test]
     fn a_partial_is_a_clean_sine_from_phase_zero() {

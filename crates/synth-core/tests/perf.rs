@@ -133,6 +133,13 @@ fn cost_per_block_for_every_engine() {
     let triad = |m: &mut [f32; 16]| m[6] = 1.0;
     let row = [cost_with(EngineKind::Undertow, 1, 1, false, triad), cost_with(EngineKind::Undertow, 1, 8, false, triad), cost_with(EngineKind::Undertow, 8, 16, false, triad)];
     println!("| Undertow, Triad | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    // Fern's Leaf mode at Depth 8 (Mode macro 1, Depth macro 3): 64 harmonics, 8 levels each
+    let leaf = |m: &mut [f32; 16]| {
+        m[0] = 1.0;
+        m[2] = 1.0;
+    };
+    let row = [cost_with(EngineKind::Fern, 1, 1, false, leaf), cost_with(EngineKind::Fern, 1, 8, false, leaf), cost_with(EngineKind::Fern, 8, 16, false, leaf)];
+    println!("| Fern, Leaf at Depth 8 | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

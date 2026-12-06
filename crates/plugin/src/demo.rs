@@ -5,7 +5,7 @@ use synth_core::event::Ctl;
 use synth_core::Msg;
 
 /// The phrases by name.
-pub const PHRASES: [&str; 22] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop", "meend", "swell", "waltz"];
+pub const PHRASES: [&str; 23] = ["chords", "bass", "lead", "arp", "split", "dynamics", "spell", "comp", "acid", "beat", "hits", "drone", "pedal", "funk", "breaths", "bowing", "steps", "count", "swoop", "meend", "swell", "waltz", "solo"];
 
 /// A timed message, in seconds from the start.
 pub type Timed = (f32, Msg);
@@ -400,6 +400,9 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                 note(&mut out, at * beat, len * beat * 0.95, n, 0.75);
             }
         }
+        // one note, C3, held 7.4 s: a single voice's evolution on its own (Fern's
+        // unfurling detail)
+        "solo" => note(&mut out, 0.0, 7.4, 48, 0.8),
         _ => return None,
     }
     out.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -539,6 +542,14 @@ mod tests {
         assert_eq!(slurred, 2, "two slurs");
         let last = notes.last().unwrap();
         assert!(last.1 - last.0 >= 3.0, "the last note lasts {:.2} s", last.1 - last.0);
+    }
+
+    #[test]
+    fn the_solo_phrase_holds_one_note() {
+        let p = phrase("solo").unwrap();
+        assert_eq!(p.len(), 2);
+        assert!(matches!(p[0].1, Msg::NoteOn { note: 48, .. }));
+        assert!(p[1].0 >= 7.0, "held {:.1} s", p[1].0);
     }
 
     #[test]

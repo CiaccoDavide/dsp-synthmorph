@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -3037,6 +3037,81 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Attack, 0.003)
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // Fern: an Arch frond whose detail grows in over 3 s as the note holds
+        Preset::init("Fiddlehead")
+            .engine(0, Fern)
+            .macro_value(0, "depth", 6.0)
+            .macro_value(0, "rough", 0.55)
+            .macro_value(0, "unfurl", 3.0)
+            .macro_value(0, "width", 0.5)
+            .part(0, Pp::Attack, 0.05)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.8)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.3),
+        // a Leaf drawn from four copies of a zigzag: a bright, reedy organ
+        Preset::init("Koch Organ")
+            .engine(0, Fern)
+            .macro_value(0, "mode", 1.0)
+            .macro_value(0, "seed", 2.0)
+            .macro_value(0, "branches", 4.0)
+            .macro_value(0, "rough", 0.45)
+            .macro_value(0, "depth", 6.0)
+            .macro_value(0, "tone", 9000.0)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.12)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendReverb, 0.2),
+        // octave fronds sliding up for ever: a slow saw on Zoom
+        Preset::init("Endless Frond")
+            .engine(0, Fern)
+            .macro_value(0, "depth", 7.0)
+            .macro_value(0, "rough", 0.6)
+            .macro_value(0, "width", 0.6)
+            .part(0, Pp::lfo(0, 0), 2.0) // Saw
+            .part(0, Pp::lfo(0, 1), 0.05)
+            .part(0, Pp::lfo(0, 3), 1.0) // Global
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 8.0) // -> Zoom
+            .part(0, Pp::route(0, 2), 0.5)
+            .macro_value(0, "zoom", 0.5) // the saw swings Zoom from 0 to 1
+            .part(0, Pp::Attack, 0.8)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.4),
+        // a rough, buzzing Leaf lead: Roughness high, Twist full, Mono with glide
+        Preset::init("Bramble Lead")
+            .engine(0, Fern)
+            .macro_value(0, "mode", 1.0)
+            .macro_value(0, "rough", 0.85)
+            .macro_value(0, "twist", 1.0)
+            .macro_value(0, "depth", 6.0)
+            .macro_value(0, "tone", 7000.0)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 4.0) // -> Roughness
+            .part(0, Pp::route(0, 2), 0.15)
+            .part(0, Pp::Mode, 1.0) // Mono
+            .part(0, Pp::Glide, 0.06)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendDelay, 0.2),
+        // inharmonic bells: copies 2.76 apart, five deep, a short decay
+        Preset::init("Ratio Bells")
+            .engine(0, Fern)
+            .macro_value(0, "ratio", 2.76)
+            .macro_value(0, "depth", 5.0)
+            .macro_value(0, "rough", 0.5)
+            .macro_value(0, "width", 0.6)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 1.2)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 1.0)
             .part(0, Pp::Level, -8.0)
             .part(0, Pp::SendReverb, 0.3),
         Preset::init("Bass + Pad")
