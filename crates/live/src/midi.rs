@@ -19,12 +19,14 @@ pub fn decode(bytes: &[u8]) -> Option<Msg> {
     let d = |i: usize| data.get(i).copied();
     match status & 0xf0 {
         0x90 if d(1)? > 0 => Some(Msg::note_on(channel, d(0)?, d(1)? as f32 / 127.0)),
-        0x80 | 0x90 => Some(Msg::NoteOff { channel, note: d(0)? }),
+        // a note-on at velocity 0 has no release speed; a real note-off carries one
+        0x80 => Some(Msg::NoteOff { channel, note: d(0)?, velocity: d(1).map_or(0.5, |v| v as f32 / 127.0) }),
+        0x90 => Some(Msg::note_off(channel, d(0)?)),
         0xa0 => Some(Msg::NoteExpr { channel, note: d(0)?, id: None, expr: Expr::Pressure, value: d(1)? as f32 / 127.0 }),
         0xb0 => match d(0)? {
             1 => Some(Msg::Control { channel, ctl: Ctl::ModWheel, value: d(1)? as f32 / 127.0 }),
             74 => Some(Msg::Control { channel, ctl: Ctl::Brightness, value: d(1)? as f32 / 127.0 }),
-            64 => Some(Msg::Sustain { channel, on: d(1)? >= 64 }),
+            64 => Some(Msg::Sustain { channel, depth: d(1)? as f32 / 127.0 }),
             67 => Some(Msg::SoftPedal { channel, on: d(1)? >= 64 }),
             120 | 123 => Some(Msg::AllNotesOff),
             _ => None,
@@ -73,9 +75,10 @@ mod tests {
     #[test]
     fn midi_bytes_become_rack_messages() {
         assert_eq!(decode(&[0x91, 60, 127]), Some(Msg::note_on(1, 60, 1.0)));
-        assert_eq!(decode(&[0x90, 60, 0]), Some(Msg::NoteOff { channel: 0, note: 60 }), "velocity 0 is a note-off");
-        assert_eq!(decode(&[0x80, 60, 64]), Some(Msg::NoteOff { channel: 0, note: 60 }));
-        assert_eq!(decode(&[0xb0, 64, 127]), Some(Msg::Sustain { channel: 0, on: true }));
+        assert_eq!(decode(&[0x90, 60, 0]), Some(Msg::note_off(0, 60)), "velocity 0 is a note-off");
+        assert_eq!(decode(&[0x80, 60, 127]), Some(Msg::NoteOff { channel: 0, note: 60, velocity: 1.0 }), "the release speed is kept");
+        assert_eq!(decode(&[0xb0, 64, 127]), Some(Msg::sustain(0, true)));
+        assert_eq!(decode(&[0xb0, 64, 0]), Some(Msg::sustain(0, false)));
         assert_eq!(decode(&[0xb2, 67, 100]), Some(Msg::SoftPedal { channel: 2, on: true }));
         assert_eq!(decode(&[0xb0, 67, 0]), Some(Msg::SoftPedal { channel: 0, on: false }));
         assert_eq!(decode(&[0xb0, 123, 0]), Some(Msg::AllNotesOff));

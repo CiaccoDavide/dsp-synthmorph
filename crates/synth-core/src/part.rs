@@ -238,6 +238,8 @@ pub struct Part {
     last_pitch: Option<f32>,
     bank: EngineBank,
     pedal: bool,
+    /// The sustain pedal's depth, 0..1 (D95: `pedal` is it at 0.5 or more).
+    pedal_depth: f32,
     /// The soft pedal (CC 67).
     soft: bool,
     level: Smoother,
@@ -290,6 +292,7 @@ impl Part {
             last_pitch: None,
             bank: EngineBank::new(sample_rate, max_block),
             pedal: false,
+            pedal_depth: 0.0,
             soft: false,
             level: Smoother::new(0.0, SMOOTH_SECONDS, sample_rate),
             pan: Smoother::new(0.0, SMOOTH_SECONDS, sample_rate),
@@ -357,7 +360,7 @@ impl Part {
     pub fn handle(&mut self, msg: Msg, p: &PartParams, t: &Tuning) {
         // a NaN would stick in engine state (a phase never recovers), so drop it here
         let finite = match msg {
-            Msg::NoteOn { velocity: x, .. } | Msg::PitchBend { value: x, .. } | Msg::Control { value: x, .. } | Msg::NoteExpr { value: x, .. } => x.is_finite(),
+            Msg::NoteOn { velocity: x, .. } | Msg::NoteOff { velocity: x, .. } | Msg::Sustain { depth: x, .. } | Msg::PitchBend { value: x, .. } | Msg::Control { value: x, .. } | Msg::NoteExpr { value: x, .. } => x.is_finite(),
             _ => true,
         };
         if !finite {
@@ -366,7 +369,7 @@ impl Part {
         match msg {
             Msg::NoteOn { channel, note, velocity, id } if p.listens(channel) => {
                 if velocity <= 0.0 {
-                    return self.handle(Msg::NoteOff { channel, note }, p, t);
+                    return self.handle(Msg::note_off(channel, note), p, t);
                 }
                 if !p.in_range(note, velocity) {
                     return;
@@ -386,7 +389,7 @@ impl Part {
                     }
                 }
             }
-            Msg::NoteOff { channel, note } => {
+            Msg::NoteOff { channel, note, velocity } => {
                 self.keys.remove(channel, note);
                 if let Some(v) = self.mono_voice() {
                     let s = self.alloc.slot(v);
@@ -399,13 +402,28 @@ impl Part {
                     }
                 }
                 for v in 0..SLOTS {
-                    if self.alloc.note_off(v, channel, note, self.pedal) {
-                        self.release_voice(v);
+                    // D95: an engine that owns the pedal hears every key-up at once
+                    let owns = self.bank.get(self.kind[v]).owns_pedal();
+                    if self.alloc.note_off(v, channel, note, self.pedal && !owns) {
+                        if owns {
+                            self.bank.get(self.kind[v]).key_up(v, velocity.clamp(0.0, 1.0));
+                        } else {
+                            self.release_voice(v);
+                        }
                     }
                 }
             }
-            Msg::Sustain { channel, on } if p.listens(channel) => {
+            Msg::Sustain { channel, depth } if p.listens(channel) => {
+                let depth = depth.clamp(0.0, 1.0);
+                let on = depth >= 0.5;
                 self.pedal = on;
+                self.pedal_depth = depth;
+                self.bank.get(p.engine).pedal(depth);
+                for v in 0..SLOTS {
+                    if self.alloc.busy(v) && self.kind[v] != p.engine {
+                        self.bank.get(self.kind[v]).pedal(depth);
+                    }
+                }
                 if !on {
                     for v in 0..SLOTS {
                         if self.alloc.pedal_up(v, channel) {
@@ -447,6 +465,8 @@ impl Part {
                 self.keys.clear();
                 self.mono = None;
                 self.pedal = false;
+                self.pedal_depth = 0.0;
+                self.bank.get(p.engine).pedal(0.0);
                 self.soft = false;
             }
             _ => {}
@@ -518,6 +538,7 @@ impl Part {
         let mods = self.mods(v, p, [self.glfo[0].value(p.lfo[0].shape), self.glfo[1].value(p.lfo[1].shape)]);
         self.vgain[v] = Self::voice_gain(&mods);
         let ctx = self.ctx(v, p, t, &mods);
+        self.bank.get(p.engine).pedal(self.pedal_depth);
         self.bank.get(p.engine).start(v, &ctx);
         v
     }

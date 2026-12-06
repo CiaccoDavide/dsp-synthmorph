@@ -66,7 +66,7 @@ fn note_on(acc: &impl ParamAccess, gui: &mut Gui, note: u8) {
 fn note_off(acc: &impl ParamAccess, gui: &mut Gui, note: u8) {
     let channel = channel(acc, gui);
     gui.keyboard.held[note as usize] = false;
-    acc.send(Msg::NoteOff { channel, note });
+    acc.send(Msg::note_off(channel, note));
 }
 
 /// The mouse went down on `note`. With `shift` it latches the note, or releases a
@@ -245,7 +245,7 @@ mod tests {
         let mut gui = Gui::with_presets(crate::presets::PresetBank::with_dir(None));
         note_on(&acc, &mut gui, 60);
         note_off(&acc, &mut gui, 60);
-        assert_eq!(*acc.sent.borrow(), [Msg::note_on(0, 60, VELOCITY), Msg::NoteOff { channel: 0, note: 60 }]);
+        assert_eq!(*acc.sent.borrow(), [Msg::note_on(0, 60, VELOCITY), Msg::note_off(0, 60)]);
     }
 
     #[test]
@@ -263,7 +263,7 @@ mod tests {
         press(&acc, &mut gui, 60, true);
         release_mouse(&acc, &mut gui);
         assert!(!gui.keyboard.latched[60] && !gui.keyboard.held[60]);
-        assert_eq!(acc.sent.borrow().last(), Some(&Msg::NoteOff { channel: 0, note: 60 }));
+        assert_eq!(acc.sent.borrow().last(), Some(&Msg::note_off(0, 60)));
     }
 
     #[test]

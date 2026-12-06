@@ -26,7 +26,7 @@ It is several times the size of any engine so far, so it is built in **six miles
 - **Voices** write the bridge force by zone: L is the bass bridge (keys up to 28), R the treble (all of it from key 88), shared linearly between.
 - **Tests:** the body rings at its modes after an impulse; each mic hears the bass and treble on its own sides (Audience mirrored); Soundboard lengthens the ring; the open lid is brighter and louder; every key peaks near −6 dBFS through the body; no delay; it rings on after the voices, then stops; a mic change doesn't click.
 
-## Milestone 4: dampers, the pedal and resonance
+## Milestone 4: dampers, the pedal and resonance (done; D95 records what was built: hooks `owns_pedal`, `pedal`, `key_up` instead of `VoiceCtx` fields, the bank one-way and in `post`, the damper buzz and duplex moved to milestone 5)
 - **New hooks:**
   - **`Instrument::owns_pedal() -> bool`** (default false). When true, the part sends `release` at key-up even under the pedal, and `VoiceCtx` gains **`pedal: f32`**, the raw CC 64 depth. The part needs that value (today it keeps a bool). Release velocity goes in `VoiceCtx` too, if the part has it.
   - **Note-off velocity:** `Msg::NoteOff` and `Msg::Sustain` carry a velocity and a depth (the plugin, the live app's MIDI and keys, the demo phrases and the tests all build them).

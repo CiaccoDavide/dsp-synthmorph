@@ -22,7 +22,7 @@ fn slide(out: &mut Vec<Timed>, start: f32, len: f32, from: f32, to: f32) {
 
 fn note(out: &mut Vec<Timed>, start: f32, len: f32, note: u8, velocity: f32) {
     out.push((start, Msg::note_on(0, note, velocity)));
-    out.push((start + len, Msg::NoteOff { channel: 0, note }));
+    out.push((start + len, Msg::note_off(0, note)));
 }
 
 /// The named phrase, sorted by time; `None` for an unknown name.
@@ -228,9 +228,9 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
             for (k, (c, mel)) in chords.iter().zip(melody).enumerate() {
                 let t = 2.0 * k as f32;
                 if k > 0 {
-                    out.push((t, Msg::Sustain { channel: 0, on: false }));
+                    out.push((t, Msg::sustain(0, false)));
                 }
-                out.push((t + 0.08, Msg::Sustain { channel: 0, on: true }));
+                out.push((t + 0.08, Msg::sustain(0, true)));
                 for (j, &n) in c.iter().enumerate() {
                     note(&mut out, t + 0.28 * j as f32, 0.35, n, 0.55 + 0.05 * (j == 0) as u8 as f32);
                 }
@@ -238,7 +238,7 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                     note(&mut out, t + 0.6 + 0.8 * j as f32, 0.7, n, 0.7);
                 }
             }
-            out.push((7.48, Msg::Sustain { channel: 0, on: false }));
+            out.push((7.48, Msg::sustain(0, false)));
         }
         // a one-bar funk riff in sixteenths at 100 BPM around E minor, played three
         // times: short notes with gaps (so each key-up is heard), ghost notes at velocity
@@ -431,7 +431,7 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
             for (k, chord) in CHORDS.iter().chain(CHORDS[1..].iter()).enumerate() {
                 let t = 0.75 * k as f32;
                 for &n in held.iter().filter(|n| **n != 0 && !chord.contains(n)) {
-                    out.push((t, Msg::NoteOff { channel: 0, note: n }));
+                    out.push((t, Msg::note_off(0, n)));
                 }
                 for &n in chord.iter().filter(|n| !held.contains(n)) {
                     out.push((t, Msg::note_on(0, n, 0.7)));
@@ -439,7 +439,7 @@ pub fn phrase(name: &str) -> Option<Vec<Timed>> {
                 held = *chord;
             }
             for &n in &held {
-                out.push((0.75 * 9.0, Msg::NoteOff { channel: 0, note: n }));
+                out.push((0.75 * 9.0, Msg::note_off(0, n)));
             }
         }
         _ => return None,
@@ -513,7 +513,7 @@ mod tests {
     #[test]
     fn the_pedal_phrase_changes_the_pedal_at_each_chord_and_ends_with_it_up() {
         let p = phrase("pedal").unwrap();
-        let pedals: Vec<(f32, bool)> = p.iter().filter_map(|e| if let Msg::Sustain { on, .. } = e.1 { Some((e.0, on)) } else { None }).collect();
+        let pedals: Vec<(f32, bool)> = p.iter().filter_map(|e| if let Msg::Sustain { depth, .. } = e.1 { Some((e.0, depth >= 0.5)) } else { None }).collect();
         assert!(pedals.len() >= 8, "{} pedal moves", pedals.len());
         assert!(pedals.windows(2).all(|w| w[0].1 != w[1].1), "presses and lifts alternate: {pedals:?}");
         assert!(pedals[0].1, "it starts with a press");

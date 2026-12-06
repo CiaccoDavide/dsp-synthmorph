@@ -86,12 +86,27 @@ fn stealing_a_voice_never_clicks() {
 fn the_sustain_pedal_holds_released_notes() {
     let s = sine_settings();
     let mut synth = Synth::new(SR, BLOCK);
-    let pedal = |t: u32, on: bool| Event::new(t, Msg::Sustain { channel: 0, on });
+    let pedal = |t: u32, on: bool| Event::new(t, Msg::sustain(0, on));
     let events = [pedal(0, true), on(10, 69, 1.0), off(4800, 69), pedal(24_000, false)];
     let out = render(&mut synth, &s, &events, 1.0);
     let held = rms(&out[(0.3 * SR) as usize..(0.45 * SR) as usize]);
     assert!(db(held) > -12.0, "still ringing under the pedal: {} dB", db(held));
     assert!(rms(&out[(0.8 * SR) as usize..]) < 1e-3, "released when the pedal lifts");
+}
+
+#[test]
+fn a_pedal_that_is_not_the_engines_own_is_down_from_half_depth() {
+    // D95: only an engine that owns the pedal hears its depth; for the rest it is a switch
+    let s = sine_settings();
+    let held = |depth: f32| {
+        let mut synth = Synth::new(SR, BLOCK);
+        let events = [Event::new(0, Msg::Sustain { channel: 0, depth }), on(10, 69, 1.0), off(4800, 69)];
+        let out = render(&mut synth, &s, &events, 0.5);
+        rms(&out[(0.3 * SR) as usize..(0.45 * SR) as usize])
+    };
+    assert!(db(held(0.6)) > -12.0, "0.6 holds: {:.1} dB", db(held(0.6)));
+    assert!(held(0.4) < 1e-3, "0.4 doesn't");
+    assert_eq!(held(0.6), held(1.0), "and any depth past half is the same");
 }
 
 #[test]

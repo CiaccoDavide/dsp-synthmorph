@@ -66,7 +66,7 @@ fn harmonics(x: &[f32], f0: f32) -> (f32, f32) {
 }
 
 fn pedal(time: f32, on: bool) -> Event {
-    Event::new(secs(time) as u32, Msg::Sustain { channel: 0, on })
+    Event::new(secs(time) as u32, Msg::sustain(0, on))
 }
 
 #[test]

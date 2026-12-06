@@ -1,6 +1,7 @@
 //! "Ivory": a physically modelled acoustic piano (D93). Built in milestones: so far
-//! the strings and the hammer (1), the unisons coupled at the bridge (2) and the body
-//! (3: `ivory_body.rs`, run once per part through `post`, D94).
+//! the strings and the hammer (1), the unisons coupled at the bridge (2), the body
+//! (3: `ivory_body.rs`, run once per part through `post`, D94), and the dampers, the
+//! pedal's depth and the sympathetic strings (4, D95).
 //!
 //! **The string is modal.** Each partial n is a damped resonator at the stiff string's
 //! frequency `n f0 sqrt((1 + B n²) / (1 + B))` (so partial 1 is the note), decaying at
@@ -54,6 +55,7 @@ mod m {
     pub const MIC: usize = 1;
     pub const LID: usize = 2;
     pub const BODY: usize = 10;
+    pub const RESONANCE: usize = 9;
     pub const HAMMER: usize = 3;
     pub const DYNAMICS: usize = 4;
     pub const STRETCH: usize = 6;
@@ -328,6 +330,10 @@ struct Voice {
     damp: f32,
     damp_to: f32,
     released: bool,
+    /// How fast the key came up (0..1): a quick release lands the damper sooner.
+    release_speed: f32,
+    /// When the voice started (the engine's note count), to find the newest on a key.
+    order: u64,
     /// The loudest output of the last call, for `finished`.
     level: f32,
 }
@@ -371,7 +377,10 @@ impl Voice {
             in_contact: false,
             damp: 0.0,
             damp_to: 0.0,
-            released: false,
+            // a slot no note has used holds no key
+            released: true,
+            release_speed: 0.5,
+            order: 0,
             level: 0.0,
         }
     }
@@ -504,11 +513,159 @@ pub struct Ivory {
     voices: Vec<Voice>,
     stretch: [[f32; 128]; 3],
     body: Body,
+    sympathy: Sympathy,
+    /// The sustain pedal's depth (D95), and the notes started so far.
+    pedal: f32,
+    notes: u64,
 }
 
 impl Default for Ivory {
     fn default() -> Self {
-        Self { sample_rate: 48_000.0, voices: Vec::new(), stretch: [[0.0; 128]; 3], body: Body::default() }
+        Self { sample_rate: 48_000.0, voices: Vec::new(), stretch: [[0.0; 128]; 3], body: Body::default(), sympathy: Sympathy::default(), pedal: 0.0, notes: 0 }
+    }
+}
+
+/// How far the dampers are lifted off the strings at pedal depth `d`: they clear the
+/// strings between a quarter and three quarters of the travel (half-pedalling lives in
+/// between).
+fn lift(d: f32) -> f32 {
+    let t = ((d - 0.25) / 0.5).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
+/// The lowest and highest keys with strings, and the top of the dampers.
+const FIRST_KEY: usize = 21;
+const KEYS: usize = 88;
+const UNDAMPED: u8 = 89;
+/// Partials per key in the sympathetic bank, and its coupling at Resonance 1.
+const SYMPATHY_PARTIALS: usize = 8;
+const SYMPATHY_GAIN: f32 = 1.0;
+/// A voice louder than this is its key's strings, and the sympathetic bank leaves the
+/// key out.
+const AUDIBLE: f32 = 1e-4;
+/// Below this velocity the hammer never reaches the strings.
+pub const SILENT: f32 = 0.02;
+/// A closed key's strings: the damper's loss (1/s).
+const SHUT: f32 = 140.0;
+
+/// The undamped strings of every key that is not being played, answering the bridge
+/// (D95): each key's first partials as resonators, open while its key is held, the
+/// pedal lifts its damper, or it has none. They hear the voices' bridge force and give
+/// theirs back to the board, one way (they don't drive each other).
+struct Sympathy {
+    /// `[key × SYMPATHY_PARTIALS]`: state, rotation (as `cos`, `sin`, and the open
+    /// string's loss), and each key's openness and whether it still rings.
+    zr: Vec<f32>,
+    zi: Vec<f32>,
+    cr: Vec<f32>,
+    ci: Vec<f32>,
+    cos: Vec<f32>,
+    sin: Vec<f32>,
+    sigma: Vec<f32>,
+    open: Vec<f32>,
+    live: Vec<bool>,
+    /// The model and stretch the bank is tuned for, and the sample period.
+    model: usize,
+    stretch: f32,
+    dt: f32,
+}
+
+impl Default for Sympathy {
+    fn default() -> Self {
+        let v = || vec![0.0f32; KEYS * SYMPATHY_PARTIALS];
+        Self { zr: v(), zi: v(), cr: v(), ci: v(), cos: v(), sin: v(), sigma: v(), open: vec![-1.0; KEYS], live: vec![false; KEYS], model: usize::MAX, stretch: f32::NAN, dt: 1.0 / 48_000.0 }
+    }
+}
+
+impl Sympathy {
+    /// Tune every key's partials for `model` and the stretch (the table times Stretch).
+    fn tune(&mut self, model: usize, stretch: f32, table: &[f32; 128], sr: f32) {
+        if model == self.model && stretch == self.stretch {
+            return;
+        }
+        self.model = model;
+        self.stretch = stretch;
+        self.dt = 1.0 / sr;
+        for k in 0..KEYS {
+            let key = (FIRST_KEY + k) as f32;
+            let km = KeyModel::new(model, key);
+            let f0 = note_hz(key + table[FIRST_KEY + k] * stretch / 100.0);
+            for n in 0..SYMPATHY_PARTIALS {
+                let j = k * SYMPATHY_PARTIALS + n;
+                let f = f0 * km.ratio(n + 1);
+                let w = if f < MAX_NYQUIST * sr { 2.0 * PI * f / sr } else { 0.0 };
+                let (s, c) = w.sin_cos();
+                self.cos[j] = c;
+                self.sin[j] = s;
+                // a silent partial (above the rate) dies at once
+                self.sigma[j] = if w > 0.0 { km.sigma(n + 1, 1.0) } else { 1e4 };
+            }
+            // force the rotations to be worked out again
+            self.open[k] = -1.0;
+        }
+    }
+
+    /// Set key `k`'s openness (0 damped .. 1 free) and its rotations if it changed.
+    fn set_open(&mut self, k: usize, open: f32) {
+        if (open - self.open[k]).abs() < 1e-3 {
+            return;
+        }
+        self.open[k] = open;
+        for n in 0..SYMPATHY_PARTIALS {
+            let j = k * SYMPATHY_PARTIALS + n;
+            let r = (-(self.sigma[j] + (1.0 - open) * SHUT * (1.0 + 0.1 * n as f32)) * self.dt).exp();
+            self.cr[j] = r * self.cos[j];
+            self.ci[j] = r * self.sin[j];
+        }
+    }
+
+    /// One chunk: `l` and `r` hold the voices' bridge force (bass and treble); every
+    /// ringing key adds its own, at coupling `gain`.
+    fn process(&mut self, gain: f32, l: &mut [f32], r: &mut [f32]) {
+        let drive = l.iter().chain(r.iter()).fold(0.0f32, |m, x| m.max(x.abs())) * gain;
+        for k in 0..KEYS {
+            // an open key wakes when anything drives it
+            if !self.live[k] && self.open[k] > 0.0 && drive > 1e-9 {
+                self.live[k] = true;
+            }
+            if !self.live[k] {
+                continue;
+            }
+            let zone = ((FIRST_KEY + k) as f32 - 28.0) / 60.0;
+            let zone = zone.clamp(0.0, 1.0);
+            let o = k * SYMPATHY_PARTIALS;
+            let mut loud = 0.0f32;
+            for (a, b) in l.iter_mut().zip(r.iter_mut()) {
+                let x = (*a + *b) * gain;
+                let mut y = 0.0;
+                for n in 0..SYMPATHY_PARTIALS {
+                    let j = o + n;
+                    // each partial is driven in proportion to how little it is damped
+                    let p = self.zr[j] + x * (1.0 - self.cr[j].hypot(self.ci[j]));
+                    let q = self.zi[j];
+                    self.zr[j] = p * self.cr[j] - q * self.ci[j];
+                    self.zi[j] = p * self.ci[j] + q * self.cr[j];
+                    // the bridge hears odd and even partials with opposite signs
+                    y += if n % 2 == 0 { -self.zi[j] } else { self.zi[j] };
+                }
+                loud = loud.max(y.abs());
+                *a += y * (1.0 - zone);
+                *b += y * zone;
+            }
+            // a key that has fallen silent, with nothing driving it, stops costing anything
+            if loud < 1e-9 && drive <= 1e-9 {
+                self.live[k] = false;
+                for j in o..o + SYMPATHY_PARTIALS {
+                    self.zr[j] = 0.0;
+                    self.zi[j] = 0.0;
+                }
+            }
+        }
+    }
+
+    /// Whether any key still rings.
+    fn ringing(&self) -> bool {
+        self.live.iter().any(|&l| l)
     }
 }
 
@@ -567,11 +724,62 @@ impl Instrument for Ivory {
     fn post(&mut self, macros: &[f32; MACROS], l: &mut [f32], r: &mut [f32]) {
         let mac = |i: usize| INFO.macros[i].map(macros[i]);
         let choice = |i: usize| mac(i).round().max(0.0) as usize;
-        self.body.process(choice(m::MODEL), choice(m::MIC), choice(m::LID), mac(m::BODY), l, r);
+        let model = choice(m::MODEL).min(2);
+        let resonance = mac(m::RESONANCE);
+        if resonance > 0.0 {
+            // which keys are open: held, lifted by the pedal, or without dampers. A key
+            // whose voice sounds is left out: that voice is its strings.
+            let lifted = lift(self.pedal);
+            let mut held = [false; KEYS];
+            let mut sounding = [false; KEYS];
+            for v in &self.voices {
+                let k = v.key_number as usize;
+                if !(FIRST_KEY..FIRST_KEY + KEYS).contains(&k) {
+                    continue;
+                }
+                if !v.released {
+                    held[k - FIRST_KEY] = true;
+                }
+                if v.flying || v.level > AUDIBLE {
+                    sounding[k - FIRST_KEY] = true;
+                }
+            }
+            self.sympathy.tune(model, mac(m::STRETCH), &self.stretch[model], self.sample_rate);
+            for k in 0..KEYS {
+                let free = if held[k] || FIRST_KEY + k >= UNDAMPED as usize { 1.0 } else { lifted };
+                self.sympathy.set_open(k, if sounding[k] { 0.0 } else { free });
+            }
+            self.sympathy.process(SYMPATHY_GAIN * resonance, l, r);
+        }
+        self.body.process(model, choice(m::MIC), choice(m::LID), mac(m::BODY), l, r);
     }
 
     fn post_ringing(&self) -> bool {
-        self.body.ringing()
+        self.body.ringing() || self.sympathy.ringing()
+    }
+
+    fn owns_pedal(&self) -> bool {
+        true
+    }
+
+    fn pedal(&mut self, depth: f32) {
+        self.pedal = depth.clamp(0.0, 1.0);
+    }
+
+    fn key_up(&mut self, voice: usize, velocity: f32) {
+        let v = &mut self.voices[voice];
+        v.released = true;
+        v.release_speed = velocity.clamp(0.0, 1.0);
+    }
+
+    fn begin_chunk(&mut self, _len: usize, busy: &[bool; SLOTS]) {
+        // a voice the part let go of without a key-up (stolen, all notes off) no
+        // longer holds its key
+        for (v, &b) in self.voices.iter_mut().zip(busy) {
+            if !b {
+                v.released = true;
+            }
+        }
     }
 
     fn start(&mut self, voice: usize, ctx: &VoiceCtx) {
@@ -580,7 +788,37 @@ impl Instrument for Ivory {
         let model = (mac(m::MODEL).round() as usize).min(2);
         let key = KeyModel::new(model, ctx.key as f32);
         let stretch = self.stretch[model][ctx.key.min(127) as usize] * mac(m::STRETCH);
+        // a key struck again while its strings still ring: the hammer meets them moving.
+        // The newest voice on the key hands its strings over (to itself when the part
+        // reuses the slot), and any other falls silent: a key has one set of strings.
+        self.notes += 1;
+        let alive = |v: &Voice| v.flying || v.level > 0.0;
+        let from = (0..self.voices.len())
+            .filter(|&u| self.voices[u].key_number == ctx.key && self.voices[u].model == model && alive(&self.voices[u]))
+            .max_by_key(|&u| self.voices[u].order);
+        if let Some(u) = from {
+            if u != voice {
+                let (a, b) = if u < voice { let (x, y) = self.voices.split_at_mut(voice); (&mut x[u], &mut y[0]) } else { let (x, y) = self.voices.split_at_mut(u); (&mut y[0], &mut x[voice]) };
+                b.zr.copy_from_slice(&a.zr);
+                b.zi.copy_from_slice(&a.zi);
+                b.modes = a.modes;
+                b.note = a.note;
+                b.unison = a.unison;
+            }
+        }
+        for u in 0..self.voices.len() {
+            if u != voice && self.voices[u].key_number == ctx.key && alive(&self.voices[u]) {
+                let o = &mut self.voices[u];
+                o.zr.fill(0.0);
+                o.zi.fill(0.0);
+                o.flying = false;
+                o.level = 0.0;
+                o.released = true;
+            }
+        }
+        let keep = from.is_some();
         let v = &mut self.voices[voice];
+        v.order = self.notes;
         v.model = model;
         v.key = key;
         v.key_number = ctx.key;
@@ -588,9 +826,12 @@ impl Instrument for Ivory {
         v.damp = 0.0;
         v.damp_to = 0.0;
         v.released = false;
-        v.zr.fill(0.0);
-        v.zi.fill(0.0);
-        v.modes = 0;
+        v.release_speed = 0.5;
+        if !keep {
+            v.zr.fill(0.0);
+            v.zi.fill(0.0);
+            v.modes = 0;
+        }
         v.strings = strings_for(ctx.key as f32);
         // the soft pedal shifts the action: the hammer misses one string
         v.struck = if ctx.soft && v.strings > 1 { v.strings - 1 } else { v.strings };
@@ -605,42 +846,48 @@ impl Instrument for Ivory {
         // and meets the strings with the felt's softer, less worn part
         v.hk = key.stiff * (8.0f32).powf(hard - 0.5) * if ctx.soft { SOFT_FELT } else { 1.0 };
         v.hp = key.exponent + 0.4 * (hard - 0.5);
-        v.flying = true;
+        // a key pressed slowly enough never throws its hammer (the escapement lets it fall
+        // back): it lifts its damper silently, and its strings ring only in sympathy
+        v.flying = ctx.velocity >= SILENT;
         v.last_d = 0.0;
         v.contacts = 0;
         v.contact_len = 0;
         v.in_contact = false;
-        v.level = 1.0;
+        v.level = if v.flying { 1.0 } else { 0.0 };
     }
 
     fn release(&mut self, voice: usize) {
-        let v = &mut self.voices[voice];
-        v.released = true;
+        self.key_up(voice, 0.5);
     }
 
     fn finished(&self, voice: usize) -> bool {
+        // a held key keeps its voice (and its open strings), however quiet
         let v = &self.voices[voice];
-        !v.flying && v.level < 1e-5
+        v.released && !v.flying && v.level < 1e-5
     }
 
     fn render(&mut self, voice: usize, ctx: &VoiceCtx, l: &mut [f32], r: &mut [f32]) {
         let sr = self.sample_rate;
         let mac = |i: usize| INFO.macros[i].map(ctx.macros[i]);
         let stretch = self.stretch[self.voices[voice].model][ctx.key.min(127) as usize] * mac(m::STRETCH);
+        let pedal = self.pedal;
         let v = &mut self.voices[voice];
         let note = ctx.note + stretch / 100.0;
         let unison = mac(m::UNISON);
         if (note - v.note).abs() > 1e-4 || (unison - v.unison).abs() > 1e-4 {
             v.tune(note, unison, sr);
         }
-        // the damper: a released key below the undamped top lands its damper
-        if v.released && ctx.key < 89 {
-            let t = 0.02 + 0.5 * (1.0 - mac(m::DAMPER));
-            v.damp_to = 6.908 / t;
-        }
+        // the damper: on a released key below the undamped top, as far down as the
+        // pedal lets it; it is felt, slower to stop the heavy bass strings
+        let bass = ((60.0 - ctx.key as f32) / 39.0).clamp(0.0, 1.0);
+        let down = if v.released && ctx.key < UNDAMPED { 1.0 - lift(pedal) } else { 0.0 };
+        let t = (0.02 + 0.5 * (1.0 - mac(m::DAMPER))) * (1.0 + 1.5 * bass);
+        v.damp_to = down * 6.908 / t;
         if v.damp != v.damp_to {
-            // land over about 40 ms
-            let step = v.damp_to * l.len() as f32 / (0.04 * sr);
+            // it lands over 20 ms for a fast release to 80 ms for a slow one (longer in
+            // the bass), and lifts at once
+            let land = (0.08 - 0.06 * v.release_speed) * (1.0 + bass);
+            let step = v.damp_to * l.len() as f32 / (land * sr);
             v.damp = if v.damp < v.damp_to { (v.damp + step).min(v.damp_to) } else { v.damp_to };
             v.rotate();
         }

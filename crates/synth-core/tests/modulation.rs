@@ -200,7 +200,7 @@ fn random_gives_each_note_its_own_value() {
     let mut synth = Synth::new(SR, BLOCK);
     let mut pitches = Vec::new();
     for _ in 0..4 {
-        let out = render(&mut synth, &s, &[Event::new(0, Msg::note_on(0, 69, 1.0)), Event::new(secs(0.25) as u32, Msg::NoteOff { channel: 0, note: 69 })], 0.3);
+        let out = render(&mut synth, &s, &[Event::new(0, Msg::note_on(0, 69, 1.0)), Event::new(secs(0.25) as u32, Msg::note_off(0, 69))], 0.3);
         pitches.push(12.0 * (crossing_hz(&out[secs(0.05)..secs(0.2)]) / 440.0).log2());
     }
     assert!(pitches.iter().all(|p| p.abs() <= 1.01), "within ±1 semitone: {pitches:?}");

@@ -6,7 +6,10 @@
 //! bridge, decay twice over when mistuned and once when in tune, and the soft pedal
 //! misses a string; the body rings at its modes, each mic hears the bass and treble on
 //! its own sides, Soundboard lengthens the ring and the lid brightens it, and the body
-//! adds no delay and rings on after the voices, then stops; and the call size, a second render and the macros' extremes
+//! adds no delay and rings on after the voices, then stops; the pedal holds and lifts
+//! the dampers by its depth, the dampers land by the release speed and slower in the
+//! bass, held and pedalled strings ring in sympathy, and a restruck string keeps its
+//! motion; and the call size, a second render and the macros' extremes
 //! change nothing they shouldn't.
 
 mod common;
@@ -395,7 +398,10 @@ fn body_impulse(set: &[(&str, f32)], seconds: f32) -> (Vec<f32>, Vec<f32>) {
     e.reset(SR, 256);
     let (mut l, mut r) = (vec![0.0f32; secs(seconds)], vec![0.0f32; secs(seconds)]);
     l[0] = 1.0;
-    e.body_run(&macros(set), &mut l, &mut r);
+    // the body alone: no sympathetic strings
+    let mut m = macros(set);
+    m[index("resonance")] = 0.0;
+    e.body_run(&m, &mut l, &mut r);
     (l, r)
 }
 
@@ -472,7 +478,7 @@ fn the_body_rings_on_after_the_voices_then_stops() {
     let mut st = s(&[("body", 1.0)]);
     st.parts[0].amp.release = 0.005;
     let x = play(&st, &[on(0, 40, 1.0), off(secs(0.2) as u32, 40)], 8.0);
-    // the voice is gone 5 ms after the key; the board still rings
+    // the damper stops the strings; the board (and the undamped top strings) ring on
     let after = rms(&x[secs(0.25)..secs(0.3)]);
     assert!(db(after) > -90.0, "{:.1} dB", db(after));
     // and then the part stops calling it: exact silence
@@ -487,4 +493,90 @@ fn changing_the_mic_does_not_click() {
     let tail = &a[a.len() - 64..];
     let jump = (b[0] - tail[63]).abs();
     assert!(jump < 4.0 * max_step(tail) + 1e-3, "jump {jump:.4}, steps {:.4}", max_step(tail));
+}
+
+fn pedal_at(t: f32, depth: f32) -> synth_core::Event {
+    synth_core::Event::new(secs(t) as u32, synth_core::Msg::Sustain { channel: 0, depth })
+}
+
+fn off_at(t: f32, note: u8, velocity: f32) -> synth_core::Event {
+    synth_core::Event::new(secs(t) as u32, synth_core::Msg::NoteOff { channel: 0, note, velocity })
+}
+
+#[test]
+fn the_pedal_holds_a_released_note_and_letting_it_up_damps_it() {
+    let x = play(&s(&[]), &[pedal_at(0.0, 1.0), on(0, 60, 0.8), off_at(0.3, 60, 0.5), pedal_at(1.0, 0.0)], 1.6);
+    let held = play(&s(&[]), &[on(0, 60, 0.8)], 1.0);
+    let at = |x: &[f32], a: f32| rms(&x[secs(a)..secs(a + 0.1)]);
+    // the key is up but the pedal holds it like a held key
+    assert!(db(at(&x, 0.9) / at(&held, 0.9)).abs() < 1.5, "{:.1} dB", db(at(&x, 0.9) / at(&held, 0.9)));
+    assert!(db(at(&x, 1.4) / at(&x, 0.9)) < -40.0, "damped: {:.1} dB", db(at(&x, 1.4) / at(&x, 0.9)));
+}
+
+#[test]
+fn half_pedalling_damps_part_way() {
+    let after = |d: f32| {
+        let x = play(&s(&[]), &[pedal_at(0.0, d), on(0, 60, 0.8), off_at(0.3, 60, 0.5)], 0.8);
+        db(rms(&x[secs(0.6)..secs(0.7)]) / rms(&x[secs(0.2)..secs(0.3)]))
+    };
+    let (up, half, down) = (after(0.0), after(0.5), after(1.0));
+    assert!(up < half - 6.0 && half < down - 10.0, "up {up:.1}, half {half:.1}, down {down:.1} dB");
+}
+
+#[test]
+fn bass_dampers_take_longer_than_treble_ones() {
+    let fall = |key: u8| {
+        let x = play(&s(&[]), &[on(0, key, 0.8), off_at(0.5, key, 0.5)], 0.8);
+        db(rms(&x[secs(0.45)..secs(0.5)]) / rms(&x[secs(0.65)..secs(0.7)]))
+    };
+    assert!(fall(36) < fall(72) - 10.0, "36: {:.1} dB, 72: {:.1} dB", fall(36), fall(72));
+}
+
+#[test]
+fn a_quick_release_lands_the_damper_sooner() {
+    let soon = |v: f32| {
+        let x = play(&s(&[]), &[on(0, 60, 0.8), off_at(0.5, 60, v)], 0.6);
+        db(rms(&x[secs(0.53)..secs(0.54)]) / rms(&x[secs(0.48)..secs(0.5)]))
+    };
+    assert!(soon(1.0) < soon(0.1) - 2.0, "fast {:.1} dB, slow {:.1} dB", soon(1.0), soon(0.1));
+}
+
+#[test]
+fn a_silently_held_key_rings_in_sympathy() {
+    // pressed too slowly to throw its hammer, a key makes no sound of its own
+    let silent = play(&s(&[]), &[on(0, 48, 0.01)], 0.5);
+    assert_eq!(peak(&silent), 0.0);
+    // but its strings, free of their damper, answer C4 at C3's second partial
+    let f = note_hz(60.0);
+    let after = |held: bool| {
+        let mut ev = vec![on(secs(0.1) as u32, 60, 1.0), off_at(0.4, 60, 0.5)];
+        if held {
+            ev.push(on(0, 48, 0.01));
+        }
+        let x = play(&s(&[]), &ev, 1.3);
+        band_peak(&x[secs(0.8)..secs(1.3)], f * 0.98, f * 1.05)
+    };
+    assert!(db(after(true) / after(false).max(1e-12)) > 20.0, "{:.1} dB", db(after(true) / after(false).max(1e-12)));
+}
+
+#[test]
+fn the_pedal_adds_a_halo_as_large_as_resonance() {
+    let halo = |res: f32| {
+        let held = play(&s(&[("resonance", res)]), &[on(0, 60, 0.8)], 2.0);
+        let pedal = play(&s(&[("resonance", res)]), &[pedal_at(0.0, 1.0), on(0, 60, 0.8)], 2.0);
+        db(rms(&pedal[secs(1.0)..]) / rms(&held[secs(1.0)..]))
+    };
+    assert_eq!(halo(0.0), 0.0);
+    assert!(halo(1.0) > 1.5 && halo(1.0) > halo(0.5) + 0.5, "Resonance 0.5: {:.2} dB, 1: {:.2} dB", halo(0.5), halo(1.0));
+}
+
+#[test]
+fn a_restruck_string_keeps_its_motion_without_a_click() {
+    let again = play(&s(&[]), &[on(0, 60, 0.6), on(secs(0.5) as u32, 60, 0.6)], 0.8);
+    let fresh = play(&s(&[]), &[on(0, 60, 0.6)], 0.3);
+    let step = max_step(&again[secs(0.5) - 2..secs(0.5) + 200]);
+    assert!(step < 2.0 * max_step(&fresh[..200]), "step {step:.4}");
+    // one set of strings, already moving: no quieter than a fresh strike, and no double
+    let (a, f) = (rms(&again[secs(0.5)..secs(0.7)]), rms(&fresh[..secs(0.2)]));
+    assert!(db(a / f) > -1.0 && db(a / f) < 4.0, "{:.1} dB", db(a / f));
 }

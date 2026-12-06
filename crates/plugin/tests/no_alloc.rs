@@ -30,7 +30,7 @@ fn the_engine_never_allocates_with_or_without_part_colours() {
         let _ = notes.push(Msg::note_on((block % 3) as u8, (block % 90 + 20) as u8, 0.7));
         let events = [
             Event::new(5, Msg::note_on(0, (block % 60 + 30) as u8, 0.9)),
-            Event::new(200, Msg::NoteOff { channel: 0, note: ((block + 50) % 60 + 30) as u8 }),
+            Event::new(200, Msg::note_off(0, ((block + 50) % 60 + 30) as u8)),
         ];
         // 2 x max_block too: the analyzer must cope with a block longer than the part outputs
         let n = [max_block, 64, 2 * max_block][block as usize % 3];

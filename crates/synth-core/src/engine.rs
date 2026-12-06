@@ -213,6 +213,24 @@ pub trait Instrument: Send {
     fn post_ringing(&self) -> bool {
         false
     }
+
+    /// Whether the engine handles the sustain pedal itself (D95). If so, the part tells
+    /// it every key-up at once, pedal or not, through `key_up` (and never starts the amp
+    /// envelope's release for it: the voice ends when the engine says it has
+    /// `finished`), and passes the pedal's depth to `pedal`.
+    fn owns_pedal(&self) -> bool {
+        false
+    }
+
+    /// The sustain pedal's depth, 0..1, when it moves and before each note starts (only
+    /// for an engine that `owns_pedal`).
+    fn pedal(&mut self, _depth: f32) {}
+
+    /// A key let go of `voice` at release speed `velocity` (0..1), for an engine that
+    /// `owns_pedal`.
+    fn key_up(&mut self, voice: usize, _velocity: f32) {
+        self.release(voice);
+    }
 }
 
 #[cfg(test)]

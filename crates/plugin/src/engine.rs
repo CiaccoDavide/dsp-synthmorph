@@ -373,7 +373,7 @@ mod tests {
         assert!(meters.key_down(0, 36) && !meters.key_down(0, 64));
         assert!(meters.key_down(1, 64) && meters.key_down(1, 100) && !meters.key_down(1, 36));
         assert!((2..PARTS).all(|p| (0..128).all(|n| !meters.key_down(p, n))));
-        e.process(&[Event::new(0, Msg::NoteOff { channel: 0, note: 64 })], &mut l, &mut r, &s, false);
+        e.process(&[Event::new(0, Msg::note_off(0, 64))], &mut l, &mut r, &s, false);
         assert!(!meters.key_down(1, 64) && meters.key_down(1, 100));
     }
 

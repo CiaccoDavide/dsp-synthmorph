@@ -234,7 +234,7 @@ fn keys_down_follow_each_part_and_its_range() {
     assert_eq!(down(&synth, 0), [40]);
     assert_eq!(down(&synth, 1), [67, 127]);
     // the pedal keeps the voice, not the key
-    render(&mut synth, &s, &[Event::new(0, synth_core::Msg::Sustain { channel: 0, on: true }), off(0, 67)], 0.02);
+    render(&mut synth, &s, &[Event::new(0, synth_core::Msg::sustain(0, true)), off(0, 67)], 0.02);
     assert_eq!(down(&synth, 1), [127]);
     assert!(synth.active_voices(1) >= 2);
 }

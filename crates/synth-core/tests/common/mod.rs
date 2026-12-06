@@ -12,7 +12,7 @@ pub fn on(time: u32, note: u8, velocity: f32) -> Event {
 }
 
 pub fn off(time: u32, note: u8) -> Event {
-    Event::new(time, Msg::NoteOff { channel: 0, note })
+    Event::new(time, Msg::note_off(0, note))
 }
 
 /// Render `seconds` of the rack, firing `events` (times in samples from the start,

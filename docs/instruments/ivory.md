@@ -65,8 +65,9 @@ A new hook, `Instrument::post(&mut self, macros, l, r)` (D94), runs on the part'
   - **Which keys are open:** a key's set is undamped while:
     - its key is down;
     - the sustain pedal lifts the dampers, by the continuous pedal depth;
-    - or it has no damper (the top 18 keys).
-    Damped keys cost nothing (skipped).
+    - or it has no damper (the top 20 keys, from 89).
+    A key whose own voice sounds is left out (that voice is its strings). The bank hears the voices one way: its keys don't drive each other or the voices (D95). Silent, undriven keys cost nothing (skipped).
+  - **A silent press:** a velocity under 0.02 holds a key with its damper up and no hammer blow.
   - **Duplex:** a few resonators above the treble bridge at the aliquot ratios.
 - **Mechanical noises,** synthesized, through the soundboard:
   - the keybed thump (scaled by velocity);

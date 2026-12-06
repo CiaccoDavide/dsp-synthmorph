@@ -38,7 +38,7 @@ fn note(s: &Settings, n: u8, vel: f32, seconds: f32) -> Vec<f32> {
 }
 
 fn pedal(t: f32, on: bool) -> Event {
-    Event::new(secs(t) as u32, Msg::Sustain { channel: 0, on })
+    Event::new(secs(t) as u32, Msg::sustain(0, on))
 }
 
 fn cents(hz: f32, want: f32) -> f32 {

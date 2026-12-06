@@ -38,13 +38,14 @@ fn processing_never_allocates() {
                 let x = (k as f32 / 4.0) - 1.0;
                 let msg = match (block + k) % 9 {
                     0 | 1 => Msg::NoteOn { channel, note, velocity: 0.9, id: Some((block * 8 + k) as i32) },
-                    2 | 3 => Msg::NoteOff { channel, note },
+                    2 | 3 => Msg::note_off(channel, note),
                     4 => Msg::PitchBend { channel, value: x },
                     5 => Msg::Control { channel, ctl: [Ctl::ModWheel, Ctl::Pressure, Ctl::Brightness][k as usize % 3], value: x.abs() },
                     6 => Msg::NoteExpr { channel, note, id: None, expr: Expr::Pressure, value: x.abs() },
                     7 => Msg::NoteExpr { channel, note: 0, id: Some((block * 8 + k) as i32 - 9), expr: Expr::Tuning, value: x * 24.0 },
                     _ if k % 2 == 0 => Msg::SoftPedal { channel: 0, on: block % 3 == 0 },
-                    _ => Msg::Sustain { channel: 0, on: block % 2 == 0 },
+                    // every pedal depth, half-pedalling included (D95)
+                    _ => Msg::Sustain { channel: 0, depth: (block % 5) as f32 / 4.0 },
                 };
                 events.push(Event::new(k * 50, msg));
             }
