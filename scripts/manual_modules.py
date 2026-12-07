@@ -358,7 +358,7 @@ DESCRIPTIONS = {
     "Spray Lead": "Each note starts at the crest of a short, steep wave and throws spray: an airy mono lead.",
     "Breaker Bass": "Root and octave hitting at the crest of a short wave, silent between: a breathy bass.",
     "Spindrift": "Spray off a breaking wave with only a hint of pitch: short splashes to play as percussion.",
-    "Surf Organ": "Gentle, steady waves ringing the root and octave, never quite calm: an organ played by the sea.",
+    "Sea Hum": "Gentle, steady surf with the root and its octave humming faintly inside it: a calm sea to hold under a melody.",
     "Storm Surge": "Steep, uneven breakers crashing in a roar of foam, the backwash dragging the pitch down. Play low notes.",
     "Riptide": "Each note starts in the backwash, its pitch sinking as the water pulls back: a sliding mono lead.",
     "Deep Current": "Long, dark waves on root and fifth, each note rolling in on its own: a slow, rumbling pad.",

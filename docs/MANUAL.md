@@ -48,7 +48,7 @@ Play one part from a keyboard, layer several on the same keys, split the keyboar
 - **Effects:** Chorus, a synced stereo delay and a reverb, with a send from every part and an order you choose.
 - **Expressive:** Mod wheel, aftertouch, CC 74, MPE and the CLAP/VST3 per-note expressions. Concert pitch from 415 to 466 Hz.
 - **The spectrogram:** Three palettes and a hover readout; the **Parts** chip colours it by part.
-- **Presets:** 277 factory presets, each with a sample, your own as plain JSON files, and part presets that load one sound into one part.
+- **Presets:** 542 factory presets, each with a sample, your own as plain JSON files, and part presets that load one sound into one part.
 - **Real-time safe:** The audio thread never allocates, locks or waits. Tests check it in every debug build.
 
 <a id="install"></a>
@@ -59,7 +59,7 @@ Play one part from a keyboard, layer several on the same keys, split the keyboar
 
 > **Latency:** Synthmorph adds no latency of its own: a note starts on the exact sample it was played. Your audio interface and buffer size add their own delay. Bluetooth headphones add 150–250 ms that no software can remove, so play through wired headphones or an audio interface.
 
-> **CPU:** One Analog voice costs about 0.3% of real time on an Apple M2 Pro at 512 samples. Eight parts of 16 Analog voices each use about a quarter of one core. See [page 157](#perf).
+> **CPU:** One Analog voice costs about 0.3% of real time on an Apple M2 Pro at 512 samples. Eight parts of 16 Analog voices each use about a quarter of one core. See [page 187](#perf).
 
 ### What's in the package
 
@@ -2208,11 +2208,12 @@ There are two kinds of preset: a **multi** holds the whole synth, all eight part
 
 #### The preset menu
 
-- Click the preset name to open the menu: the factory multis, then yours.
+- Click the preset name to open the menu: the factory presets, grouped by engine, then yours. It opens at the current preset.
+- Each engine's presets sit under its name, in its colour (the accent of its Engine card); the dot before every preset, and before the name in the header, is that colour. Presets that play several engines name them at the right.
 - **Save multi** saves the whole synth under a new name. **Save** next to the menu does the same.
 - **Open folder** shows your presets in Finder; **Rescan** reads the folder again after you add files.
 - Below them, the selected part's actions: **Load into part** (the part presets), **Save part**, and **Init part**, which gives the part a plain sound.
-- **‹** and **›** step through the multis.
+- **‹** and **›** step through the presets in the menu's order.
 
 ![](manual/media/menu-crop.png)
 
@@ -2246,6 +2247,13 @@ Presets are small JSON files in `~/Library/Application Support/Synthmorph/Preset
 | Glide Lead<br>*Sine* | One voice that slides into every note (Mono, 80 ms glide).<br>Sample: the lead phrase | <img src="media/glide-lead.png" width="240"> |
 | Split Bass + Keys<br>*2 parts · Sine + Sine* | A mono bass below C4 and soft keys from C4 up, on one channel. A split.<br>Sample: the split phrase | <img src="media/split-bass-keys.png" width="240"> |
 | Wobble Bass<br>*Sine* | A mono bass whose tone wobbles in sixteenths (a synced LFO) and drops into each note; harder notes are brighter.<br>Sample: the bass phrase | <img src="media/wobble-bass.png" width="240"> |
+| Chorus Keys<br>*Sine* | Soft sine keys through the chorus, in a small room.<br>Sample: the chords phrase | <img src="media/chorus-keys.png" width="240"> |
+| Sub Drop<br>*Sine* | A mono sine boom whose pitch falls an octave into each note (Env 1 to Pitch). Play single low notes.<br>Sample: the hits phrase | <img src="media/sub-drop.png" width="240"> |
+| Sine Whistle<br>*Sine* | A pure whistle an octave up, sliding between overlapping notes, with a gentle vibrato.<br>Sample: the lead phrase | <img src="media/sine-whistle.png" width="240"> |
+| Tremolo Keys<br>*Sine* | Soft decaying keys pulsing in eighths (a synced LFO on Level); harder notes are brighter.<br>Sample: the pedal phrase | <img src="media/tremolo-keys.png" width="240"> |
+| Tin Lullaby<br>*Sine* | Tiny, high plinks an octave up in a dotted-eighth echo, like a wind-up music box.<br>Sample: the nocturne phrase | <img src="media/tin-lullaby.png" width="240"> |
+| Robot Chatter<br>*Sine* | Hold a note: its pitch jumps at random in sixteenths and a fast LFO chops it into words.<br>Sample: the drone phrase | <img src="media/robot-chatter.png" width="240"> |
+| Velocity Keys<br>*2 parts · Sine + Analog* | A velocity layer: soft notes play sine keys, notes at velocity 90 and up an Analog brass stab.<br>Sample: the dynamics phrase | <img src="media/velocity-keys.png" width="240"> |
 | Analog Bass<br>*Analog* | A saw over a square an octave down, plus the sub, through a ladder filter that snaps shut after each note.<br>Sample: the bass phrase | <img src="media/analog-bass.png" width="240"> |
 | Saw Lead<br>*Analog* | Two detuned saws, legato with a short glide and a light vibrato.<br>Sample: the lead phrase | <img src="media/saw-lead.png" width="240"> |
 | Warm Pad<br>*Analog* | Slow detuned saws through a soft low-pass that opens with the swell and drifts; the notes spread across the stereo field by key.<br>Sample: the chords phrase | <img src="media/warm-pad.png" width="240"> |
@@ -2253,269 +2261,527 @@ Presets are small JSON files in `~/Library/Application Support/Synthmorph/Preset
 | Square Pluck<br>*Analog* | A narrow square and a triangle an octave up, plucked by the filter envelope.<br>Sample: the arp phrase | <img src="media/square-pluck.png" width="240"> |
 | Echo Pluck<br>*Analog* | A pluck through a dotted-eighth ping-pong delay that feeds the reverb.<br>Sample: the arp phrase | <img src="media/echo-pluck.png" width="240"> |
 | Space Pad<br>*Analog* | Slow detuned saws, widened by the chorus, in a long dark hall.<br>Sample: the chords phrase | <img src="media/space-pad.png" width="240"> |
-| Chorus Keys<br>*Sine* | Soft sine keys through the chorus, in a small room.<br>Sample: the chords phrase | <img src="media/chorus-keys.png" width="240"> |
+| PWM Strings<br>*Analog* | Two squares whose pulse width an LFO sweeps, chorused: a warm string machine for chords.<br>Sample: the chords phrase | <img src="media/pwm-strings.png" width="240"> |
+| Night Wind<br>*Analog* | Noise through a resonant band-pass that drifts and gusts; the key moves it a little. Hold notes.<br>Sample: the drone phrase | <img src="media/night-wind.png" width="240"> |
+| Laser Zap<br>*Analog* | A screaming filter that snaps shut while the pitch falls an octave: a zap on every note.<br>Sample: the steps phrase | <img src="media/laser-zap.png" width="240"> |
+| Chord Stab<br>*Analog* | Short, bright saw chords that close at once; harder chords are brighter. For off-beat stabs.<br>Sample: the comp phrase | <img src="media/chord-stab.png" width="240"> |
+| Noise Snap<br>*Analog* | A noise burst over a falling triangle: a snare-like snap that follows the key.<br>Sample: the beat phrase | <img src="media/noise-snap.png" width="240"> |
+| Bass + Pad<br>*3 parts · Analog + Analog + Sine* | A split with a layer: an Analog bass below C4; above it a chorused saw pad and a sine bell an octave up.<br>Sample: the split phrase | <img src="media/bass-pad.png" width="240"> |
 | Glass EP<br>*Opal* | The 1980s FM electric piano: a round body pair and a 14:1 tine pair. Harder notes ring the tine.<br>Sample: the dynamics phrase | <img src="media/glass-ep.png" width="240"> |
 | Tubular Bell<br>*Opal* | An inharmonic 1 : 3.5 bell whose upper partial fades before the body (C.Decay).<br>Sample: the lead phrase | <img src="media/tubular-bell.png" width="240"> |
 | FM Slap Bass<br>*Opal* | A bright, slapped attack that drops to a round low end; Mono.<br>Sample: the bass phrase | <img src="media/fm-slap-bass.png" width="240"> |
 | Marimba<br>*Opal* | A 1 : 4 mallet: a short, woody tick over a quickly fading tone.<br>Sample: the arp phrase | <img src="media/marimba.png" width="240"> |
 | Crystal Pad<br>*Opal* | Four slightly detuned sines side by side (algorithm 8), slow and wide, through chorus and reverb.<br>Sample: the chords phrase | <img src="media/crystal-pad.png" width="240"> |
 | Metal Clang<br>*Opal* | Operator 4 fixed at 1128 Hz over three carriers: the same metallic clang on every key.<br>Sample: the arp phrase | <img src="media/metal-clang.png" width="240"> |
+| Opal Horns<br>*Opal* | A 1:1 stack with feedback whose brightness swells in with each chord, with a light vibrato: horns.<br>Sample: the chords phrase | <img src="media/opal-horns.png" width="240"> |
+| Teak Block<br>*Opal* | A 1 : 3.5 pair that dies in a quarter second: a hollow wooden block.<br>Sample: the steps phrase | <img src="media/teak-block.png" width="240"> |
+| Feedback Lead<br>*Opal* | A buzzy lead an octave down from operator 4 feeding back into a 1:1 stack, gliding between overlapping notes. The mod wheel adds buzz.<br>Sample: the lead phrase | <img src="media/feedback-lead.png" width="240"> |
+| Opal Celesta<br>*Opal* | Small, bright bells an octave up whose upper partial fades first.<br>Sample: the cadence phrase | <img src="media/opal-celesta.png" width="240"> |
+| Dial Static<br>*Opal* | Full feedback at 16x tears the sound into noise that comes and goes: a radio between stations. Hold notes.<br>Sample: the drone phrase | <img src="media/dial-static.png" width="240"> |
 | Nylon<br>*Strand* | A soft pulse plucked over the middle of the string, through the body: a classical guitar.<br>Sample: the arp phrase | <img src="media/nylon.png" width="240"> |
 | Steel Pick<br>*Strand* | A noisy pick near the bridge that rings for seconds: an acoustic steel-string guitar.<br>Sample: the chords phrase | <img src="media/steel-pick.png" width="240"> |
 | Harp<br>*Strand* | The softest pick, round and long, left to ring after the key is let go; no body.<br>Sample: the arp phrase | <img src="media/harp.png" width="240"> |
 | Koto<br>*Strand* | A bright pluck near the bridge, doubled by a second string 6 cents sharp.<br>Sample: the lead phrase | <img src="media/koto.png" width="240"> |
 | Muted Bass<br>*Strand* | Short, dark and Mono: a picked, palm-muted bass.<br>Sample: the bass phrase | <img src="media/muted-bass.png" width="240"> |
 | Kalimba<br>*Strand* | A stiff, metallic tine: its overtones run sharp (Stiffness), with no body.<br>Sample: the arp phrase | <img src="media/kalimba.png" width="240"> |
+| Twelve String<br>*Strand* | A bright, doubled steel course, 8 cents apart and chorused: a twelve-string guitar.<br>Sample: the pedal phrase | <img src="media/twelve-string.png" width="240"> |
+| Pizz Strings<br>*Strand* | Short, round plucks through a big body, in a hall: plucked orchestral strings.<br>Sample: the waltz phrase | <img src="media/pizz-strings.png" width="240"> |
+| Gut Bass<br>*Strand* | A soft finger over the middle of the string and a deep body: a round upright bass.<br>Sample: the funk phrase | <img src="media/gut-bass.png" width="240"> |
+| Bright Dulcimer<br>*Strand* | Hard, bright hammers on doubled strings that ring on after key-up: a hammered dulcimer.<br>Sample: the arp phrase | <img src="media/bright-dulcimer.png" width="240"> |
+| Morning Dew<br>*Strand* | Soft, slightly stiff drops an octave up, each panned somewhere new, in a ping-pong echo.<br>Sample: the steps phrase | <img src="media/morning-dew.png" width="240"> |
 | Hollow Reed<br>*Prism* | Odd partials only through a fixed formant at 1.5 kHz: a clarinet-like lead. Harder notes are brighter.<br>Sample: the lead phrase | <img src="media/hollow-reed.png" width="240"> |
 | Glass Bells<br>*Prism* | Stretched partials, bell-like and inharmonic, whose top closes as each note rings.<br>Sample: the arp phrase | <img src="media/glass-bells.png" width="240"> |
 | Comb Sweep<br>*Prism* | A slow LFO slides the comb's notches through a bright pad: a phaser you can watch.<br>Sample: the chords phrase | <img src="media/comb-sweep.png" width="240"> |
 | Shimmer Pad<br>*Prism* | 64 partials, each wandering a little in pitch, odd and even spread apart; slow and wide.<br>Sample: the chords phrase | <img src="media/shimmer-pad.png" width="240"> |
 | Spectral Pluck<br>*Prism* | A bright spectrum whose upper partials close in 300 ms: a pluck made of partials.<br>Sample: the arp phrase | <img src="media/spectral-pluck.png" width="240"> |
+| Even Pipes<br>*Prism* | Mostly even partials through a high formant, in a big room: an airy octave pipe stop.<br>Sample: the chords phrase | <img src="media/even-pipes.png" width="240"> |
+| Bronze Gong<br>*Prism* | Squeezed partials that wander and close slowly: a long gong. Play single low notes.<br>Sample: the hits phrase | <img src="media/bronze-gong.png" width="240"> |
+| Formant Wah<br>*Prism* | A synced LFO moves the formant through a bright spectrum in eighths: a wah lead, legato.<br>Sample: the riff phrase | <img src="media/formant-wah.png" width="240"> |
+| Buzzsaw Bass<br>*Prism* | All 64 partials at once, the top closing fast: a buzzing mono bass. Harder notes are brighter.<br>Sample: the bass phrase | <img src="media/buzzsaw-bass.png" width="240"> |
+| Partial Drift<br>*Prism* | Dark partials drifting far apart, odd left and even right, with a comb crawling through them. Hold notes.<br>Sample: the drone phrase | <img src="media/partial-drift.png" width="240"> |
 | Spell Synthmorph<br>*Glyph* | Spell mode: each note writes the next letter of SYNTHMORPH on the spectrogram. Play legato; lift every key to start the word again.<br>Sample: the spell phrase | <img src="media/spell-synthmorph.png" width="240"> |
 | Heartbeat<br>*Glyph* | A heart drawn again and again while the key is held (Loop).<br>Sample: the lead phrase | <img src="media/heartbeat.png" width="240"> |
 | Star Arp<br>*Glyph* | Key mode from the heart on: every key in the octave draws a different shape, read quickly.<br>Sample: the arp phrase | <img src="media/star-arp.png" width="240"> |
 | Pixel Rain<br>*Glyph* | A fast, shimmering checkerboard in a long reverb: glittery rain.<br>Sample: the chords phrase | <img src="media/pixel-rain.png" width="240"> |
+| Love Letter<br>*Glyph* | Spell mode on LOVE: each note writes the next letter, softly blurred and chorused. Play legato.<br>Sample: the spell phrase | <img src="media/love-letter.png" width="240"> |
+| Moon Rise<br>*Glyph* | A crescent moon drawn slowly, tall and blurred, over and over while the key is held, in a long hall.<br>Sample: the drone phrase | <img src="media/moon-rise.png" width="240"> |
+| Digit Keys<br>*Glyph* | Key mode from 0: every key in the octave writes its own digit (C is 0, D is 2, G is 7).<br>Sample: the count phrase | <img src="media/digit-keys.png" width="240"> |
+| Spiral Loop<br>*Glyph* | A spiral drawn over and over, low and quick, into a dotted echo.<br>Sample: the chords phrase | <img src="media/spiral-loop.png" width="240"> |
+| Drawn Bass<br>*Glyph* | A slope read at full speed with the rows packed tight: a buzzing mono bass.<br>Sample: the bass phrase | <img src="media/drawn-bass.png" width="240"> |
 | Full Organ<br>*Drawbar* | Drawbars 888 000 000 with chorus and a little drive: the classic jazz and gospel organ.<br>Sample: the chords phrase | <img src="media/full-organ.png" width="240"> |
 | Jazz Perc<br>*Drawbar* | 888 000 000 with fast 3rd percussion: it strikes on detached chords, not on tied ones.<br>Sample: the comp phrase | <img src="media/jazz-perc.png" width="240"> |
 | Rock Organ<br>*Drawbar* | Every drawbar out, driven hard, with chorus.<br>Sample: the chords phrase | <img src="media/rock-organ.png" width="240"> |
 | Flute<br>*Drawbar* | The 8' drawbar alone, with vibrato and no click: soft and pure.<br>Sample: the lead phrase | <img src="media/flute.png" width="240"> |
 | Gospel Bass<br>*Drawbar* | 838 000 000 in Mono, for left-hand bass lines.<br>Sample: the bass phrase | <img src="media/gospel-bass.png" width="240"> |
+| Chapel Stops<br>*Drawbar* | 608 605 003 with no drive, in a long, high hall: a chapel's stops.<br>Sample: the chords phrase | <img src="media/chapel-stops.png" width="240"> |
+| Ballad Perc<br>*Drawbar* | 008 400 000 with slow 2nd percussion and a gentle chorus, for ballad comping.<br>Sample: the cadence phrase | <img src="media/ballad-perc.png" width="240"> |
+| Bubble Organ<br>*Drawbar* | 008 804 000, clicky and a little driven, cut short: off-beat bubble chords.<br>Sample: the funk phrase | <img src="media/bubble-organ.png" width="240"> |
+| Pipe Whistle<br>*Drawbar* | 000 408 006, only the high drawbars, with deep vibrato and a short glide: a piping whistle.<br>Sample: the riff phrase | <img src="media/pipe-whistle.png" width="240"> |
+| Growl Swell<br>*Drawbar* | 888 640 000 with chorus: the mod wheel drives it from warm to a growl.<br>Sample: the swell phrase | <img src="media/growl-swell.png" width="240"> |
 | Acid Line<br>*Squelch* | The classic acid line: a saw, high resonance, accents that squeal and slides between overlapping notes.<br>Sample: the acid phrase | <img src="media/acid-line.png" width="240"> |
 | Square Acid<br>*Squelch* | The square wave with lower resonance: rounder and darker.<br>Sample: the acid phrase | <img src="media/square-acid.png" width="240"> |
 | Rubber Bass<br>*Squelch* | Low resonance, a short decay and no accents: a plain, tight bass.<br>Sample: the bass phrase | <img src="media/rubber-bass.png" width="240"> |
 | Acid Scream<br>*Squelch* | Full resonance and drive with strong accents: lead territory.<br>Sample: the acid phrase | <img src="media/acid-scream.png" width="240"> |
+| Filter Tide<br>*Squelch* | A bar-long LFO pulls a resonant filter open and shut over held notes.<br>Sample: the drone phrase | <img src="media/filter-tide.png" width="240"> |
+| Sub Square<br>*Squelch* | The square, dark and driven, with a short blip of filter: a deep mono bass.<br>Sample: the hits phrase | <img src="media/sub-square.png" width="240"> |
+| Acid Rain<br>*Squelch* | Played as chords, each note its own resonant blip, into a dotted-eighth ping-pong echo.<br>Sample: the arp phrase | <img src="media/acid-rain.png" width="240"> |
+| Chirp Lead<br>*Squelch* | High resonance, full keytracking and vibrato: a chirping lead that slides between overlapping notes.<br>Sample: the lead phrase | <img src="media/chirp-lead.png" width="240"> |
+| Zap Kit<br>*Squelch* | The filter slammed open and shut in 60 ms, ringing: zaps and ticks for drum patterns.<br>Sample: the beat phrase | <img src="media/zap-kit.png" width="240"> |
 | Aah Choir<br>*Chorale* | A female choir singing "a", a small section on every note, with reverb.<br>Sample: the chords phrase | <img src="media/aah-choir.png" width="240"> |
 | Ooh Pad<br>*Chorale* | A soft, dark male choir on "oo": low tension, a wide ensemble.<br>Sample: the chords phrase | <img src="media/ooh-pad.png" width="240"> |
 | Talking Bass<br>*Chorale* | A male voice saying "u-a" on every note of a bass line, in Mono.<br>Sample: the bass phrase | <img src="media/talking-bass.png" width="240"> |
 | Soprano Lead<br>*Chorale* | A female lead singing "a-i", the vibrato coming in late.<br>Sample: the lead phrase | <img src="media/soprano-lead.png" width="240"> |
 | Robot Speech<br>*Chorale* | A child's voice running through every vowel, with no vibrato or wobble.<br>Sample: the arp phrase | <img src="media/robot-speech.png" width="240"> |
+| Monk Drone<br>*Chorale* | A big, dark male section on a low "o", swelling in slowly; hold long notes or fifths.<br>Sample: the drone phrase | <img src="media/monk-drone.png" width="240"> |
+| Small Voices<br>*Chorale* | A children's choir that hums, then opens to "a" on every chord; play slow four-part harmony.<br>Sample: the cadence phrase | <img src="media/small-voices.png" width="240"> |
+| Hum Pluck<br>*Chorale* | A short hummed "mm", plucked like a string: for arpeggios and fast patterns.<br>Sample: the arp phrase | <img src="media/hum-pluck.png" width="240"> |
+| Whisper Pad<br>*Chorale* | A breathy, whispered pad drifting between "a" and "e"; hold soft chords.<br>Sample: the chords phrase | <img src="media/whisper-pad.png" width="240"> |
+| Wah Voice<br>*Chorale* | A pressed male voice going "oo-a" on every note, like a wah pedal; play riffs and bend the held notes.<br>Sample: the riff phrase | <img src="media/wah-voice.png" width="240"> |
 | Suitcase<br>*Tine* | A tine electric piano with a little bark and a stereo tremolo.<br>Sample: the chords phrase | <img src="media/suitcase.png" width="240"> |
 | Bell Keys<br>*Tine* | A glassy tine piano: a bright bell on every note and almost no growl.<br>Sample: the dynamics phrase | <img src="media/bell-keys.png" width="240"> |
 | Barking Tines<br>*Tine* | Hard hammers and a lot of bark: soft chords stay round, hard ones growl.<br>Sample: the dynamics phrase | <img src="media/barking-tines.png" width="240"> |
 | Reed Piano<br>*Tine* | The reed model, slightly driven, with an amp tremolo.<br>Sample: the chords phrase | <img src="media/reed-piano.png" width="240"> |
 | Soft Reed<br>*Tine* | The reed model with soft hammers and a dark tone, for mellow comping.<br>Sample: the arp phrase | <img src="media/soft-reed.png" width="240"> |
+| Tine Bass<br>*Tine* | Low tines with growl and little bell, in Mono: a keyboard bass for the left hand.<br>Sample: the bass phrase | <img src="media/tine-bass.png" width="240"> |
+| Music Box<br>*Tine* | Tiny chiming tines two octaves up that ring on after you let go: for slow melodies and arpeggios.<br>Sample: the arp phrase | <img src="media/music-box.png" width="240"> |
+| Wah Reed<br>*Tine* | A barking reed piano whose tone quacks open on every note: play short, funky stabs.<br>Sample: the funk phrase | <img src="media/wah-reed.png" width="240"> |
+| Dream Tines<br>*Tine* | A shimmering, washed-out tine piano that rings long; play slowly and use the sustain pedal.<br>Sample: the pedal phrase | <img src="media/dream-tines.png" width="240"> |
+| Round Keys<br>*Tine* | A soft, round tine piano with no growl: for jazz comping behind a soloist.<br>Sample: the comp phrase | <img src="media/round-keys.png" width="240"> |
 | Boom Kit<br>*Kit* | A long, low kick, a soft snare and slow hats, for hip-hop.<br>Sample: the beat phrase | <img src="media/boom-kit.png" width="240"> |
 | House Kit<br>*Kit* | A short, punchy kick, bright hats and a clap.<br>Sample: the beat phrase | <img src="media/house-kit.png" width="240"> |
 | Electro Kit<br>*Kit* | A tight snare, tight hats and higher toms, for electro funk.<br>Sample: the beat phrase | <img src="media/electro-kit.png" width="240"> |
 | Sub Kick<br>*Kit* | Only the kick, long and tuned low; the pitch wheel plays its notes.<br>Sample: the beat phrase | <img src="media/sub-kick.png" width="240"> |
+| Dusty Kit<br>*Kit* | A dark, dusty kit with a driven kick and dull hats, for lo-fi beats.<br>Sample: the beat phrase | <img src="media/dusty-kit.png" width="240"> |
+| Dry Kit<br>*Kit* | Every drum cut as short as it goes, bright and very touch-sensitive: tight and dry.<br>Sample: the beat phrase | <img src="media/dry-kit.png" width="240"> |
+| Hall Kit<br>*Kit* | Big, slow drums in a large room: a long snare, deep toms and a washing cymbal.<br>Sample: the beat phrase | <img src="media/hall-kit.png" width="240"> |
+| Clank Kit<br>*Kit* | A harsh, metallic kit: a distorted kick, a noisy snare and low, clanging hats.<br>Sample: the beat phrase | <img src="media/clank-kit.png" width="240"> |
+| Timbale Kit<br>*Kit* | Everything tuned high and short: the kick a knock, the snare a ringing shell, the toms like hand drums.<br>Sample: the beat phrase | <img src="media/timbale-kit.png" width="240"> |
 | Wood Marimba<br>*Hollow* | A small wooden bar struck with a soft mallet.<br>Sample: the arp phrase | <img src="media/wood-marimba.png" width="240"> |
 | Glass Bowl<br>*Hollow* | A big glass bowl struck in its centre, ringing long.<br>Sample: the chords phrase | <img src="media/glass-bowl.png" width="240"> |
 | Bowed Metal<br>*Hollow* | A bowed metal plate whose material slowly drifts.<br>Sample: the drone phrase | <img src="media/bowed-metal.png" width="240"> |
 | Steel Flute<br>*Hollow* | A blown steel tube: metallic and airy.<br>Sample: the lead phrase | <img src="media/steel-flute.png" width="240"> |
 | Gong Hit<br>*Hollow* | A big gong, its partials pushed far from harmonic.<br>Sample: the hits phrase | <img src="media/gong-hit.png" width="240"> |
+| Thumb Piano<br>*Hollow* | Small plucked metal-wood tongues with a twangy edge: for gentle patterns and arpeggios.<br>Sample: the arp phrase | <img src="media/thumb-piano.png" width="240"> |
+| Singing Glass<br>*Hollow* | Glass bowed softly, a pure, singing tone that breathes; hold chords.<br>Sample: the chords phrase | <img src="media/singing-glass.png" width="240"> |
+| Wood Pipe<br>*Hollow* | A breathy wooden pipe; play one line, slurring notes into each other.<br>Sample: the breaths phrase | <img src="media/wood-pipe.png" width="240"> |
+| Tower Bells<br>*Hollow* | Large church-like bells that ring a long time: play single notes and let them sound.<br>Sample: the hits phrase | <img src="media/tower-bells.png" width="240"> |
+| Log Drum<br>*Hollow* | A deep wooden knock with a round pitch: a percussive bass line.<br>Sample: the bass phrase | <img src="media/log-drum.png" width="240"> |
 | Murmuration<br>*Swarm* | A wide cloud of saws that folds onto each chord; harder notes scatter wider.<br>Sample: the chords phrase | <img src="media/murmuration.png" width="240"> |
 | Hive Lead<br>*Swarm* | A few agitated birds buzzing round the note.<br>Sample: the lead phrase | <img src="media/hive-lead.png" width="240"> |
 | Calm Choir<br>*Swarm* | Triangles held close together: a smooth ensemble.<br>Sample: the chords phrase | <img src="media/calm-choir.png" width="240"> |
 | Starling Drone<br>*Swarm* | Twelve restless sines swelling in slowly.<br>Sample: the drone phrase | <img src="media/starling-drone.png" width="240"> |
 | Dispersal Pad<br>*Swarm* | A dark pad whose chords burst into a cloud when you let go.<br>Sample: the chords phrase | <img src="media/dispersal-pad.png" width="240"> |
+| Flock Bass<br>*Swarm* | A thick, slightly detuned saw bass that plucks open on every note; play it in Mono.<br>Sample: the bass phrase | <img src="media/flock-bass.png" width="240"> |
+| Homing Pluck<br>*Swarm* | A pluck that starts as a smeared cluster and snaps onto the note: for arpeggios.<br>Sample: the arp phrase | <img src="media/homing-pluck.png" width="240"> |
+| Dawn Chorus<br>*Swarm* | High sines that swoop into each note and scatter as you let go, like birds at sunrise; play short notes.<br>Sample: the count phrase | <img src="media/dawn-chorus.png" width="240"> |
+| Flutter Strings<br>*Swarm* | A wide, gently fluttering saw ensemble, for chord progressions.<br>Sample: the cadence phrase | <img src="media/flutter-strings.png" width="240"> |
+| Locust Rise<br>*Swarm* | A dark cloud that grows brighter and more frantic the longer you hold it: a riser for transitions.<br>Sample: the drone phrase | <img src="media/locust-rise.png" width="240"> |
 | Strange Bass<br>*Orbit* | A Rössler orbit with a little chaos: a gritty, alive bass.<br>Sample: the bass phrase | <img src="media/strange-bass.png" width="240"> |
 | Butterfly Lead<br>*Orbit* | Lorenz, half tamed and driven: an unstable, vocal lead.<br>Sample: the lead phrase | <img src="media/butterfly-lead.png" width="240"> |
 | Circuit Drone<br>*Orbit* | The double scroll barely held, its chaos drifting on a slow LFO.<br>Sample: the drone phrase | <img src="media/circuit-drone.png" width="240"> |
 | Period Doubling<br>*Orbit* | Each note splits into sub-harmonics as it holds (Env 1 raises Chaos).<br>Sample: the chords phrase | <img src="media/period-doubling.png" width="240"> |
+| Spark Pluck<br>*Orbit* | A short pluck whose attack sparks and crackles before it settles on the note: for arpeggios.<br>Sample: the arp phrase | <img src="media/spark-pluck.png" width="240"> |
+| Scroll Bass<br>*Orbit* | A driven, squelchy bass that slides between overlapping notes; accents open it up.<br>Sample: the acid phrase | <img src="media/scroll-bass.png" width="240"> |
+| Storm Pad<br>*Orbit* | A dark, rumbling pad that slowly turns turbulent and calm again; hold chords.<br>Sample: the chords phrase | <img src="media/storm-pad.png" width="240"> |
+| Static Hits<br>*Orbit* | Short, crackling chaotic blips with only a hint of pitch: percussion for sequences.<br>Sample: the steps phrase | <img src="media/static-hits.png" width="240"> |
+| Tame Keys<br>*Orbit* | Clean, organ-like keys when played softly that turn rough and unstable when hit hard.<br>Sample: the dynamics phrase | <img src="media/tame-keys.png" width="240"> |
 | Velvet Ensemble<br>*Velvet* | Violin and cello through the full ensemble: the classic string machine.<br>Sample: the chords phrase | <img src="media/velvet-ensemble.png" width="240"> |
 | Slow Swell<br>*Velvet* | Viola and cello behind a dark Tone, swelling in and dying away slowly.<br>Sample: the drone phrase | <img src="media/slow-swell.png" width="240"> |
 | Bright Section<br>*Velvet* | Violin and viola with Body up and Tone open, a quicker bow.<br>Sample: the chords phrase | <img src="media/bright-section.png" width="240"> |
 | Cello Bass<br>*Velvet* | The cello register alone, dark and round, mono with a short glide.<br>Sample: the bass phrase | <img src="media/cello-bass.png" width="240"> |
 | Solo Viola<br>*Velvet* | The viola alone, narrow, with a soloist's vibrato from LFO 1.<br>Sample: the lead phrase | <img src="media/solo-viola.png" width="240"> |
+| Shimmer Strings<br>*Velvet* | A nasal, shimmering string pad, its pulse width sweeping under a deep chorus; hold chords.<br>Sample: the chords phrase | <img src="media/shimmer-strings.png" width="240"> |
+| String Stabs<br>*Velvet* | Short, bright string hits: play rhythmic stabs and chords.<br>Sample: the funk phrase | <img src="media/string-stabs.png" width="240"> |
+| Static Strings<br>*Velvet* | The string machine with its chorus off: a flat, buzzy, organ-like tone for comping.<br>Sample: the comp phrase | <img src="media/static-strings.png" width="240"> |
+| Pizzicato<br>*Velvet* | Short plucked strings with a woody body: for arpeggios and staccato lines.<br>Sample: the arp phrase | <img src="media/pizzicato.png" width="240"> |
+| Tidal Strings<br>*Velvet* | A string pad that slowly brightens and darkens like waves; hold long notes.<br>Sample: the drone phrase | <img src="media/tidal-strings.png" width="240"> |
 | Scan Pad<br>*Scan* | Classic swept from sine toward saw by a slow Env 1, Osc 2 a little ahead.<br>Sample: the chords phrase | <img src="media/scan-pad.png" width="240"> |
 | Vowel Bass<br>*Scan* | The Formant bank thrown through its vowels on every note, the filter opening with it.<br>Sample: the bass phrase | <img src="media/vowel-bass.png" width="240"> |
 | Digital Bells<br>*Scan* | The Harmonic bank in Step mode: harder notes pick brighter waves.<br>Sample: the arp phrase | <img src="media/digital-bells.png" width="240"> |
 | Sync Lead<br>*Scan* | The Sync bank swept by a slow LFO, Osc 2 detuned, mono with glide.<br>Sample: the lead phrase | <img src="media/sync-lead.png" width="240"> |
 | Fold Sweep<br>*Scan* | The Fold bank breathing on a very slow, free-running LFO.<br>Sample: the drone phrase | <img src="media/fold-sweep.png" width="240"> |
+| Fold Growl<br>*Scan* | A growling bass that wobbles in time with the tempo; play it in Mono.<br>Sample: the bass phrase | <img src="media/fold-growl.png" width="240"> |
+| Stepped Pulse<br>*Scan* | Pulse waves that change shape at random on every sixteenth: a restless, glitchy arpeggio.<br>Sample: the arp phrase | <img src="media/stepped-pulse.png" width="240"> |
+| Vowel Mist<br>*Scan* | A soft, vocal pad whose vowels drift slowly; play slow chord changes.<br>Sample: the cadence phrase | <img src="media/vowel-mist.png" width="240"> |
+| Table Organ<br>*Scan* | A steady, organ-like tone with a swirling stereo spin: for comping chords.<br>Sample: the comp phrase | <img src="media/table-organ.png" width="240"> |
+| Sync Brass<br>*Scan* | A brassy, biting synth stab that blares on hard notes and stays mellow on soft ones.<br>Sample: the dynamics phrase | <img src="media/sync-brass.png" width="240"> |
 | Kink Bass<br>*Kink* | A bent saw that snaps open and closes fast: a round, plucky bass.<br>Sample: the bass phrase | <img src="media/kink-bass.png" width="240"> |
 | Phase Brass<br>*Kink* | Two saws 8 cents apart whose bend swells in, then settles: brass.<br>Sample: the chords phrase | <img src="media/phase-brass.png" width="240"> |
 | Reso Sweep<br>*Kink* | A resonant wave whose peak climbs slowly: a filter sweep with no filter.<br>Sample: the chords phrase | <img src="media/reso-sweep.png" width="240"> |
 | Alternate Keys<br>*Kink* | Square and double sine on alternate cycles: hollow, organ-ish keys.<br>Sample: the arp phrase | <img src="media/alternate-keys.png" width="240"> |
 | Ring Bell<br>*Kink* | A resonant wave ring-modulated by a saw an octave up: a metallic bell.<br>Sample: the lead phrase | <img src="media/ring-bell.png" width="240"> |
+| Bent Lead<br>*Kink* | A saw-pulse wave whose bend swells in after each note starts, mono with a short glide and a light vibrato.<br>Sample: the lead phrase | <img src="media/bent-lead.png" width="240"> |
+| Reso Pluck<br>*Kink* | A resonant wave bent hard and let go at once: a hollow, ringing pluck that brightens as you play harder.<br>Sample: the arp phrase | <img src="media/reso-pluck.png" width="240"> |
+| Phase Strings<br>*Kink* | Two detuned saws whose bend opens slowly and breathes with LFO 2: a soft, chorused string pad.<br>Sample: the chords phrase | <img src="media/phase-strings.png" width="240"> |
+| Phase Organ<br>*Kink* | Two nearly pure lines an octave and a fifth apart with a click of bend on each key: a chorused organ.<br>Sample: the comp phrase | <img src="media/phase-organ.png" width="240"> |
+| Ring Drone<br>*Kink* | Two resonant lines a fifth apart, ring-modulated, their bend and ring moved by slow LFOs: hold notes and let it turn.<br>Sample: the drone phrase | <img src="media/ring-drone.png" width="240"> |
 | Compass Pad<br>*Compass* | Saw, vowel, organ and a glassy edge, circled once every 8 seconds.<br>Sample: the drone phrase | <img src="media/compass-pad.png" width="240"> |
 | Vowel Drift<br>*Compass* | Three vowels and a reed blended along a figure of eight: one voice changing.<br>Sample: the chords phrase | <img src="media/vowel-drift.png" width="240"> |
 | Sweep Bass<br>*Compass* | A saw that sweeps down to a round sine on every note: bright attack, deep body.<br>Sample: the bass phrase | <img src="media/sweep-bass.png" width="240"> |
 | Spinning Glass<br>*Compass* | Four bright waves walked round the diamond twice a second: a rhythmic shimmer.<br>Sample: the arp phrase | <img src="media/spinning-glass.png" width="240"> |
 | Wander Keys<br>*Compass* | Square, organ, reed and a vowel on a random road, with a light vibrato.<br>Sample: the lead phrase | <img src="media/wander-keys.png" width="240"> |
+| Compass Lead<br>*Compass* | Each note starts on a reed and settles toward saw and square while LFO 1 sways it side to side: a mono lead.<br>Sample: the lead phrase | <img src="media/compass-lead.png" width="240"> |
+| Dust Storm<br>*Compass* | Noise, two vowels and a sine on a slow random road through a resonant filter: a gusty texture for held notes.<br>Sample: the drone phrase | <img src="media/dust-storm.png" width="240"> |
+| Diamond Bass<br>*Compass* | Saw, square, pulse and organ circled fast under a squelchy filter that snaps open on each note; overlap notes to slide.<br>Sample: the acid phrase | <img src="media/diamond-bass.png" width="240"> |
+| Tilt Organ<br>*Compass* | Organ, sine and triangle rocked from side to side over a second and a half: a moving, chorused organ.<br>Sample: the comp phrase | <img src="media/tilt-organ.png" width="240"> |
+| Compass Brass<br>*Compass* | A bright edge falling to saw once per note while the filter swells: a soft brass section; play harder to open it.<br>Sample: the chords phrase | <img src="media/compass-brass.png" width="240"> |
 | Concert Grand<br>*Hammer* | The reference grand: soft notes round, hard ones bright, a halo of open strings.<br>Sample: the dynamics phrase | <img src="media/concert-grand.png" width="240"> |
 | Bright Grand<br>*Hammer* | Harder hammers and an open lid: a pop and rock piano that cuts through.<br>Sample: the chords phrase | <img src="media/bright-grand.png" width="240"> |
 | Upright<br>*Hammer* | A home upright: stiffer strings, a smaller body, shorter notes.<br>Sample: the pedal phrase | <img src="media/upright.png" width="240"> |
 | Felt Piano<br>*Hammer* | Soft felt and a closed lid: the quiet, intimate piano, with a big pedal halo.<br>Sample: the pedal phrase | <img src="media/felt-piano.png" width="240"> |
 | Honky Keys<br>*Hammer* | An upright with its strings 14 cents apart: the saloon honky-tonk.<br>Sample: the split phrase | <img src="media/honky-keys.png" width="240"> |
+| Mist Piano<br>*Hammer* | A soft grand far back in a big room, its open strings and echoes ringing on: for slow, quiet playing.<br>Sample: the nocturne phrase | <img src="media/mist-piano.png" width="240"> |
+| Tack Piano<br>*Hammer* | An upright with hard hammers, stiff, slightly sour strings and short notes: bright and percussive.<br>Sample: the comp phrase | <img src="media/tack-piano.png" width="240"> |
+| Wire Bells<br>*Hammer* | The stiffest strings struck hard an octave up: piano notes that ring like bells, with echoes.<br>Sample: the arp phrase | <img src="media/wire-bells.png" width="240"> |
+| Rising Keys<br>*Hammer* | A grand with a slow attack that hides the hammer, so chords swell in; chorused, in a big room.<br>Sample: the chords phrase | <img src="media/rising-keys.png" width="240"> |
+| Grand Bass<br>*Hammer* | The grand's low strings with a strong body and fast dampers: a piano bass line.<br>Sample: the bass phrase | <img src="media/grand-bass.png" width="240"> |
 | Funk Clav<br>*Snap* | The bright upper pickup with a little felt and a firm key-up thump; press harder to bend it sharp.<br>Sample: the funk phrase | <img src="media/funk-clav.png" width="240"> |
 | Auto Wah Clav<br>*Snap* | The round pickup through a wah that opens on every note; the wheel is the pedal.<br>Sample: the funk phrase | <img src="media/auto-wah-clav.png" width="240"> |
 | Muted Snap<br>*Snap* | The felt strip down and the soft tone switch: short, woody plucks.<br>Sample: the arp phrase | <img src="media/muted-snap.png" width="240"> |
 | Clav Bass<br>*Snap* | One voice on the round pickup with a shorter ring, for clipped basslines.<br>Sample: the bass phrase | <img src="media/clav-bass.png" width="240"> |
 | Thin Clav<br>*Snap* | Both pickups out of phase and pushed a little: the hollow, cutting rhythm sound.<br>Sample: the chords phrase | <img src="media/thin-clav.png" width="240"> |
+| Wah Lead<br>*Snap* | The lower pickup driven, one note at a time, with LFO 1 rocking the wah: a talking lead.<br>Sample: the lead phrase | <img src="media/wah-lead.png" width="240"> |
+| Fuzz Snap<br>*Snap* | Both pickups, bright and struck hard, pushed all the way into the amp: a gritty rock clav.<br>Sample: the riff phrase | <img src="media/fuzz-snap.png" width="240"> |
+| Open Ring<br>*Snap* | Soft tone, no felt and a long ring: a dark, harp-like keyboard for arpeggios under the pedal.<br>Sample: the pedal phrase | <img src="media/open-ring.png" width="240"> |
+| Felt Tap<br>*Snap* | Fully muted and struck hard, with a loud knock on key-up: a dry, echoed tick for rhythm parts.<br>Sample: the steps phrase | <img src="media/felt-tap.png" width="240"> |
+| Step Wah<br>*Snap* | The hollow pickups with the wah jumping to a new place every sixteenth: a stuttering funk rhythm.<br>Sample: the funk phrase | <img src="media/step-wah.png" width="240"> |
 | Concert Harpsichord<br>*Quill* | Both 8' choirs and the 4', staggered and a little apart, with the case ringing: the full instrument.<br>Sample: the arp phrase | <img src="media/concert-harpsichord.png" width="240"> |
 | Single Eight<br>*Quill* | One 8' choir and a clear jack tock: the clean continuo sound.<br>Sample: the chords phrase | <img src="media/single-eight.png" width="240"> |
 | Lute Stop<br>*Quill* | One 8' plucked near the end of the string: thin, nasal and buzzy.<br>Sample: the lead phrase | <img src="media/lute-stop.png" width="240"> |
 | Buff Pizzicato<br>*Quill* | Both 8' choirs muted by felt: a short, dry pluck.<br>Sample: the bass phrase | <img src="media/buff-pizzicato.png" width="240"> |
 | Sixties Pop<br>*Quill* | An 8' and a 4' with a hard quill, wide apart and chorused: the pop-record harpsichord.<br>Sample: the chords phrase | <img src="media/sixties-pop.png" width="240"> |
+| Little Spinet<br>*Quill* | The 4' alone played an octave down, with a small case: a thin, bright little harpsichord.<br>Sample: the lead phrase | <img src="media/little-spinet.png" width="240"> |
+| Wide Shimmer<br>*Quill* | All three registers far apart and ringing long, chorused and echoed: a shimmering wash for slow chords.<br>Sample: the cadence phrase | <img src="media/wide-shimmer.png" width="240"> |
+| Continuo Bass<br>*Quill* | Both 8' choirs nearly in tune with a soft quill and a big case: a full harpsichord bass line.<br>Sample: the bass phrase | <img src="media/continuo-bass.png" width="240"> |
+| Quill Scratch<br>*Quill* | A hard quill on half-buffed strings, all scratch and knock: short, percussive notes for rhythm.<br>Sample: the funk phrase | <img src="media/quill-scratch.png" width="240"> |
+| Soft Leather<br>*Quill* | Leather plectra that answer the touch: soft notes dark and quiet, hard ones bright and loud.<br>Sample: the dynamics phrase | <img src="media/soft-leather.png" width="240"> |
 | Ballad Vibes<br>*Vibe* | Soft yarn mallets, the tubes up and the motor turning: the warm, pulsing jazz-ballad vibraphone.<br>Sample: the chords phrase | <img src="media/ballad-vibes.png" width="240"> |
 | Dry Vibes<br>*Vibe* | Harder mallets, the motor off and a quick damper: the dry bebop sound.<br>Sample: the lead phrase | <img src="media/dry-vibes.png" width="240"> |
 | Slow Motor<br>*Vibe* | A slow, deep motor with each note pulsing at its own speed, and a long ring.<br>Sample: the chords phrase | <img src="media/slow-motor.png" width="240"> |
 | Glockenspiel<br>*Vibe* | Steel bars and hard mallets an octave up: bright, bell-like and sparkling.<br>Sample: the arp phrase | <img src="media/glockenspiel.png" width="240"> |
 | Celesta Box<br>*Vibe* | Steel bars with soft mallets, few overtones and a short ring: a music box.<br>Sample: the arp phrase | <img src="media/celesta-box.png" width="240"> |
+| Halo Bars<br>*Vibe* | Soft mallets under a slow attack and a long ring, the motor turning: vibes that bloom like a pad.<br>Sample: the chords phrase | <img src="media/halo-bars.png" width="240"> |
+| Hollow Bars<br>*Vibe* | Hard mallets on the middle of the bars with little tube and no motor: hollow, knocking tones.<br>Sample: the riff phrase | <img src="media/hollow-bars.png" width="240"> |
+| Fast Tremolo<br>*Vibe* | The motor at full speed and depth with every note in step: a fast, pulsing tremolo.<br>Sample: the comp phrase | <img src="media/fast-tremolo.png" width="240"> |
+| Low Bars<br>*Vibe* | Low bars with soft mallets, the tubes up and a short ring: a round mallet bass.<br>Sample: the bass phrase | <img src="media/low-bars.png" width="240"> |
+| Ice Drops<br>*Vibe* | Steel bars struck hard an octave up, each note thrown to a random place and echoed.<br>Sample: the steps phrase | <img src="media/ice-drops.png" width="240"> |
 | Concert Flute<br>*Breath* | A focused flute played legato, with a breath vibrato from LFO 1 and aftertouch on Breath.<br>Sample: the lead phrase | <img src="media/concert-flute.png" width="240"> |
 | Low Clarinet<br>*Breath* | The clarinet an octave down, blown firmly: hollow and woody, with odd harmonics.<br>Sample: the lead phrase | <img src="media/low-clarinet.png" width="240"> |
 | Pan Pipes<br>*Breath* | A stopped pipe blown anew on every note: a strong chiff, breath noise and a big room.<br>Sample: the breaths phrase | <img src="media/pan-pipes.png" width="240"> |
 | Shakuhachi Air<br>*Breath* | A breathy flute an octave down, slow to speak, with lots of air; the wheel overblows it.<br>Sample: the breaths phrase | <img src="media/shakuhachi-air.png" width="240"> |
 | Breath Pad<br>*Breath* | Flutes in chords that swell in and fade out slowly, airy and chorused.<br>Sample: the chords phrase | <img src="media/breath-pad.png" width="240"> |
+| Jazz Flute<br>*Breath* | A flute blown hard and breathy, with vibrato; press harder (aftertouch) to push it toward overblowing.<br>Sample: the riff phrase | <img src="media/jazz-flute.png" width="240"> |
+| Clarinet Choir<br>*Breath* | Clarinets in chords, blown in softly and chorused: a woodwind section for slow harmony.<br>Sample: the cadence phrase | <img src="media/clarinet-choir.png" width="240"> |
+| Woody Bass<br>*Breath* | A low clarinet with a stiff reed and a dark bore, tongued hard: a woody, reedy bass line.<br>Sample: the bass phrase | <img src="media/woody-bass.png" width="240"> |
+| Chiff Pipes<br>*Breath* | Pan pipes tongued as hard as they go, short and echoed: puffs of pitched air for short notes.<br>Sample: the count phrase | <img src="media/chiff-pipes.png" width="240"> |
+| Bottle Blow<br>*Breath* | A pipe blown too softly, so the tone comes and goes in the air with slow LFOs: hold long notes.<br>Sample: the drone phrase | <img src="media/bottle-blow.png" width="240"> |
 | Solo Violin<br>*Bow* | A violin played legato near the bridge, with a small vibrato and aftertouch digging the bow in.<br>Sample: the lead phrase | <img src="media/solo-violin.png" width="240"> |
 | Cello<br>*Bow* | The cello body, a warmer string and a slower bow; the wheel swells the bow speed.<br>Sample: the bowing phrase | <img src="media/cello.png" width="240"> |
 | Pizz Bass<br>*Bow* | The bass body with the shortest bow and a hard bite: a short stroke that rings on like a pizzicato.<br>Sample: the bass phrase | <img src="media/pizz-bass.png" width="240"> |
 | Ponticello<br>*Bow* | A heavy bow right at the bridge: glassy, thin and full of high harmonics.<br>Sample: the lead phrase | <img src="media/ponticello.png" width="240"> |
 | Muted Violin<br>*Bow* | Con sordino: a light bow over the fingerboard through a lower, darker body.<br>Sample: the lead phrase | <img src="media/muted-violin.png" width="240"> |
 | String Quartet<br>*Bow* | Viola bodies in chords, bowed in and lifted slowly with a little rosin, in a room.<br>Sample: the chords phrase | <img src="media/string-quartet.png" width="240"> |
+| Tremolo Bows<br>*Bow* | Viola bodies in chords, the bow shaking ten times a second: a nervous string tremolo.<br>Sample: the chords phrase | <img src="media/tremolo-bows.png" width="240"> |
+| Arco Bass<br>*Bow* | A bowed double bass, mono, with a quick bow-in and a bite on hard notes.<br>Sample: the bass phrase | <img src="media/arco-bass.png" width="240"> |
+| Flautando<br>*Bow* | A light, slow bow over the fingerboard: airy, soft chords. The wheel swells the bow speed.<br>Sample: the swell phrase | <img src="media/flautando.png" width="240"> |
+| Col Legno<br>*Bow* | The bow tapped on the string near the bridge: a dry knock with a short ring.<br>Sample: the arp phrase | <img src="media/col-legno.png" width="240"> |
+| Grit Drone<br>*Bow* | A heavy, rosiny bow at the bridge that slowly wanders and swells, the open strings ringing along. Hold one or two notes.<br>Sample: the drone phrase | <img src="media/grit-drone.png" width="240"> |
 | Bongo Ping<br>*Fold* | A pinged gate on a lightly folded tone, the modulator a fifth up: each hit opens it as far as it is struck.<br>Sample: the steps phrase | <img src="media/bongo-ping.png" width="240"> |
 | Folded Bass<br>*Fold* | A mono bass held open, folded and tilted for even harmonics over a modulator an octave down.<br>Sample: the bass phrase | <img src="media/folded-bass.png" width="240"> |
 | Clang Bell<br>*Fold* | Deep FM from a modulator at seven times the note and a little sharp, pinged with a long decay.<br>Sample: the arp phrase | <img src="media/clang-bell.png" width="240"> |
 | Growl Lead<br>*Fold* | A legato lead whose modulator churns the fold while LFO 1 sweeps it slowly.<br>Sample: the lead phrase | <img src="media/growl-lead.png" width="240"> |
 | Wood Drone<br>*Fold* | A slow swell of soft folds over a beating modulator an octave down, in a long reverb.<br>Sample: the chords phrase | <img src="media/wood-drone.png" width="240"> |
+| Vactrol Pluck<br>*Fold* | A soft triangle pluck: the gate closes only the tone while the part's envelope lets each note fall away.<br>Sample: the arp phrase | <img src="media/vactrol-pluck.png" width="240"> |
+| Folded Pad<br>*Fold* | A slow pad held open, folds breathing in and out over a beating modulator, through the chorus.<br>Sample: the cadence phrase | <img src="media/folded-pad.png" width="240"> |
+| Ping Bass<br>*Fold* | A pinged mono bass: each note strikes the gate as hard as it is played, so accents bite.<br>Sample: the acid phrase | <img src="media/ping-bass.png" width="240"> |
+| Tin Drum<br>*Fold* | A short, tinny metal hit from deep FM at seven times the note and a resonant gate that snaps shut.<br>Sample: the funk phrase | <img src="media/tin-drum.png" width="240"> |
+| Static Garden<br>*Fold* | A restless held texture: a square modulator two octaves down chops and folds the tone while its tuning jumps every sixteenth.<br>Sample: the drone phrase | <img src="media/static-garden.png" width="240"> |
 | Hard Sync Lead<br>*Rip* | The classic sync lead: the peak tears down on the first note of each phrase, legato with glide and a touch of drive.<br>Sample: the lead phrase | <img src="media/hard-sync-lead.png" width="240"> |
 | Rip Bass<br>*Rip* | A mono bass that rips down an octave and a half on every note, harder with velocity, over a sub square.<br>Sample: the bass phrase | <img src="media/rip-bass.png" width="240"> |
 | Rising Sync<br>*Rip* | A pulse whose peak dips at the start of each note and climbs back into it.<br>Sample: the lead phrase | <img src="media/rising-sync.png" width="240"> |
 | Brass Stab<br>*Rip* | Poly stabs with a short rip and the master mixed in for body.<br>Sample: the chords phrase | <img src="media/brass-stab.png" width="240"> |
 | Ring Mod Bell<br>*Rip* | A triangle synced a twelfth up and ring-modulated by the master: a metallic bell.<br>Sample: the arp phrase | <img src="media/ring-mod-bell.png" width="240"> |
+| Slow Tear<br>*Rip* | A pad whose sync peak rises over two seconds and sinks back over three, slowly drifting.<br>Sample: the chords phrase | <img src="media/slow-tear.png" width="240"> |
+| Zap Pluck<br>*Rip* | A narrow pulse ripped down three octaves in 80 ms: a zapping pluck for arpeggios.<br>Sample: the arp phrase | <img src="media/zap-pluck.png" width="240"> |
+| Bite Keys<br>*Rip* | Keys that stay round when played softly and rip open when hit hard.<br>Sample: the dynamics phrase | <img src="media/bite-keys.png" width="240"> |
+| Random Rip<br>*Rip* | A held note whose sync jumps somewhere new every sixteenth: a chattering, stepped timbre over a steady pitch.<br>Sample: the drone phrase | <img src="media/random-rip.png" width="240"> |
+| Torn Lead<br>*Rip* | A driven pulse lead with a sub and resonance, legato with glide, a vibrato and a slowly walking sync.<br>Sample: the riff phrase | <img src="media/torn-lead.png" width="240"> |
 | Glass Cloud<br>*Grain* | Long glass grains, lightly sprayed and detuned and panned wide: a shimmering pad.<br>Sample: the chords phrase | <img src="media/glass-cloud.png" width="240"> |
 | Choir Drift<br>*Grain* | The choir source scanned slowly while LFO 1 walks the vowels, in a long reverb.<br>Sample: the drone phrase | <img src="media/choir-drift.png" width="240"> |
 | Bell Dust<br>*Grain* | Sparse, short bell grains at random times and places, some an octave off, through a delay.<br>Sample: the arp phrase | <img src="media/bell-dust.png" width="240"> |
 | Morph Pad<br>*Grain* | Env 1 carries each chord's grains from Morph's sine towards its saw.<br>Sample: the chords phrase | <img src="media/morph-pad.png" width="240"> |
 | Air Texture<br>*Grain* | Tiny, dense, irregular grains of breath noise, half of them backwards.<br>Sample: the drone phrase | <img src="media/air-texture.png" width="240"> |
 | Formant Voice<br>*Grain* | Synchronous grains of the choir: a buzzy singing lead whose vowels LFO 1 walks across notes.<br>Sample: the lead phrase | <img src="media/formant-voice.png" width="240"> |
+| Grain Bass<br>*Grain* | Synchronous grains of the pulse source as a mono bass, the formant kicked up at the start of each note.<br>Sample: the bass phrase | <img src="media/grain-bass.png" width="240"> |
+| Dusty Organ<br>*Grain* | An organ remade from dense, smooth grains, a little sprayed and detuned: worn and warm.<br>Sample: the comp phrase | <img src="media/dusty-organ.png" width="240"> |
+| Frozen Strings<br>*Grain* | Long, swelling string grains, some backwards, scanning slowly: chords that hang in the air.<br>Sample: the chords phrase | <img src="media/frozen-strings.png" width="240"> |
+| Tape Stutter<br>*Grain* | Eight long choir grains a second in strict time, half of them backwards: a stuttering tape loop.<br>Sample: the lead phrase | <img src="media/tape-stutter.png" width="240"> |
+| Octave Halo<br>*Grain* | Organ grains sprayed wide and detuned, most of them an octave up or down: a slow, shimmering halo.<br>Sample: the drone phrase | <img src="media/octave-halo.png" width="240"> |
 | Square Lead<br>*Pixel* | The chip lead: a 25 % pulse doubled 8 cents up, mono, with a light vibrato.<br>Sample: the lead phrase | <img src="media/square-lead.png" width="240"> |
 | Triangle Bass<br>*Pixel* | The stepped 4-bit triangle, crushed to 4 bits: a gritty, round bass.<br>Sample: the bass phrase | <img src="media/triangle-bass.png" width="240"> |
 | Tracker Chord<br>*Pixel* | One key plays a major chord as a 50 Hz arpeggio on a thin 12.5 % pulse.<br>Sample: the arp phrase | <img src="media/tracker-chord.png" width="240"> |
 | Sync Sweep<br>*Pixel* | A synced saw that Env 1 tears open at the start of every note.<br>Sample: the lead phrase | <img src="media/sync-sweep.png" width="240"> |
 | Laser Coin<br>*Pixel* | A square that drops two octaves into each note in 80 ms, held at 11 kHz.<br>Sample: the arp phrase | <img src="media/laser-coin.png" width="240"> |
 | Noise Kit<br>*2 parts · Pixel + Pixel* | Noise drums split at the closed hat: hiss for the kick, snare and clap, the short metallic loop for the hats and cymbal, each hit dropping into its pitch.<br>Sample: the beat phrase | <img src="media/noise-kit.png" width="240"> |
+| Bit Bells<br>*Pixel* | A square ring-modulated a twelfth up: clangy chip bells that ring out.<br>Sample: the cadence phrase | <img src="media/bit-bells.png" width="240"> |
+| Pulse Pad<br>*Pixel* | A free pulse whose width LFO 1 sweeps, doubled 12 cents up and swelling in: a chip pad.<br>Sample: the chords phrase | <img src="media/pulse-pad.png" width="240"> |
+| Bit Bass<br>*Pixel* | A crunchy saw bass at 6 bits and 16 kHz, each note dropping a fifth into pitch; slides glide.<br>Sample: the acid phrase | <img src="media/bit-bass.png" width="240"> |
+| Zap Toms<br>*Pixel* | The stepped triangle dropping an octave and a half into each hit: chip toms.<br>Sample: the steps phrase | <img src="media/zap-toms.png" width="240"> |
+| Power Up<br>*Pixel* | A 25 % pulse that climbs two octaves into each note while flipping to its octave: a power-up jingle.<br>Sample: the count phrase | <img src="media/power-up.png" width="240"> |
 | Count In<br>*Lexi* | Cycle from One with a Count of 4: four notes say one, two, three, four, each sung on its note.<br>Sample: the count phrase | <img src="media/count-in.png" width="240"> |
 | Robot Hello<br>*Lexi* | A flat, monotone hello on every note from an impulse buzz on 6 bits.<br>Sample: the lead phrase | <img src="media/robot-hello.png" width="240"> |
 | Ooh Machine<br>*Lexi* | A looping ooh on a saw buzz with breath, swelling into chords: a choir of robots.<br>Sample: the chords phrase | <img src="media/ooh-machine.png" width="240"> |
 | Speak Keys<br>*Lexi* | Key mode: every key of the octave speaks its own word, short and dry at 8 kHz.<br>Sample: the arp phrase | <img src="media/speak-keys.png" width="240"> |
 | Morph Scrub<br>*Lexi* | Morph slowed to a quarter and looped while LFO 1 scrubs where it starts.<br>Sample: the drone phrase | <img src="media/morph-scrub.png" width="240"> |
+| Big Voice<br>*Lexi* | A giant saying no on every note: big, dark formants on a saw buzz, mono.<br>Sample: the bass phrase | <img src="media/big-voice.png" width="240"> |
+| Yeah Lead<br>*Lexi* | Yeah as a legato lead on a crunchy impulse buzz, with a vibrato and an echo.<br>Sample: the lead phrase | <img src="media/yeah-lead.png" width="240"> |
+| Hush Choir<br>*Lexi* | A whispered ah looping in chords: all breath, a small bright voice.<br>Sample: the cadence phrase | <img src="media/hush-choir.png" width="240"> |
+| Beat Talk<br>*Lexi* | Key mode spoken fast and cut short at 6 kHz and 6 bits: every key a talking drum.<br>Sample: the beat phrase | <img src="media/beat-talk.png" width="240"> |
+| Go Stop<br>*Lexi* | Cycle mode with a Count of 2: go, stop, go, stop, sung slowly with a big contour.<br>Sample: the steps phrase | <img src="media/go-stop.png" width="240"> |
 | Theremin<br>*Ether* | The theremin: a legato hand that swoops and overshoots each leap, and a vibrato that grows in after half a second. The wheel widens it.<br>Sample: the swoop phrase | <img src="media/theremin.png" width="240"> |
 | Space Signal<br>*Ether* | The 1950s flying saucer: a warm, thick theremin with a wide, fast vibrato through dripping springs.<br>Sample: the swoop phrase | <img src="media/space-signal.png" width="240"> |
 | Ondes Palm<br>*Ether* | The ondes' sine with its octave stop, through twelve strings that ring along with the notes you play.<br>Sample: the lead phrase | <img src="media/ondes-palm.png" width="240"> |
 | Gong Ondes<br>*Ether* | The hollow stop through a metal gong that rings on at its own fixed pitches after each note.<br>Sample: the lead phrase | <img src="media/gong-ondes.png" width="240"> |
 | Nasal Ondes<br>*Ether* | The thin, reedy nasal stop with a body at 1.4 kHz; press harder to swell it.<br>Sample: the lead phrase | <img src="media/nasal-ondes.png" width="240"> |
+| Hum Bass<br>*Ether* | The bowed stop as a warm mono bass: an exact hand and no vibrato.<br>Sample: the bass phrase | <img src="media/hum-bass.png" width="240"> |
+| Ghost Pad<br>*Ether* | Airy sine chords with the octave stop, each note scooping up, through the springs and the chorus.<br>Sample: the chords phrase | <img src="media/ghost-pad.png" width="240"> |
+| Night Whistle<br>*Ether* | A breathy whistle an octave up: a loose hand swoops far into each note, with a slow vibrato in a long room.<br>Sample: the lead phrase | <img src="media/night-whistle.png" width="240"> |
+| Spring Pluck<br>*Ether* | The bowed stop plucked short into the springs, which ring on after each note.<br>Sample: the arp phrase | <img src="media/spring-pluck.png" width="240"> |
+| Singing Saw<br>*Ether* | A pure, wavering sine that slides between notes with an early, wide vibrato. Play it legato.<br>Sample: the breaths phrase | <img src="media/singing-saw.png" width="240"> |
 | Sitar<br>*Jawari* | Yaman on C#: a buzzing bridge and a ringing halo of sympathetic strings. Legato with a glide and a Bend range of 5, for meend.<br>Sample: the meend phrase | <img src="media/sitar.png" width="240"> |
 | Bright Jawari<br>*Jawari* | The 1960s pop sitar: all buzz, struck hard near the bridge, short.<br>Sample: the lead phrase | <img src="media/bright-jawari.png" width="240"> |
 | Taraf Drone<br>*Jawari* | A soft buzz into loud, long sympathetic strings on A: they hum on long after each note.<br>Sample: the drone phrase | <img src="media/taraf-drone.png" width="240"> |
 | Raga Arp<br>*Jawari* | Bhairavi on D, plucked in arpeggios, each note muted short.<br>Sample: the arp phrase | <img src="media/raga-arp.png" width="240"> |
 | Dark Surbahar<br>*Jawari* | The bass sitar: lower, rounder and longer, with a big gourd.<br>Sample: the bass phrase | <img src="media/dark-surbahar.png" width="240"> |
+| Bloom Strings<br>*Jawari* | Plucked chords that swell in instead of striking, a soft buzz and a long, loud halo of sympathetic strings.<br>Sample: the chords phrase | <img src="media/bloom-strings.png" width="240"> |
+| Dry Wire<br>*Jawari* | No buzz and no sympathetic strings: a bright, dry wire plucked near the bridge and muted fast.<br>Sample: the funk phrase | <img src="media/dry-wire.png" width="240"> |
+| Slide Sitar<br>*Jawari* | A buzzing lead in Asavari on A, legato with a long glide, the sympathetic strings answering.<br>Sample: the riff phrase | <img src="media/slide-sitar.png" width="240"> |
+| Chikari Strum<br>*Jawari* | The two drone strings loud on every note, each stroke muted quickly: rhythm strokes.<br>Sample: the steps phrase | <img src="media/chikari-strum.png" width="240"> |
+| Marwa Dusk<br>*Jawari* | Marwa on C: the sympathetic strings ring loud and long on its flat second and sharp fourth, through the delay.<br>Sample: the rub phrase | <img src="media/marwa-dusk.png" width="240"> |
 | Paris Musette<br>*Bellows* | Three middle reeds beating at 6 Hz: the bal-musette accordion. The mod wheel is the bellows.<br>Sample: the swell phrase | <img src="media/paris-musette.png" width="240"> |
 | Harmonium<br>*Bellows* | Soft reeds an octave apart in a wooden box, slow to speak, the bellows turning every 2.5 s.<br>Sample: the chords phrase | <img src="media/harmonium.png" width="240"> |
 | Blues Harp<br>*Bellows* | A harmonica in C: your velocity and pressure are the breath, and hard draw notes bend flat.<br>Sample: the lead phrase | <img src="media/blues-harp.png" width="240"> |
 | Tango Reeds<br>*Bellows* | Dry reeds an octave apart, quick and bright, for tango and comping.<br>Sample: the comp phrase | <img src="media/tango-reeds.png" width="240"> |
 | Reed Bass<br>*Bellows* | The low reed at pitch with the middle reed above it: a mono accordion bass.<br>Sample: the bass phrase | <img src="media/reed-bass.png" width="240"> |
 | Musette Waltz<br>*2 parts · Bellows + Bellows* | Stradella bass and chord buttons below C5, a musette melody above, the bellows turning every two bars.<br>Sample: the waltz phrase | <img src="media/musette-waltz.png" width="240"> |
+| Drone Box<br>*Bellows* | Worn harmonium reeds an octave apart, the bellows pumped slowly by hand: hold one or two notes as a drone.<br>Sample: the drone phrase | <img src="media/drone-box.png" width="240"> |
+| Grand Bellows<br>*Bellows* | Every reed on and a gentle bellows shake: a wide, slow-speaking reed pad for held chords.<br>Sample: the cadence phrase | <img src="media/grand-bellows.png" width="240"> |
+| Piccolo Reed<br>*Bellows* | The high reed alone with a light vibrato, played an octave down so it sounds at the key: a thin, whistling legato lead.<br>Sample: the lead phrase | <img src="media/piccolo-reed.png" width="240"> |
+| Cupped Hands<br>*Bellows* | A harmonica played as chords, the hands fluttering over it; play harder for more breath.<br>Sample: the chords phrase | <img src="media/cupped-hands.png" width="240"> |
+| Busker<br>*Bellows* | An old street accordion, bright, quick and a little out of tune: for short, punchy chords.<br>Sample: the funk phrase | <img src="media/busker.png" width="240"> |
 | Shoreline<br>*Undertow* | Long, slightly uneven waves that sing the note at every crest. Hold a chord and let it breathe.<br>Sample: the drone phrase | <img src="media/shoreline.png" width="240"> |
 | Night Swell<br>*Undertow* | Short waves on a major triad per note; every note of a chord breaks on its own.<br>Sample: the chords phrase | <img src="media/night-swell.png" width="240"> |
 | Spray Lead<br>*Undertow* | Each note starts at the crest of a short, steep wave and throws spray: an airy mono lead.<br>Sample: the lead phrase | <img src="media/spray-lead.png" width="240"> |
 | Breaker Bass<br>*Undertow* | Root and octave hitting at the crest of a short wave, silent between: a breathy bass.<br>Sample: the bass phrase | <img src="media/breaker-bass.png" width="240"> |
 | Tide Pool<br>*Undertow* | Tiny, uneven waves on root and fifth spread wide: a glittering shimmer for arpeggios.<br>Sample: the arp phrase | <img src="media/tide-pool.png" width="240"> |
+| Spindrift<br>*Undertow* | Spray off a breaking wave with only a hint of pitch: short splashes to play as percussion.<br>Sample: the steps phrase | <img src="media/spindrift.png" width="240"> |
+| Sea Hum<br>*Undertow* | Gentle, steady surf with the root and its octave humming faintly inside it: a calm sea to hold under a melody.<br>Sample: the pedal phrase | <img src="media/sea-hum.png" width="240"> |
+| Storm Surge<br>*Undertow* | Steep, uneven breakers crashing in a roar of foam, the backwash dragging the pitch down. Play low notes.<br>Sample: the hits phrase | <img src="media/storm-surge.png" width="240"> |
+| Riptide<br>*Undertow* | Each note starts in the backwash, its pitch sinking as the water pulls back: a sliding mono lead.<br>Sample: the breaths phrase | <img src="media/riptide.png" width="240"> |
+| Deep Current<br>*Undertow* | Long, dark waves on root and fifth, each note rolling in on its own: a slow, rumbling pad.<br>Sample: the cadence phrase | <img src="media/deep-current.png" width="240"> |
 | Fiddlehead<br>*Fern* | An arch that grows six levels of finer detail over three seconds: one note uncurling like a fern.<br>Sample: the solo phrase | <img src="media/fiddlehead.png" width="240"> |
 | Koch Organ<br>*Fern* | A zigzag drawn from four copies of itself: a bright, reedy organ with a jagged top.<br>Sample: the chords phrase | <img src="media/koch-organ.png" width="240"> |
 | Endless Frond<br>*Fern* | Copies of the arch stacked an octave apart and sliding upward for ever under a slow saw: a rising drone that never arrives.<br>Sample: the drone phrase | <img src="media/endless-frond.png" width="240"> |
 | Bramble Lead<br>*Fern* | A rough, twisted Leaf for a mono lead: play harder for a fizzier top.<br>Sample: the lead phrase | <img src="media/bramble-lead.png" width="240"> |
 | Ratio Bells<br>*Fern* | Copies 2.76 times apart, decaying: inharmonic bells from one simple shape.<br>Sample: the arp phrase | <img src="media/ratio-bells.png" width="240"> |
+| Frond Bass<br>*Fern* | A ramp's harmonics copied an octave apart, the top softened: a full, buzzy mono bass.<br>Sample: the bass phrase | <img src="media/frond-bass.png" width="240"> |
+| Stair Keys<br>*Fern* | A Leaf drawn from steps on two branches, decaying: soft, woody keys; play harder for a rougher tone.<br>Sample: the comp phrase | <img src="media/stair-keys.png" width="240"> |
+| Moss Pad<br>*Fern* | Copies a twelfth apart, half twisted, the twist drifting slowly: a soft, hollow pad.<br>Sample: the pedal phrase | <img src="media/moss-pad.png" width="240"> |
+| Spore Pluck<br>*Fern* | A zigzag Leaf whose roughness snaps shut after the attack: a bright, clicky pluck for sequences.<br>Sample: the steps phrase | <img src="media/spore-pluck.png" width="240"> |
+| Thicket<br>*Fern* | Copies packed close together, eight levels deep, slowly zooming: a dense, glinting cluster to hold.<br>Sample: the rub phrase | <img src="media/thicket.png" width="240"> |
 | Clockwork<br>*Ratchet* | Every note of a chord ticks at its own rate, five accents in eight: chords become interlocking clockwork.<br>Sample: the chords phrase | <img src="media/clockwork.png" width="240"> |
 | Phase Drift<br>*Ratchet* | A held fifth ticks three against two in ringing pings, drifting slowly in and out of step.<br>Sample: the drone phrase | <img src="media/phase-drift.png" width="240"> |
 | Rhythm to Tone<br>*Ratchet* | Each note starts as a slow rhythm and speeds up into a tone within half a second.<br>Sample: the lead phrase | <img src="media/rhythm-to-tone.png" width="240"> |
 | Gear Bass<br>*Ratchet* | Chirps at the note's own pitch, three accents in eight: a bass with a sub-harmonic growl.<br>Sample: the bass phrase | <img src="media/gear-bass.png" width="240"> |
 | Tick Arp<br>*Ratchet* | Swung noise ticks, seven in sixteen, each note counting from its own start.<br>Sample: the arp phrase | <img src="media/tick-arp.png" width="240"> |
+| Ratchet Roll<br>*Ratchet* | Noise ticks three octaves below the note, fading: every low note becomes a drum roll, faster as you play higher.<br>Sample: the hits phrase | <img src="media/ratchet-roll.png" width="240"> |
+| Telegraph<br>*Ratchet* | Short beeps an octave up in a five-in-eight pattern: a mono lead that taps out code.<br>Sample: the lead phrase | <img src="media/telegraph.png" width="240"> |
+| Hailstones<br>*Ratchet* | Ringing pings at random times around every note of a chord: a glittering, restless pad.<br>Sample: the chords phrase | <img src="media/hailstones.png" width="240"> |
+| Escapement<br>*Ratchet* | Long bell pings two octaves up, three in seven, locked in step: a slow clockwork music box.<br>Sample: the cadence phrase | <img src="media/escapement.png" width="240"> |
+| Zipper Bass<br>*Ratchet* | Clicks two octaves below the note in a two-in-three pattern: a buzzing, stuttering mono bass that glides.<br>Sample: the acid phrase | <img src="media/zipper-bass.png" width="240"> |
 | Ping Pong<br>*Bounce* | A ping-pong ball on a wooden block for every note, bouncing faster and softer; harder notes drop it from higher.<br>Sample: the arp phrase | <img src="media/ping-pong.png" width="240"> |
 | Marble Drop<br>*Bounce* | Three marbles on a glass plate, dropped from slightly different heights, their bounces interleaving.<br>Sample: the spell phrase | <img src="media/marble-drop.png" width="240"> |
 | Steel Rain<br>*Bounce* | Eight balls scattered over a metal plate: a shower of pings over each chord that thins out.<br>Sample: the chords phrase | <img src="media/steel-rain.png" width="240"> |
 | Tom Rebound<br>*Bounce* | A stick rebounding off a drum skin a few times, caught when you lift the key.<br>Sample: the bass phrase | <img src="media/tom-rebound.png" width="240"> |
 | Superball<br>*Bounce* | A superball on glass: high, lively bounces that take seconds to settle.<br>Sample: the lead phrase | <img src="media/superball.png" width="240"> |
+| Loose Change<br>*Bounce* | A handful of coins spilled on a metal tray, each landing differently.<br>Sample: the count phrase | <img src="media/loose-change.png" width="240"> |
+| Hand Patter<br>*Bounce* | Two fingers on a drum skin with a quick grace bounce: hand drums; play harder for a brighter slap.<br>Sample: the beat phrase | <img src="media/hand-patter.png" width="240"> |
+| Icicle Keys<br>*Bounce* | A bead dropped on glass from just above it: one strike and a grace note, ringing on.<br>Sample: the nocturne phrase | <img src="media/icicle-keys.png" width="240"> |
+| Moon Bounce<br>*Bounce* | Two balls on a wooden floor in moon gravity: slow, floating bounces that take seconds to settle.<br>Sample: the drone phrase | <img src="media/moon-bounce.png" width="240"> |
+| Popcorn<br>*Bounce* | Six kernels on a hot wooden pan in heavy gravity: a crackle of short pops on every note.<br>Sample: the arp phrase | <img src="media/popcorn.png" width="240"> |
 | Sierpinski<br>*Life* | Rule 90 from one cell on a ladder of whole tones: a held note draws a Sierpinski triangle.<br>Sample: the solo phrase | <img src="media/sierpinski.png" width="240"> |
 | Rule 30 Organ<br>*Life* | Rule 30's chaos on the harmonics, seeded by each key: an organ whose chord of partials never repeats.<br>Sample: the chords phrase | <img src="media/rule-30-organ.png" width="240"> |
 | Traffic<br>*Life* | Rule 184's traffic: cars of partials sliding up a ladder of whole tones, from a scattered start.<br>Sample: the arp phrase | <img src="media/traffic.png" width="240"> |
 | Glider Bass<br>*Life* | Rule 110 on sixteen odd harmonics: a hollow mono bass whose top crawls with gliders.<br>Sample: the bass phrase | <img src="media/glider-bass.png" width="240"> |
 | Mutant Haze<br>*Life* | Rule 22 with mutations, fast, every cell trailing for two seconds: a shimmering granular cloud.<br>Sample: the drone phrase | <img src="media/mutant-haze.png" width="240"> |
+| Cell Bells<br>*Life* | Rule 150 from one cell on a ladder of fifths, every cell ringing on: bells that grow as they fade.<br>Sample: the spell phrase | <img src="media/cell-bells.png" width="240"> |
+| Rule 54 Lead<br>*Life* | Rule 54 on twelve harmonics, seeded by the key: a gliding mono lead whose colour flickers.<br>Sample: the lead phrase | <img src="media/rule-54-lead.png" width="240"> |
+| Cluster Cells<br>*Life* | Rule 45 on a ladder of quarter tones, slow and blurred: a cluster pad that keeps shifting.<br>Sample: the pedal phrase | <img src="media/cluster-cells.png" width="240"> |
+| Blip Grid<br>*Life* | Rule 90 on odd harmonics, a new row every sixteenth at 120 BPM: crisp, rhythmic blips.<br>Sample: the count phrase | <img src="media/blip-grid.png" width="240"> |
+| Bit Storm<br>*Life* | Rule 30 with mutations, forty rows a second over 32 semitones: a storm of sparks on every hit.<br>Sample: the hits phrase | <img src="media/bit-storm.png" width="240"> |
 | Tight Drum<br>*Mesh* | A small taut skin struck near the rim, harder hits brighter and starting sharp, like a tom.<br>Sample: the hits phrase | <img src="media/tight-drum.png" width="240"> |
 | Talking Skin<br>*Mesh* | A rubbed skin as a mono bass; the mod wheel and a slow LFO move where it is heard from, so it talks.<br>Sample: the bass phrase | <img src="media/talking-skin.png" width="240"> |
 | Sheet Metal<br>*Mesh* | A stiff, warped steel strip hit hard: clangy, inharmonic and long.<br>Sample: the hits phrase | <img src="media/sheet-metal.png" width="240"> |
 | Glass Plate<br>*Mesh* | A glass plate rubbed with a soft cloth: a slow, shimmering drone.<br>Sample: the drone phrase | <img src="media/glass-plate.png" width="240"> |
 | Mallet Mesh<br>*Mesh* | A soft mallet on a small stiff plate: a woody, marimba-like voice for chords.<br>Sample: the chords phrase | <img src="media/mallet-mesh.png" width="240"> |
+| Oil Drum<br>*Mesh* | A stiff, warped steel plate struck with a rubber stick: a ringing, tuned drum for melodies.<br>Sample: the arp phrase | <img src="media/oil-drum.png" width="240"> |
+| Skin Kit<br>*Mesh* | Oblong skins under the drum keys, starting sharp and settling: a kit of hand-tuned drums.<br>Sample: the beat phrase | <img src="media/skin-kit.png" width="240"> |
+| Brushed Steel<br>*Mesh* | A long steel strip rubbed hard, the listening point wandering: a grinding, singing metal drone.<br>Sample: the rub phrase | <img src="media/brushed-steel.png" width="240"> |
+| Block Tones<br>*Mesh* | The smallest plate struck hard in the middle, its highs dying at once: dry, pitched wood blocks.<br>Sample: the steps phrase | <img src="media/block-tones.png" width="240"> |
+| Thump Bass<br>*Mesh* | A slack skin thumped in the middle, dropping in pitch: a round mono bass; play harder for more attack.<br>Sample: the funk phrase | <img src="media/thump-bass.png" width="240"> |
 | Open Strings<br>*Sympathy* | Plucked strings that ring each other: a harp-like chord blooming on its shared harmonics as it holds.<br>Sample: the chords phrase | <img src="media/open-strings.png" width="240"> |
 | Tanpura<br>*Sympathy* | A bowed drone through a buzzing bridge, swelling as its notes feed each other.<br>Sample: the drone phrase | <img src="media/tanpura.png" width="240"> |
 | Pedal Down<br>*Sympathy* | A felt piano with the pedal held: struck, slightly stiff strings ringing each other.<br>Sample: the arp phrase | <img src="media/pedal-down.png" width="240"> |
 | Rub<br>*Sympathy* | Wide reach and full coupling: clusters rasp and beat, fifths bloom.<br>Sample: the rub phrase | <img src="media/rub.png" width="240"> |
 | Steel Bass<br>*Sympathy* | A clean, stiff struck bass with eight partials, played mono so nothing couples.<br>Sample: the bass phrase | <img src="media/steel-bass.png" width="240"> |
+| Halo Strings<br>*Sympathy* | A bowed string pad whose held chords ring each other; push the wheel up and they swell and bloom on their shared harmonics.<br>Sample: the swell phrase | <img src="media/halo-strings.png" width="240"> |
+| Iron Chimes<br>*Sympathy* | Hard-struck, very stiff strings: bright, slightly clanging chimes that ring on under the sustain pedal.<br>Sample: the pedal phrase | <img src="media/iron-chimes.png" width="240"> |
+| Snap Wire<br>*Sympathy* | A bright, short pluck that stops dead when you let go; play harder for more bite.<br>Sample: the funk phrase | <img src="media/snap-wire.png" width="240"> |
+| Rosin<br>*Sympathy* | A bowed solo string with a little bridge buzz and a gentle vibrato; play it legato and it slides.<br>Sample: the bowing phrase | <img src="media/rosin.png" width="240"> |
+| Bridge Buzz<br>*Sympathy* | Ringing plucked strings through a fully buzzing bridge: every note rasps and its neighbours answer. Bend range 5 for slides.<br>Sample: the meend phrase | <img src="media/bridge-buzz.png" width="240"> |
 | Monsoon<br>*Squall* | A full, warm downpour on the chord's harmonics, with wind and a distant rumble.<br>Sample: the chords phrase | <img src="media/monsoon.png" width="240"> |
 | Howl<br>*Squall* | A sharp, whistling wind lead that bends with the gusts; the wheel stirs it up.<br>Sample: the lead phrase | <img src="media/howl.png" width="240"> |
 | Tin Roof<br>*Squall* | Rain only: a quick patter of drops on each note's first three harmonics, plucky and in tune.<br>Sample: the arp phrase | <img src="media/tin-roof.png" width="240"> |
 | Far Front<br>*Squall* | Thunder rolling under a soft, dark wind with a few drops: a distant storm as a drone.<br>Sample: the drone phrase | <img src="media/far-front.png" width="240"> |
 | Gale Bass<br>*Squall* | A mono bass of whistling wind and thunder, with drops only on the root: it growls and breathes.<br>Sample: the bass phrase | <img src="media/gale-bass.png" width="240"> |
+| Hail Shower<br>*Squall* | A burst of tiny, high drops on each note, like hail on a window; harder notes hail harder.<br>Sample: the steps phrase | <img src="media/hail-shower.png" width="240"> |
+| Drizzle<br>*Squall* | Slow, long-ringing drops on each note and its octave: soft keys that drip and fade.<br>Sample: the waltz phrase | <img src="media/drizzle.png" width="240"> |
+| Twister<br>*Squall* | A whistling wind bending wide in quick gusts and sweeping from side to side: hold a note for a storm drone.<br>Sample: the drone phrase | <img src="media/twister.png" width="240"> |
+| Thunderclap<br>*Squall* | Rain on a quiet storm; play hard and the thunder strikes at once under the note.<br>Sample: the dynamics phrase | <img src="media/thunderclap.png" width="240"> |
+| Rising Storm<br>*Squall* | A light shower on the chord: push the wheel up and it builds into a full storm, then eases back.<br>Sample: the swell phrase | <img src="media/rising-storm.png" width="240"> |
 | Old Cassette<br>*Rust* | Saw keys on a worn cassette: they warm, wobble and gather hiss as you hold, then settle.<br>Sample: the chords phrase | <img src="media/old-cassette.png" width="240"> |
 | Melting Lead<br>*Rust* | A triangle lead that sags and wobbles as it holds, and dies with a tape stop on release.<br>Sample: the lead phrase | <img src="media/melting-lead.png" width="240"> |
 | Dub Plate<br>*Rust* | A square bass pushed into the tape: saturated and thick, kept young by Fresh.<br>Sample: the bass phrase | <img src="media/dub-plate.png" width="240"> |
 | Burial<br>*Rust* | A saw drone left to rot: the treble fades, holes and hiss creep in, and the pitch drifts.<br>Sample: the drone phrase | <img src="media/burial.png" width="240"> |
 | Tape Bells<br>*Rust* | Sine bells on a tape that crumbles under every note: dropouts and print-through.<br>Sample: the arp phrase | <img src="media/tape-bells.png" width="240"> |
+| Warped Pad<br>*Rust* | Saw chords on a stretched tape, dulled soft: a pad with a slow, seasick wow.<br>Sample: the chords phrase | <img src="media/warped-pad.png" width="240"> |
+| Reel Pluck<br>*Rust* | A saw on a tape that wears out in half a second: each note dulls and saturates as it plucks.<br>Sample: the arp phrase | <img src="media/reel-pluck.png" width="240"> |
+| Worn Sub<br>*Rust* | A sine bass that saturates into a growl as it holds; harder notes drive harder, and legato notes glide.<br>Sample: the acid phrase | <img src="media/worn-sub.png" width="240"> |
+| Power Cut<br>*Rust* | A square hit whose tape grinds to a halt each time you let go: the pitch falls away.<br>Sample: the hits phrase | <img src="media/power-cut.png" width="240"> |
+| Thrift Organ<br>*Rust* | A square organ on a cheap tape deck: fast flutter and a little hiss, kept young by Fresh.<br>Sample: the comp phrase | <img src="media/thrift-organ.png" width="240"> |
 | Gathering<br>*Huddle* | Eight saws a note that start as a noisy cluster and gather into one tone in a third of a second.<br>Sample: the chords phrase | <img src="media/gathering.png" width="240"> |
 | Fireflies<br>*Huddle* | Sixteen sines two octaves wide, starting in step, blooming apart, then gathering into one: a drone.<br>Sample: the drone phrase | <img src="media/fireflies.png" width="240"> |
 | Restless<br>*Huddle* | Six saws that pull at each other but never lock: a beating, breathing cluster.<br>Sample: the chords phrase | <img src="media/restless.png" width="240"> |
 | Snap Lead<br>*Huddle* | Five pulses that snap together in 80 ms, glide as one, and drift apart on release.<br>Sample: the lead phrase | <img src="media/snap-lead.png" width="240"> |
 | Huddle Bass<br>*Huddle* | Four saws: a wide, detuned attack that tightens into one clean bass note.<br>Sample: the bass phrase | <img src="media/huddle-bass.png" width="240"> |
+| Slow Accord<br>*Huddle* | Twelve triangles a note, close together, that take seconds to agree: a pad that settles as it holds.<br>Sample: the cadence phrase | <img src="media/slow-accord.png" width="240"> |
+| Quick Lock<br>*Huddle* | Three sines that start in step and lock at once: a short pluck with a bright first beat.<br>Sample: the arp phrase | <img src="media/quick-lock.png" width="240"> |
+| Scatter<br>*Huddle* | Saws that lock on each short note and fly apart as it rings out: play staccato.<br>Sample: the steps phrase | <img src="media/scatter.png" width="240"> |
+| Push Pull<br>*Huddle* | Six pulses whose pull rises and falls: hold a note and they lock, break apart and lock again.<br>Sample: the solo phrase | <img src="media/push-pull.png" width="240"> |
+| Crowd Brass<br>*Huddle* | Sixteen saws in a tight crowd with a brassy bite on each chord.<br>Sample: the comp phrase | <img src="media/crowd-brass.png" width="240"> |
 | Glass Shatter<br>*Shard* | A folded sine cut into 15 ms shards that stutter and run backwards: a skittering arp.<br>Sample: the arp phrase | <img src="media/glass-shatter.png" width="240"> |
 | Broken Lead<br>*Shard* | A saw-square lead that repeats and reverses its shards, at 10 bits.<br>Sample: the lead phrase | <img src="media/broken-lead.png" width="240"> |
 | Chip Choir<br>*Shard* | Pulses at 6 bits and 8 kHz with the crush locked to each note: crunchy chords that stay in tune.<br>Sample: the chords phrase | <img src="media/chip-choir.png" width="240"> |
 | Skip Bass<br>*Shard* | A synced saw that skips shards and drops out: a bass that trips over itself.<br>Sample: the bass phrase | <img src="media/skip-bass.png" width="240"> |
 | Data Rain<br>*Shard* | A 2-second folded buffer with every glitch at 0.2, each side its own: data falling in the reverb.<br>Sample: the drone phrase | <img src="media/data-rain.png" width="240"> |
+| Glitch Drums<br>*Shard* | Tiny pulse shards, stuttered, gapped and crushed: a pitched glitch kit on any keys.<br>Sample: the beat phrase | <img src="media/glitch-drums.png" width="240"> |
+| Rewind Pad<br>*Shard* | Long, smooth folded shards that often run backwards: a pad on rewind.<br>Sample: the chords phrase | <img src="media/rewind-pad.png" width="240"> |
+| Stutter Lead<br>*Shard* | A synced lead that breaks into stutters the longer you hold a note.<br>Sample: the riff phrase | <img src="media/stutter-lead.png" width="240"> |
+| Crunch Keys<br>*Shard* | A saw-square at 4 bits with the crush locked to each key: gritty keys that stay in tune.<br>Sample: the split phrase | <img src="media/crunch-keys.png" width="240"> |
+| Dead Pixel<br>*Shard* | Long pulse shards that skip and black out, their timbre jumping at random: hold a note for a broken signal.<br>Sample: the solo phrase | <img src="media/dead-pixel.png" width="240"> |
 | Cave Drip<br>*Drip* | One tuned drip at a time, falling into a deep pool in a cave.<br>Sample: the arp phrase | <img src="media/cave-drip.png" width="240"> |
 | Brook<br>*Drip* | A babbling stream of drops on the chord's notes and fifths.<br>Sample: the chords phrase | <img src="media/brook.png" width="240"> |
 | Plink Keys<br>*Drip* | One liquid plink a note, rising into pitch.<br>Sample: the lead phrase | <img src="media/plink-keys.png" width="240"> |
 | Bubble Bass<br>*Drip* | A gurgling, round bass over a deep pool.<br>Sample: the bass phrase | <img src="media/bubble-bass.png" width="240"> |
 | Kettle<br>*Drip* | A rolling boil of drops on the chord's harmonics.<br>Sample: the drone phrase | <img src="media/kettle.png" width="240"> |
+| Water Drum<br>*Drip* | One heavy drop a note into a full pool, with a splash: a tuned water drum.<br>Sample: the hits phrase | <img src="media/water-drum.png" width="240"> |
+| Dew Keys<br>*Drip* | One clear, long-ringing drop a note that barely rises: soft, glassy keys.<br>Sample: the nocturne phrase | <img src="media/dew-keys.png" width="240"> |
+| Faucet<br>*Drip* | A steady drip ten times a second on the note and its octaves: a dripping lead.<br>Sample: the breaths phrase | <img src="media/faucet.png" width="240"> |
+| Sonar Ping<br>*Drip* | A slow ping a second that sweeps all the way up and echoes far.<br>Sample: the spell phrase | <img src="media/sonar-ping.png" width="240"> |
+| Rain Garden<br>*Drip* | Random drops scattered over each note's harmonics: hold a chord for a garden in the rain.<br>Sample: the rub phrase | <img src="media/rain-garden.png" width="240"> |
 | Breath Flute<br>*Haze* | Odd harmonics in a light haze with a chiff that settles; harder notes are breathier.<br>Sample: the lead phrase | <img src="media/breath-flute.png" width="240"> |
 | Fog Pad<br>*Haze* | Twenty-four hazy harmonics, wide and slow: a pad made of fog.<br>Sample: the chords phrase | <img src="media/fog-pad.png" width="240"> |
 | Spotlight<br>*Haze* | A clear harmonic walking up and down through the fog.<br>Sample: the chords phrase | <img src="media/spotlight.png" width="240"> |
 | Tide<br>*Haze* | Thirty-two harmonics washing from tone into wind and back.<br>Sample: the drone phrase | <img src="media/tide.png" width="240"> |
 | Steam Bass<br>*Haze* | Six dark harmonics with a burst of steam at each note.<br>Sample: the bass phrase | <img src="media/steam-bass.png" width="240"> |
+| Mist Organ<br>*Haze* | Twelve nearly pure harmonics with a faint flutter: an airy organ.<br>Sample: the comp phrase | <img src="media/mist-organ.png" width="240"> |
+| Whisper Choir<br>*Haze* | Breathy harmonics with a spotlight that drifts like a vowel: a whispering choir.<br>Sample: the cadence phrase | <img src="media/whisper-choir.png" width="240"> |
+| Air Pluck<br>*Haze* | Harmonics that are almost all breath, cut short: a soft, airy pluck.<br>Sample: the funk phrase | <img src="media/air-pluck.png" width="240"> |
+| Static Bloom<br>*Haze* | Thirty-two clear harmonics that dissolve into static as you push the wheel up.<br>Sample: the swell phrase | <img src="media/static-bloom.png" width="240"> |
+| Ghost Whistle<br>*Haze* | Three dark, breathy harmonics with vibrato that glide from note to note: a ghostly whistle.<br>Sample: the swoop phrase | <img src="media/ghost-whistle.png" width="240"> |
 | Prime Bells<br>*Spiral* | Twenty prime-numbered partials that ring and die, the high ones first: clear, slightly hollow bells.<br>Sample: the arp phrase | <img src="media/prime-bells.png" width="240"> |
 | Golden Gong<br>*Spiral* | Thirty-two partials on powers of the golden ratio: a gong that blooms and fades.<br>Sample: the hits phrase | <img src="media/golden-gong.png" width="240"> |
 | Root Drone<br>*Spiral* | Square-root partials: a cluster that thickens as it rises, beating between the sides.<br>Sample: the drone phrase | <img src="media/root-drone.png" width="240"> |
 | Fibonacci Pad<br>*Spiral* | Fibonacci partials folded into two octaves: a soft cluster around the fifth and sixth.<br>Sample: the chords phrase | <img src="media/fibonacci-pad.png" width="240"> |
 | Series Morph<br>*Spiral* | An organ that slowly turns into a gong and back.<br>Sample: the chords phrase | <img src="media/series-morph.png" width="240"> |
+| Odd Bass<br>*Spiral* | A few prime partials that die fast, the high ones first: a woody, hollow bass. Play it short.<br>Sample: the bass phrase | <img src="media/odd-bass.png" width="240"> |
+| Bronze Keys<br>*Spiral* | Golden-ratio partials struck like metal bars; play harder for a brighter ring.<br>Sample: the steps phrase | <img src="media/bronze-keys.png" width="240"> |
+| Glint Lead<br>*Spiral* | Each note starts bent toward the primes and settles into a clear, shimmering tone; slides between legato notes.<br>Sample: the lead phrase | <img src="media/glint-lead.png" width="240"> |
+| Stepped Chimes<br>*Spiral* | Golden partials that jump toward the primes and back at random, twice a second: hold a note and let it shift.<br>Sample: the drone phrase | <img src="media/stepped-chimes.png" width="240"> |
+| Prime Blocks<br>*Spiral* | Four prime partials gone in a moment: a dry, tuned wood block for rhythms.<br>Sample: the count phrase | <img src="media/prime-blocks.png" width="240"> |
 | Orbit Pad<br>*Helix* | Three strands on octaves turning slowly, each chord note fanned to its own angle: a pad that circles the room.<br>Sample: the chords phrase | <img src="media/orbit-pad.png" width="240"> |
 | Binaural Drone<br>*Helix* | One sine whose ears sit 4 Hz apart: a binaural beat that stays alive in mono.<br>Sample: the drone phrase | <img src="media/binaural-drone.png" width="240"> |
 | Helix Lead<br>*Helix* | Two saws in unison turning opposite ways: a legato lead that twists between the ears.<br>Sample: the lead phrase | <img src="media/helix-lead.png" width="240"> |
 | Pendulum<br>*Helix* | Two triangle strands swinging to the far side and back: a pad that rocks left and right.<br>Sample: the chords phrase | <img src="media/pendulum.png" width="240"> |
 | Spiral Stair<br>*Helix* | Six odd-harmonic strands, each turning twice as fast as the last: arpeggios that spiral upward.<br>Sample: the arp phrase | <img src="media/spiral-stair.png" width="240"> |
+| Turning Bass<br>*Helix* | Triangles on the note and the octave, turning slowly between the ears, still solid in mono.<br>Sample: the bass phrase | <img src="media/turning-bass.png" width="240"> |
+| Spin Pluck<br>*Helix* | Four sine strands spinning fast: a pluck that flickers between the ears, each note fanned to its own angle.<br>Sample: the arp phrase | <img src="media/spin-pluck.png" width="240"> |
+| Sway Pad<br>*Helix* | Odd harmonics swinging out and back, every other one the other way: a slow pad that rocks side to side.<br>Sample: the chords phrase | <img src="media/sway-pad.png" width="240"> |
+| Rotor Organ<br>*Helix* | Six sine drawbars turning fast against each other: an organ heard through a spinning speaker.<br>Sample: the comp phrase | <img src="media/rotor-organ.png" width="240"> |
+| Vortex<br>*Helix* | Three saws whose spin speeds up into a roar and slows again; legato notes slide into each other.<br>Sample: the swoop phrase | <img src="media/vortex.png" width="240"> |
 | Hold Note<br>*Bloom* | The classic: hold a note and the octave swells out of it and sings.<br>Sample: the riff phrase | <img src="media/hold-note.png" width="240"> |
 | Fifth Wail<br>*Bloom* | A pushed amp where held notes wail on the fifth above the octave, wavering.<br>Sample: the riff phrase | <img src="media/fifth-wail.png" width="240"> |
 | Amp Wall<br>*Bloom* | Chords into a loud amp: each note blooms on the harmonic the room favours.<br>Sample: the chords phrase | <img src="media/amp-wall.png" width="240"> |
 | Clean Swell<br>*Bloom* | A clean string that slowly swells back on its own fundamental.<br>Sample: the drone phrase | <img src="media/clean-swell.png" width="240"> |
 | Walk Up<br>*Bloom* | The player walks toward the amp and back: the bloom steps between harmonics.<br>Sample: the drone phrase | <img src="media/walk-up.png" width="240"> |
+| Fuzz Bass<br>*Bloom* | A thick string into a hot, dark amp with no feedback: a fuzz bass for short notes.<br>Sample: the bass phrase | <img src="media/fuzz-bass.png" width="240"> |
+| Clean Funk<br>*Bloom* | A clean, bright string picked near the bridge and muted fast: scratchy rhythm parts.<br>Sample: the funk phrase | <img src="media/clean-funk.png" width="240"> |
+| High Scream<br>*Bloom* | Driven hard, two octaves up screams in fast and wavers. Hold a note and bend it.<br>Sample: the riff phrase | <img src="media/high-scream.png" width="240"> |
+| Overtone Wash<br>*Bloom* | Chords left ringing far from the amp, a high overtone rising slowly over each one.<br>Sample: the chords phrase | <img src="media/overtone-wash.png" width="240"> |
+| Crunch Stabs<br>*Bloom* | Short, crunchy chords, choked as soon as the keys come up.<br>Sample: the comp phrase | <img src="media/crunch-stabs.png" width="240"> |
 | Pure Choir<br>*Just* | A soft choir whose chords settle into pure ratios from their root.<br>Sample: the chords phrase | <img src="media/pure-choir.png" width="240"> |
 | Still Organ<br>*Just* | An organ without the beating: every chord goes still at once.<br>Sample: the cadence phrase | <img src="media/still-organ.png" width="240"> |
 | Slow Settle<br>*Just* | Each chord slides audibly into tune from its lowest note.<br>Sample: the cadence phrase | <img src="media/slow-settle.png" width="240"> |
 | Blue Seventh<br>*Just* | Barbershop sevenths in 7-limit ratios.<br>Sample: the chords phrase | <img src="media/blue-seventh.png" width="240"> |
 | Fifths Drone<br>*Just* | Static just intonation in A: every note tuned from the tonic.<br>Sample: the drone phrase | <img src="media/fifths-drone.png" width="240"> |
+| Pure Strings<br>*Just* | Dark saws that the mod wheel opens up, chords settling into tune as they swell.<br>Sample: the swell phrase | <img src="media/pure-strings.png" width="240"> |
+| Clear Keys<br>*Just* | A triangle that rings and fades, already in tune; harder notes are brighter.<br>Sample: the cadence phrase | <img src="media/clear-keys.png" width="240"> |
+| Calm Brass<br>*Just* | Saws with a filter that blooms on each chord, sevenths tuned to 7/4.<br>Sample: the comp phrase | <img src="media/calm-brass.png" width="240"> |
+| Temper Sway<br>*Just* | The tuning swings slowly between equal temperament and pure: hold a chord and hear the beating come and go.<br>Sample: the rub phrase | <img src="media/temper-sway.png" width="240"> |
+| Warm Ratios<br>*Just* | Warm, nearly sine voices tuned from C with 7-limit ratios: a still pad for one key.<br>Sample: the chords phrase | <img src="media/warm-ratios.png" width="240"> |
 | Summer Field<br>*Cicada* | Eight cicadas a note, swelling out of step: a summer field.<br>Sample: the drone phrase | <img src="media/summer-field.png" width="240"> |
 | Night Cricket<br>*Cicada* | A cricket scraping its file four times a second, each stroke a chirp.<br>Sample: the lead phrase | <img src="media/night-cricket.png" width="240"> |
 | Tick Tock<br>*Cicada* | Ticking that follows the notes; harder notes snap more.<br>Sample: the arp phrase | <img src="media/tick-tock.png" width="240"> |
 | Rattle Bass<br>*Cicada* | A rattling buzz bass from fast five-rib buckles.<br>Sample: the bass phrase | <img src="media/rattle-bass.png" width="240"> |
 | Cicada Choir<br>*Cicada* | Slow calls from four callers a note, swelling into the hall.<br>Sample: the chords phrase | <img src="media/cicada-choir.png" width="240"> |
+| Seed Pod<br>*Cicada* | One click into a ringing body: a tuned, hollow knock. Play rhythms.<br>Sample: the steps phrase | <img src="media/seed-pod.png" width="240"> |
+| Hornet Lead<br>*Cicada* | A tight buzz with a vibrato that slides between legato notes: an insect that sings the tune.<br>Sample: the lead phrase | <img src="media/hornet-lead.png" width="240"> |
+| Meadow Night<br>*Cicada* | Six scraping crickets a note, fast and ragged, spread wide: hold a note for a meadow after dark.<br>Sample: the drone phrase | <img src="media/meadow-night.png" width="240"> |
+| Wing Organ<br>*Cicada* | The membrane buzzing almost at the note, never resting: a reedy organ for chords.<br>Sample: the cadence phrase | <img src="media/wing-organ.png" width="240"> |
+| Chirp Pulse<br>*Cicada* | Calls a quarter of a second long with rests between: held chords pulse in quick chirps.<br>Sample: the chords phrase | <img src="media/chirp-pulse.png" width="240"> |
 | Morning Field<br>*Corona* | Five drifting saws in octaves and fifths, slow to rise: a soft drone.<br>Sample: the drone phrase | <img src="media/morning-field.png" width="240"> |
 | Cluster Hum<br>*Corona* | Five oscillators a few cents apart: a slow, rolling beat.<br>Sample: the drone phrase | <img src="media/cluster-hum.png" width="240"> |
 | Copper Sky<br>*Corona* | Cross-modulated, band-passed, resonant and driven: the focused drone.<br>Sample: the drone phrase | <img src="media/copper-sky.png" width="240"> |
 | Shortwave<br>*Corona* | Streams of random beeps from the clocked chaos box.<br>Sample: the drone phrase | <img src="media/shortwave.png" width="240"> |
 | Low Siren<br>*Corona* | A slow siren wailing under a resonant filter.<br>Sample: the bass phrase | <img src="media/low-siren.png" width="240"> |
 | Sun Lead<br>*Corona* | The melodic pair a few cents apart, gliding, through a singing filter.<br>Sample: the lead phrase | <img src="media/sun-lead.png" width="240"> |
+| Grit Bass<br>*Corona* | Two oscillators an octave apart, driven through a buzzing filter that snaps on each note: a mono bass.<br>Sample: the acid phrase | <img src="media/grit-bass.png" width="240"> |
+| Dusk Chord<br>*Corona* | Five squares on a minor seventh chord from one key, a band-pass sweeping slowly through them.<br>Sample: the solo phrase | <img src="media/dusk-chord.png" width="240"> |
+| Static Ticks<br>*Corona* | The chaos box clocked fast, chopped and random, cut short: ticking static.<br>Sample: the count phrase | <img src="media/static-ticks.png" width="240"> |
+| Wire Lead<br>*Corona* | Two oscillators a fifth apart bending each other through a band-pass, with a vibrato; legato notes glide.<br>Sample: the swoop phrase | <img src="media/wire-lead.png" width="240"> |
+| Flare Pluck<br>*Corona* | A resonant filter snapping shut on every note: a mono pluck for arpeggios.<br>Sample: the arp phrase | <img src="media/flare-pluck.png" width="240"> |
 | Concert Stage<br>*Ivory* | The concert grand from the bench, lid open: the reference piano.<br>Sample: the dynamics phrase | <img src="media/concert-stage.png" width="240"> |
 | Recital Hall<br>*Ivory* | The concert grand heard from the hall, with more of its strings ringing together.<br>Sample: the pedal phrase | <img src="media/recital-hall.png" width="240"> |
 | Studio Close<br>*Ivory* | Mics inside the lid on a brighter hammer, with a little of the action: a pop and jazz piano.<br>Sample: the chords phrase | <img src="media/studio-close.png" width="240"> |
 | Parlour Grand<br>*Ivory* | A smaller grand with the lid half up and a little key-to-key unevenness.<br>Sample: the waltz phrase | <img src="media/parlour-grand.png" width="240"> |
 | Home Upright<br>*Ivory* | An upright at home: lid shut, a slightly worn action you can hear.<br>Sample: the pedal phrase | <img src="media/home-upright.png" width="240"> |
 | Felt Night<br>*Ivory* | The upright with the felt strip down: soft, close and intimate, with its noises.<br>Sample: the nocturne phrase | <img src="media/felt-night.png" width="240"> |
+| Saloon Upright<br>*Ivory* | An upright with its strings out of tune with each other, hard felt and a worn action: the bar-room piano.<br>Sample: the waltz phrase | <img src="media/saloon-upright.png" width="240"> |
+| Thunder Grand<br>*Ivory* | The concert grand struck hard in the bass, with all its knock and ring.<br>Sample: the hits phrase | <img src="media/thunder-grand.png" width="240"> |
+| Far Hall<br>*Ivory* | From the back of the hall, lid half up, soft felt: a distant grand that blooms under the pedal.<br>Sample: the pedal phrase | <img src="media/far-hall.png" width="240"> |
+| Even Grand<br>*Ivory* | A perfect machine: every string in tune, no stretch, no unevenness, ringing long and pure.<br>Sample: the cadence phrase | <img src="media/even-grand.png" width="240"> |
+| Club Parlour<br>*Ivory* | The parlour grand miked close, lid down, quick dampers: short, dry comping.<br>Sample: the comp phrase | <img src="media/club-parlour.png" width="240"> |
 | Walnut Bass<br>*Walnut* | Three saws, one an octave down, driven into the ladder: the fat mono bass.<br>Sample: the bass phrase | <img src="media/walnut-bass.png" width="240"> |
 | Thumb Funk<br>*Walnut* | A square and a narrow pulse with a snappy contour and a little glide: a mono funk bass.<br>Sample: the funk phrase | <img src="media/thumb-funk.png" width="240"> |
 | Singing Lead<br>*Walnut* | High Emphasis and full keytracking: a legato lead that whistles as it glides.<br>Sample: the lead phrase | <img src="media/singing-lead.png" width="240"> |
 | Brass Section<br>*Walnut* | Three detuned saws with a slow filter attack, played as chords.<br>Sample: the chords phrase | <img src="media/brass-section.png" width="240"> |
 | Breathing Poly<br>*Walnut* | A triangle and a shark tooth with a slow filter and Age at 0.7: a soft pad whose voices drift apart.<br>Sample: the swell phrase | <img src="media/breathing-poly.png" width="240"> |
 | Overdriven Organ<br>*Walnut* | Squares on the note, the octave and the twelfth, the mixer driven hard: a gritty organ.<br>Sample: the comp phrase | <img src="media/overdriven-organ.png" width="240"> |
-| Bass + Pad<br>*3 parts · Analog + Analog + Sine* | A split with a layer: an Analog bass below C4; above it a chorused saw pad and a sine bell an octave up.<br>Sample: the split phrase | <img src="media/bass-pad.png" width="240"> |
-| Velocity Keys<br>*2 parts · Sine + Analog* | A velocity layer: soft notes play sine keys, notes at velocity 90 and up an Analog brass stab.<br>Sample: the dynamics phrase | <img src="media/velocity-keys.png" width="240"> |
+| Round Sub<br>*Walnut* | Triangles on the note and an octave down, the filter nearly shut: a round, deep sub that fades on its own.<br>Sample: the hits phrase | <img src="media/round-sub.png" width="240"> |
+| Poly Pluck<br>*Walnut* | Two saws a hair apart, the filter snapping shut on each note: a pluck for chords and arpeggios.<br>Sample: the arp phrase | <img src="media/poly-pluck.png" width="240"> |
+| Ladder Ping<br>*Walnut* | The filter on the edge of singing, pinged on each note: tuned drops of resonance. Velocity matters.<br>Sample: the steps phrase | <img src="media/ladder-ping.png" width="240"> |
+| Old Strings<br>*Walnut* | Two saws and a pulse on tired cards, slow to rise, with a gentle vibrato: an old string machine.<br>Sample: the chords phrase | <img src="media/old-strings.png" width="240"> |
+| Parallel Fifths<br>*Walnut* | Saws on the note, the fifth above and the octave below, gliding: a mono lead that plays in fifths.<br>Sample: the riff phrase | <img src="media/parallel-fifths.png" width="240"> |
 
 <a id="chapter-7"></a>
 
@@ -2590,7 +2856,7 @@ To play different parts from different tracks, give each part its own **Channel*
 
 ### Performance
 
-What each engine costs in CPU is on [page 158](#perf-table). Most of them play 8 parts of 16 voices well inside real time on one core.
+What each engine costs in CPU is on [page 188](#perf-table). Most of them play 8 parts of 16 voices well inside real time on one core.
 
 ### Troubleshooting
 

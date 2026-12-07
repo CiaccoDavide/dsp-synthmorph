@@ -375,7 +375,7 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "breaker-bass", preset: "Breaker Bass", phrase: "bass" },
     Sample { stem: "tide-pool", preset: "Tide Pool", phrase: "arp" },
     Sample { stem: "spindrift", preset: "Spindrift", phrase: "steps" },
-    Sample { stem: "surf-organ", preset: "Surf Organ", phrase: "pedal" },
+    Sample { stem: "sea-hum", preset: "Sea Hum", phrase: "pedal" },
     Sample { stem: "storm-surge", preset: "Storm Surge", phrase: "hits" },
     Sample { stem: "riptide", preset: "Riptide", phrase: "breaths" },
     Sample { stem: "deep-current", preset: "Deep Current", phrase: "cadence" },

@@ -349,7 +349,7 @@ Every sample is a MIDI phrase played through the real engine with a factory pres
 | **Breaker Bass** (Undertow) | bass | [<img src="docs/media/breaker-bass.png" width="420">](docs/media/breaker-bass.mp3) |
 | **Tide Pool** (Undertow) | arp | [<img src="docs/media/tide-pool.png" width="420">](docs/media/tide-pool.mp3) |
 | **Spindrift** (Undertow) | steps | [<img src="docs/media/spindrift.png" width="420">](docs/media/spindrift.mp3) |
-| **Surf Organ** (Undertow) | pedal | [<img src="docs/media/surf-organ.png" width="420">](docs/media/surf-organ.mp3) |
+| **Sea Hum** (Undertow) | pedal | [<img src="docs/media/sea-hum.png" width="420">](docs/media/sea-hum.mp3) |
 | **Storm Surge** (Undertow) | hits | [<img src="docs/media/storm-surge.png" width="420">](docs/media/storm-surge.mp3) |
 | **Riptide** (Undertow) | breaths | [<img src="docs/media/riptide.png" width="420">](docs/media/riptide.mp3) |
 | **Deep Current** (Undertow) | cadence | [<img src="docs/media/deep-current.png" width="420">](docs/media/deep-current.mp3) |
@@ -630,7 +630,7 @@ Every sample is a MIDI phrase played through the real engine with a factory pres
 - **Modulation.** Each part has 2 mod envelopes, 2 LFOs (sine, triangle, saw, square, sample & hold; free in Hz or synced to the tempo; per note or free-running) and an 8-slot matrix. Route velocity, key, wheel, pressure, brightness, the LFOs, the envelopes or a random value per note to any macro, level, pan, pitch (±12 semitones) or the amp envelope's times.
 - **Effects.** A master chorus, a stereo delay (free or synced to the tempo, with feedback, damping and ping-pong) and a reverb (size, decay, damping, pre-delay). Each part has a send to each effect. Put the effects in any order: each one also hears the effects before it, so a reverb after the delay reverberates its echoes.
 - **The spectrogram.** A live log-frequency spectrogram of the output in three palettes (Magma, Aurora, Ember), with a hover readout. The **Parts** chip colours it by part: each frequency takes the colour of the part loudest there.
-- **Presets.** 277 factory presets, each with a sample in [docs/SAMPLES.md](docs/SAMPLES.md), some of them multis with splits and layers. Factory and user multi presets (JSON in `~/Library/Application Support/Synthmorph/Presets`), and part presets loaded into the selected part.
+- **Presets.** 542 factory presets, at least nine for every engine, each with a sample. The menu groups them by engine, under the engine's colour, with a coloured dot on every preset; some are multis with splits and layers. Factory and user multi presets (JSON in `~/Library/Application Support/Synthmorph/Presets`), and part presets loaded into the selected part.
 - **Play without a keyboard.** On-screen keys (Shift-click holds a note), plus the computer keys A W S E D F T G Y H U J K, with Z and X for octaves and 1–8 to pick a part. Notes from MIDI or the host light up on the keys in their part's colour.
 - **Tooltips** on every knob say what it does.
 

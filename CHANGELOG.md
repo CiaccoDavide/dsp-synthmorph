@@ -4,6 +4,7 @@ All notable changes to Synthmorph. Parameter ids are append-only, so projects an
 
 ## Unreleased
 
+- **265 new factory presets**, five more for every engine (542 in all), each with a sample. The preset menu groups them by engine under a heading in the engine's colour, puts a dot in that colour on every preset (and in the header), names the engines of multis and user presets, and opens at the current preset; ‹ › follow the same order. `render_demos --only NAME…` renders just the named presets' samples.
 - **Opal**, a four-operator FM engine: eight algorithms, feedback on operator 4, fine tuning on operators 2 to 4, one envelope for the modulators (M.Decay, M.Sustain), a decay for the carriers other than operator 1 (C.Decay), and a fixed-frequency mode for operator 4. Six presets: Glass EP, Tubular Bell, FM Slap Bass, Marimba, Crystal Pad and Metal Clang.
 - **Strand**, a plucked-string engine (a waveguide tuned exactly on every key): Pick, Position, Hardness (velocity adds to it), Damping, Sustain, Mute, Stiffness, a guitar-like Body and a second, detuned string (Detune). Six presets: Nylon, Steel Pick, Harp, Koto, Muted Bass and Kalimba.
 - **Prism**, an additive engine of up to 64 partials: Tilt, Odd/Even, Stretch, a sliding comb (Comb, Density, Shift), a fixed formant, a brightness decay (B.Decay), per-partial drift and odd/even spread. Five presets: Hollow Reed, Glass Bells, Comb Sweep, Shimmer Pad and Spectral Pluck.

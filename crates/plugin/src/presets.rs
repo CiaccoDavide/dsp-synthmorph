@@ -6224,8 +6224,8 @@ fn listed() -> Vec<Preset> {
             .part(0, Pp::Release, 0.15)
             .part(0, Pp::Level, -6.0)
             .part(0, Pp::SendDelay, 0.2),
-        // gentle, steady waves ringing root and octave, never quite calm: an organ of surf
-        Preset::init("Surf Organ")
+        // gentle, steady surf with the root and octave humming faintly inside it
+        Preset::init("Sea Hum")
             .engine(0, Undertow)
             .macro_value(0, "period", 1.5)
             .macro_value(0, "steep", 0.2)
