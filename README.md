@@ -140,43 +140,83 @@ Every sample is a MIDI phrase played through the real engine with a factory pres
 | **Ponticello** (Bow) | lead | [<img src="docs/media/ponticello.png" width="420">](docs/media/ponticello.mp3) |
 | **Muted Violin** (Bow) | lead | [<img src="docs/media/muted-violin.png" width="420">](docs/media/muted-violin.mp3) |
 | **String Quartet** (Bow) | chords | [<img src="docs/media/string-quartet.png" width="420">](docs/media/string-quartet.mp3) |
+| **Tremolo Bows** (Bow) | chords | [<img src="docs/media/tremolo-bows.png" width="420">](docs/media/tremolo-bows.mp3) |
+| **Arco Bass** (Bow) | bass | [<img src="docs/media/arco-bass.png" width="420">](docs/media/arco-bass.mp3) |
+| **Flautando** (Bow) | swell | [<img src="docs/media/flautando.png" width="420">](docs/media/flautando.mp3) |
+| **Col Legno** (Bow) | arp | [<img src="docs/media/col-legno.png" width="420">](docs/media/col-legno.mp3) |
+| **Grit Drone** (Bow) | drone | [<img src="docs/media/grit-drone.png" width="420">](docs/media/grit-drone.mp3) |
 | **Bongo Ping** (Fold) | steps | [<img src="docs/media/bongo-ping.png" width="420">](docs/media/bongo-ping.mp3) |
 | **Folded Bass** (Fold) | bass | [<img src="docs/media/folded-bass.png" width="420">](docs/media/folded-bass.mp3) |
 | **Clang Bell** (Fold) | arp | [<img src="docs/media/clang-bell.png" width="420">](docs/media/clang-bell.mp3) |
 | **Growl Lead** (Fold) | lead | [<img src="docs/media/growl-lead.png" width="420">](docs/media/growl-lead.mp3) |
 | **Wood Drone** (Fold) | chords | [<img src="docs/media/wood-drone.png" width="420">](docs/media/wood-drone.mp3) |
+| **Vactrol Pluck** (Fold) | arp | [<img src="docs/media/vactrol-pluck.png" width="420">](docs/media/vactrol-pluck.mp3) |
+| **Folded Pad** (Fold) | cadence | [<img src="docs/media/folded-pad.png" width="420">](docs/media/folded-pad.mp3) |
+| **Ping Bass** (Fold) | acid | [<img src="docs/media/ping-bass.png" width="420">](docs/media/ping-bass.mp3) |
+| **Tin Drum** (Fold) | funk | [<img src="docs/media/tin-drum.png" width="420">](docs/media/tin-drum.mp3) |
+| **Static Garden** (Fold) | drone | [<img src="docs/media/static-garden.png" width="420">](docs/media/static-garden.mp3) |
 | **Hard Sync Lead** (Rip) | lead | [<img src="docs/media/hard-sync-lead.png" width="420">](docs/media/hard-sync-lead.mp3) |
 | **Rip Bass** (Rip) | bass | [<img src="docs/media/rip-bass.png" width="420">](docs/media/rip-bass.mp3) |
 | **Rising Sync** (Rip) | lead | [<img src="docs/media/rising-sync.png" width="420">](docs/media/rising-sync.mp3) |
 | **Brass Stab** (Rip) | chords | [<img src="docs/media/brass-stab.png" width="420">](docs/media/brass-stab.mp3) |
 | **Ring Mod Bell** (Rip) | arp | [<img src="docs/media/ring-mod-bell.png" width="420">](docs/media/ring-mod-bell.mp3) |
+| **Slow Tear** (Rip) | chords | [<img src="docs/media/slow-tear.png" width="420">](docs/media/slow-tear.mp3) |
+| **Zap Pluck** (Rip) | arp | [<img src="docs/media/zap-pluck.png" width="420">](docs/media/zap-pluck.mp3) |
+| **Bite Keys** (Rip) | dynamics | [<img src="docs/media/bite-keys.png" width="420">](docs/media/bite-keys.mp3) |
+| **Random Rip** (Rip) | drone | [<img src="docs/media/random-rip.png" width="420">](docs/media/random-rip.mp3) |
+| **Torn Lead** (Rip) | riff | [<img src="docs/media/torn-lead.png" width="420">](docs/media/torn-lead.mp3) |
 | **Glass Cloud** (Grain) | chords | [<img src="docs/media/glass-cloud.png" width="420">](docs/media/glass-cloud.mp3) |
 | **Choir Drift** (Grain) | drone | [<img src="docs/media/choir-drift.png" width="420">](docs/media/choir-drift.mp3) |
 | **Bell Dust** (Grain) | arp | [<img src="docs/media/bell-dust.png" width="420">](docs/media/bell-dust.mp3) |
 | **Morph Pad** (Grain) | chords | [<img src="docs/media/morph-pad.png" width="420">](docs/media/morph-pad.mp3) |
 | **Air Texture** (Grain) | drone | [<img src="docs/media/air-texture.png" width="420">](docs/media/air-texture.mp3) |
 | **Formant Voice** (Grain) | lead | [<img src="docs/media/formant-voice.png" width="420">](docs/media/formant-voice.mp3) |
+| **Grain Bass** (Grain) | bass | [<img src="docs/media/grain-bass.png" width="420">](docs/media/grain-bass.mp3) |
+| **Dusty Organ** (Grain) | comp | [<img src="docs/media/dusty-organ.png" width="420">](docs/media/dusty-organ.mp3) |
+| **Frozen Strings** (Grain) | chords | [<img src="docs/media/frozen-strings.png" width="420">](docs/media/frozen-strings.mp3) |
+| **Tape Stutter** (Grain) | lead | [<img src="docs/media/tape-stutter.png" width="420">](docs/media/tape-stutter.mp3) |
+| **Octave Halo** (Grain) | drone | [<img src="docs/media/octave-halo.png" width="420">](docs/media/octave-halo.mp3) |
 | **Square Lead** (Pixel) | lead | [<img src="docs/media/square-lead.png" width="420">](docs/media/square-lead.mp3) |
 | **Triangle Bass** (Pixel) | bass | [<img src="docs/media/triangle-bass.png" width="420">](docs/media/triangle-bass.mp3) |
 | **Tracker Chord** (Pixel) | arp | [<img src="docs/media/tracker-chord.png" width="420">](docs/media/tracker-chord.mp3) |
 | **Sync Sweep** (Pixel) | lead | [<img src="docs/media/sync-sweep.png" width="420">](docs/media/sync-sweep.mp3) |
 | **Laser Coin** (Pixel) | arp | [<img src="docs/media/laser-coin.png" width="420">](docs/media/laser-coin.mp3) |
 | **Noise Kit** (Pixel) | beat | [<img src="docs/media/noise-kit.png" width="420">](docs/media/noise-kit.mp3) |
+| **Bit Bells** (Pixel) | cadence | [<img src="docs/media/bit-bells.png" width="420">](docs/media/bit-bells.mp3) |
+| **Pulse Pad** (Pixel) | chords | [<img src="docs/media/pulse-pad.png" width="420">](docs/media/pulse-pad.mp3) |
+| **Bit Bass** (Pixel) | acid | [<img src="docs/media/bit-bass.png" width="420">](docs/media/bit-bass.mp3) |
+| **Zap Toms** (Pixel) | steps | [<img src="docs/media/zap-toms.png" width="420">](docs/media/zap-toms.mp3) |
+| **Power Up** (Pixel) | count | [<img src="docs/media/power-up.png" width="420">](docs/media/power-up.mp3) |
 | **Count In** (Lexi) | count | [<img src="docs/media/count-in.png" width="420">](docs/media/count-in.mp3) |
 | **Robot Hello** (Lexi) | lead | [<img src="docs/media/robot-hello.png" width="420">](docs/media/robot-hello.mp3) |
 | **Ooh Machine** (Lexi) | chords | [<img src="docs/media/ooh-machine.png" width="420">](docs/media/ooh-machine.mp3) |
 | **Speak Keys** (Lexi) | arp | [<img src="docs/media/speak-keys.png" width="420">](docs/media/speak-keys.mp3) |
 | **Morph Scrub** (Lexi) | drone | [<img src="docs/media/morph-scrub.png" width="420">](docs/media/morph-scrub.mp3) |
+| **Big Voice** (Lexi) | bass | [<img src="docs/media/big-voice.png" width="420">](docs/media/big-voice.mp3) |
+| **Yeah Lead** (Lexi) | lead | [<img src="docs/media/yeah-lead.png" width="420">](docs/media/yeah-lead.mp3) |
+| **Hush Choir** (Lexi) | cadence | [<img src="docs/media/hush-choir.png" width="420">](docs/media/hush-choir.mp3) |
+| **Beat Talk** (Lexi) | beat | [<img src="docs/media/beat-talk.png" width="420">](docs/media/beat-talk.mp3) |
+| **Go Stop** (Lexi) | steps | [<img src="docs/media/go-stop.png" width="420">](docs/media/go-stop.mp3) |
 | **Theremin** (Ether) | swoop | [<img src="docs/media/theremin.png" width="420">](docs/media/theremin.mp3) |
 | **Space Signal** (Ether) | swoop | [<img src="docs/media/space-signal.png" width="420">](docs/media/space-signal.mp3) |
 | **Ondes Palm** (Ether) | lead | [<img src="docs/media/ondes-palm.png" width="420">](docs/media/ondes-palm.mp3) |
 | **Gong Ondes** (Ether) | lead | [<img src="docs/media/gong-ondes.png" width="420">](docs/media/gong-ondes.mp3) |
 | **Nasal Ondes** (Ether) | lead | [<img src="docs/media/nasal-ondes.png" width="420">](docs/media/nasal-ondes.mp3) |
+| **Hum Bass** (Ether) | bass | [<img src="docs/media/hum-bass.png" width="420">](docs/media/hum-bass.mp3) |
+| **Ghost Pad** (Ether) | chords | [<img src="docs/media/ghost-pad.png" width="420">](docs/media/ghost-pad.mp3) |
+| **Night Whistle** (Ether) | lead | [<img src="docs/media/night-whistle.png" width="420">](docs/media/night-whistle.mp3) |
+| **Spring Pluck** (Ether) | arp | [<img src="docs/media/spring-pluck.png" width="420">](docs/media/spring-pluck.mp3) |
+| **Singing Saw** (Ether) | breaths | [<img src="docs/media/singing-saw.png" width="420">](docs/media/singing-saw.mp3) |
 | **Sitar** (Jawari) | meend | [<img src="docs/media/sitar.png" width="420">](docs/media/sitar.mp3) |
 | **Bright Jawari** (Jawari) | lead | [<img src="docs/media/bright-jawari.png" width="420">](docs/media/bright-jawari.mp3) |
 | **Taraf Drone** (Jawari) | drone | [<img src="docs/media/taraf-drone.png" width="420">](docs/media/taraf-drone.mp3) |
 | **Raga Arp** (Jawari) | arp | [<img src="docs/media/raga-arp.png" width="420">](docs/media/raga-arp.mp3) |
 | **Dark Surbahar** (Jawari) | bass | [<img src="docs/media/dark-surbahar.png" width="420">](docs/media/dark-surbahar.mp3) |
+| **Bloom Strings** (Jawari) | chords | [<img src="docs/media/bloom-strings.png" width="420">](docs/media/bloom-strings.mp3) |
+| **Dry Wire** (Jawari) | funk | [<img src="docs/media/dry-wire.png" width="420">](docs/media/dry-wire.mp3) |
+| **Slide Sitar** (Jawari) | riff | [<img src="docs/media/slide-sitar.png" width="420">](docs/media/slide-sitar.mp3) |
+| **Chikari Strum** (Jawari) | steps | [<img src="docs/media/chikari-strum.png" width="420">](docs/media/chikari-strum.mp3) |
+| **Marwa Dusk** (Jawari) | rub | [<img src="docs/media/marwa-dusk.png" width="420">](docs/media/marwa-dusk.mp3) |
 | **Paris Musette** (Bellows) | swell | [<img src="docs/media/paris-musette.png" width="420">](docs/media/paris-musette.mp3) |
 | **Harmonium** (Bellows) | chords | [<img src="docs/media/harmonium.png" width="420">](docs/media/harmonium.mp3) |
 | **Blues Harp** (Bellows) | lead | [<img src="docs/media/blues-harp.png" width="420">](docs/media/blues-harp.mp3) |
