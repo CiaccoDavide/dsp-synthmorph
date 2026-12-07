@@ -262,6 +262,15 @@ fn cost_per_block_for_every_engine() {
     // so every damper is up and all 88 keys' sympathetic strings are open
     let pedal = ivory_pedal_down(32);
     println!("| Ivory, 32 voices, pedal down | | | {pedal:.0} ({:.0} % of real time) |", pedal / budget * 100.0);
+    // Walnut driven into the loop, with Emphasis up: the 2× ladder at its busiest
+    let hot = |m: &mut [f32; 16]| {
+        m[7] = 1.0;
+        m[9] = 0.8;
+    };
+    let row = [cost_with(EngineKind::Walnut, 1, 1, false, hot), cost_with(EngineKind::Walnut, 1, 8, false, hot), cost_with(EngineKind::Walnut, 8, 16, false, hot)];
+    println!("| Walnut, Drive 1 and Emphasis 0.8 | {:.0} | {:.0} | {:.0} ({:.0} % of real time) |", row[0], row[1], row[2], row[2] / budget * 100.0);
+    let walnut = cost_with(EngineKind::Walnut, 2, 16, false, hot);
+    assert!(walnut < 0.3 * budget, "32 Walnut voices at Drive 1 take {walnut:.0} µs of {budget:.0}");
     // the three effects, all on and fed: one Sine voice with and without sends
     println!("Chorus + delay + reverb: {:.0} µs per block", cost(EngineKind::Sine, 1, 1, true) - cost(EngineKind::Sine, 1, 1, false));
 }

@@ -240,7 +240,7 @@ pub fn factory_parts() -> Vec<PartPreset> {
 
 /// The built-in sounds. The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
-    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Bloom, Just, Cicada, Corona, Ivory, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
+    use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Bloom, Just, Cicada, Corona, Ivory, Walnut, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
         // a soft organ-like tone with a slow swell
@@ -4510,6 +4510,118 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Level, 0.0)
             .part(0, Pp::SendReverb, 0.2),
+        // Walnut: a three-oscillator 70s monosynth with a voice card a note. Waves 0 Tri,
+        // 1 Shark, 2 Saw, 3 Square, 4 Wide, 5 Narrow (Wave 3: 1 Rev saw, 6 Noise);
+        // Keytrack 0, 1/3, 2/3, 1. Where they mimic the original, the amp's Release
+        // equals its Decay.
+        Preset::init("Walnut Bass")
+            .engine(0, Walnut)
+            .macro_value(0, "tune3", -12.0)
+            .macro_value(0, "lvl3", 0.8)
+            .macro_value(0, "drive", 0.6)
+            .macro_value(0, "cutoff", 300.0)
+            .macro_value(0, "emphasis", 0.25)
+            .macro_value(0, "contour", 2.5)
+            .macro_value(0, "fdecay", 0.25)
+            .macro_value(0, "fsustain", 0.0)
+            .macro_value(0, "keytrack", 0.0)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Decay, 0.3)
+            .part(0, Pp::Sustain, 0.7)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -6.0),
+        // square and narrow pulse, a resonant snap, sliding between notes
+        Preset::init("Thumb Funk")
+            .engine(0, Walnut)
+            .macro_value(0, "wave1", 3.0)
+            .macro_value(0, "wave2", 5.0)
+            .macro_value(0, "lvl3", 0.0)
+            .macro_value(0, "cutoff", 400.0)
+            .macro_value(0, "emphasis", 0.5)
+            .macro_value(0, "contour", 3.0)
+            .macro_value(0, "fattack", 0.001)
+            .macro_value(0, "fdecay", 0.18)
+            .macro_value(0, "fsustain", 0.0)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Glide, 0.03)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Decay, 0.2)
+            .part(0, Pp::Sustain, 0.6)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -6.0),
+        // the filter on the edge of singing, following the keys: the lead that whistles
+        Preset::init("Singing Lead")
+            .engine(0, Walnut)
+            .macro_value(0, "tune2", 0.1)
+            .macro_value(0, "tune3", 12.0)
+            .macro_value(0, "lvl3", 0.4)
+            .macro_value(0, "drive", 0.5)
+            .macro_value(0, "cutoff", 700.0)
+            .macro_value(0, "emphasis", 0.9)
+            .macro_value(0, "contour", 1.0)
+            .macro_value(0, "fattack", 0.04)
+            .macro_value(0, "fdecay", 0.8)
+            .macro_value(0, "fsustain", 0.5)
+            .macro_value(0, "keytrack", 3.0)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.08)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.4)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendDelay, 0.25),
+        // three saws a few cents apart, the filter swelling open on each chord
+        Preset::init("Brass Section")
+            .engine(0, Walnut)
+            .macro_value(0, "tune2", 0.1)
+            .macro_value(0, "tune3", -0.12)
+            .macro_value(0, "lvl3", 0.8)
+            .macro_value(0, "cutoff", 500.0)
+            .macro_value(0, "contour", 2.5)
+            .macro_value(0, "fattack", 0.12)
+            .macro_value(0, "fdecay", 0.6)
+            .macro_value(0, "fsustain", 0.5)
+            .part(0, Pp::Attack, 0.05)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendReverb, 0.2),
+        // triangle and shark tooth, dark, on older cards: the chords breathe
+        Preset::init("Breathing Poly")
+            .engine(0, Walnut)
+            .macro_value(0, "wave1", 0.0)
+            .macro_value(0, "wave2", 1.0)
+            .macro_value(0, "lvl3", 0.0)
+            .macro_value(0, "cutoff", 900.0)
+            .macro_value(0, "contour", 1.0)
+            .macro_value(0, "fattack", 0.4)
+            .macro_value(0, "fdecay", 1.5)
+            .macro_value(0, "fsustain", 0.6)
+            .macro_value(0, "age", 0.7)
+            .part(0, Pp::Attack, 0.4)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.2)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendReverb, 0.35),
+        // squares on the octave and the twelfth, driven into the loop
+        Preset::init("Overdriven Organ")
+            .engine(0, Walnut)
+            .macro_value(0, "wave1", 3.0)
+            .macro_value(0, "wave2", 3.0)
+            .macro_value(0, "wave3", 3.0)
+            .macro_value(0, "tune2", 12.0)
+            .macro_value(0, "tune3", 19.0)
+            .macro_value(0, "lvl2", 1.0)
+            .macro_value(0, "lvl3", 1.0)
+            .macro_value(0, "drive", 1.0)
+            .macro_value(0, "cutoff", 2500.0)
+            .macro_value(0, "emphasis", 0.1)
+            .macro_value(0, "contour", 0.0)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -12.0),
         Preset::init("Bass + Pad")
             .engine(0, Analog)
             .macro_value(0, "wave2", 1.0)

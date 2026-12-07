@@ -64,6 +64,7 @@ Each Synthmorph instrument is an **engine**: a module in `crates/synth-core/src/
 | Cicada | `cicada` | new: insect song | `cicada.md` | `docs/plans/engine-cicada.md` | done, `engines/cicada.rs` |
 | Corona | `corona` | classic: multi-oscillator drone machine | `corona.md` | `docs/plans/engine-corona.md` | done, `engines/corona.rs` |
 | Ivory | `ivory` | classic: physically modelled acoustic piano | `ivory.md` | `docs/plans/engine-ivory.md` | done, `engines/ivory.rs` |
+| Walnut | `walnut` | classic: three-oscillator monosynth, made polyphonic | `walnut.md` | `docs/plans/engine-walnut.md` | done, `engines/walnut.rs` |
 
 Add a row for each new spec. The "classic" engines follow well-known synthesis designs, and their specs name the instruments they're in the spirit of. Their names, presets and UI are Synthmorph's own.
 
@@ -143,3 +144,4 @@ Engines built since the manual was last updated (with Orbit). In the final manua
 - Cicada (`cicada`)
 - Corona (`corona`)
 - Ivory (`ivory`)
+- Walnut (`walnut`)

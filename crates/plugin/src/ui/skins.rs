@@ -996,6 +996,21 @@ const IVORY: Skin = Skin {
     live: None,
 };
 
+/// Walnut: a 70s monosynth in its wooden case. Walnut cheeks and grain around a warm
+/// black panel, a cream legend line, black skirted knobs with brushed-aluminium caps,
+/// and an amber arc. (Analog is the plain black panel with orange.)
+const WALNUT: Skin = Skin {
+    fill: Fill::Gradient(rgb(0x221e1a), rgb(0x12100e)),
+    border: rgb(0x5a4430),
+    title: rgb(0xf3ead6),
+    label: rgb(0xeee3c8),
+    value: rgb(0xd9b46a),
+    accent: rgb(0xe8a23a),
+    knob: KnobStyle { cap: Cap::Skirted, body: rgb(0xb9bcc0), rim: rgb(0x141210), pointer: rgb(0xf3ead6), track: rgb(0x2c2722), caps: &[], arc_from_cap: false },
+    ornaments: &[Ornament::WoodCheeks, Ornament::Grain(rgb(0x2a231d)), Ornament::Stripe { color: rgb(0xe8dcc0), y: 27.0, h: 1.2 }],
+    live: None,
+};
+
 pub fn skin(kind: EngineKind) -> &'static Skin {
     match kind {
         EngineKind::Sine => &DEFAULT,
@@ -1051,6 +1066,7 @@ pub fn skin(kind: EngineKind) -> &'static Skin {
         EngineKind::Corona => &CORONA,
         // its own skin comes with its last milestone (D93)
         EngineKind::Ivory => &IVORY,
+        EngineKind::Walnut => &WALNUT,
     }
 }
 

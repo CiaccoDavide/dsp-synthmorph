@@ -310,6 +310,12 @@ const SAMPLES: &[Sample] = &[
     Sample { stem: "parlour-grand", preset: "Parlour Grand", phrase: "waltz" },
     Sample { stem: "home-upright", preset: "Home Upright", phrase: "pedal" },
     Sample { stem: "felt-night", preset: "Felt Night", phrase: "nocturne" },
+    Sample { stem: "walnut-bass", preset: "Walnut Bass", phrase: "bass" },
+    Sample { stem: "thumb-funk", preset: "Thumb Funk", phrase: "funk" },
+    Sample { stem: "singing-lead", preset: "Singing Lead", phrase: "lead" },
+    Sample { stem: "brass-section", preset: "Brass Section", phrase: "chords" },
+    Sample { stem: "breathing-poly", preset: "Breathing Poly", phrase: "swell" },
+    Sample { stem: "overdriven-organ", preset: "Overdriven Organ", phrase: "comp" },
     Sample { stem: "bass-pad", preset: "Bass + Pad", phrase: "split" },
     Sample { stem: "velocity-keys", preset: "Velocity Keys", phrase: "dynamics" },
 ];
