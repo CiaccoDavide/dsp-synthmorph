@@ -1,11 +1,12 @@
 #!/bin/sh
-# Fill the generated parts of the manual (chapter 5 and docs/MANUAL.md, see scripts/manual_modules.py),
-# number the pages, then render docs/manual/manual.html to docs/Synthmorph-Manual.pdf with headless Chrome,
+# Fill the generated parts of the manual (see scripts/manual_modules.py), number the pages, write the Markdown copy
+# (docs/MANUAL.md, by scripts/manual_md.py), then render docs/manual/manual.html to docs/Synthmorph-Manual.pdf with headless Chrome,
 # then recompress the images with Ghostscript when it is installed (9 MB -> 2 MB).
 set -e
 cd "$(dirname "$0")/.."
 if [ -f scripts/manual_modules.py ]; then python3 scripts/manual_modules.py; fi
 python3 scripts/number_manual.py
+python3 scripts/manual_md.py
 CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 OUT="$PWD/docs/Synthmorph-Manual.pdf"
 RAW="$(mktemp -t manual).pdf"
