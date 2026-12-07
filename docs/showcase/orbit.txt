@@ -1,0 +1,15 @@
+Synthmorph: Orbit (9 presets)
+
+A chaotic attractor tamed to the note: from pure tones to living, unstable noise. 9 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Strange Bass (Bass · a syncopated groove · 118 BPM)
+0:15 Butterfly Lead (Lead · a slow, singing line · 72 BPM)
+0:30 Circuit Drone (Drone · a held fifth with a slow line · 60 BPM)
+0:45 Period Doubling (Texture · overlapping notes)
+1:00 Spark Pluck (Arpeggio · sixteenth arpeggio · 140 BPM)
+1:15 Scroll Bass (Acid bass · acid house line · 132 BPM)
+1:30 Storm Pad (Pad · dark chords · 72 BPM)
+1:45 Static Hits (Percussion · a pitched rhythm · 128 BPM)
+2:00 Tame Keys (Dynamics · soft to hard · 84 BPM)

@@ -1,0 +1,16 @@
+Synthmorph: Sympathy (10 presets)
+
+Resonator notes that ring each other: chords bloom on shared harmonics, clashes buzz. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Open Strings (Pluck · rolled chords · 84 BPM)
+0:15 Tanpura (Drone · a four-string drone cycle · 60 BPM)
+0:30 Pedal Down (Keys · a ballad, with the pedal · 78 BPM)
+0:45 Rub (Texture · held intervals · 60 BPM)
+1:00 Steel Bass (Bass · a walking line · 126 BPM)
+1:15 Halo Strings (Pad · chords, the mod wheel up and down · 60 BPM)
+1:30 Iron Chimes (Bells · a bell melody · 90 BPM)
+1:45 Snap Wire (Pluck · stabs · 124 BPM)
+2:00 Rosin (Lead · a slow, singing line · 72 BPM)
+2:15 Bridge Buzz (Lead · a modal line with slides · 76 BPM)

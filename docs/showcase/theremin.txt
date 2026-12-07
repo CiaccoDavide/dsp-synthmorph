@@ -1,0 +1,16 @@
+Synthmorph: Ether (10 presets)
+
+Theremin and ondes-style leads: a pure, singing tone with a hand's swoop, wide vibrato and resonant speakers. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Theremin (Lead · a gliding, singing melody · 66 BPM)
+0:15 Space Signal (Lead · an eerie whole-tone line · 60 BPM)
+0:30 Ondes Palm (Lead · a slow, singing line · 72 BPM)
+0:45 Gong Ondes (Bells · slow chimes · 66 BPM)
+1:00 Nasal Ondes (Lead · a melody · 112 BPM)
+1:15 Hum Bass (Bass · a slow line · 84 BPM)
+1:30 Ghost Pad (Pad · ninth chords · 64 BPM)
+1:45 Night Whistle (Lead · a whistled folk tune · 90 BPM)
+2:00 Spring Pluck (Pluck · stabs · 100 BPM)
+2:15 Singing Saw (Lead · a slow, wavering tune · 62 BPM)

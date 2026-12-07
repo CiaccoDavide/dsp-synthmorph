@@ -1,0 +1,26 @@
+Synthmorph: 20 multi-part pieces
+
+Twenty short pieces, each played by several parts of one Synthmorph rack: every part a different instrument on its own MIDI channel. The spectrogram is coloured by part.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Late Night House (deep house · 122 BPM: House Kit, Walnut Bass, Suitcase, Warm Pad)
+0:30 Acid Rush (acid drum and bass · 174 BPM: Dry Kit, Acid Line, Wobble Bass, Glass Cloud)
+1:00 Rainy Window (lo-fi hip-hop · 80 BPM: Dusty Kit, Round Keys, Steel Bass, Plink Keys, Fog Pad)
+1:30 Neon Highway (synthwave · 108 BPM: Electro Kit, Sweep Bass, Space Pad, Hard Sync Lead, Spectral Pluck)
+2:00 Slow Tide (ambient drift · 60 BPM: Endless Frond, Shoreline, Murmuration, Prime Bells, Space Signal)
+2:30 Sunday Strut (funk · 104 BPM: Boom Kit, FM Slap Bass, Funk Clav, Clean Funk, Crowd Brass)
+3:00 Pixel Quest (chiptune · 150 BPM: Square Lead, Glider Bass, Stepped Pulse, Glitch Drums)
+3:30 Concrete Room (techno · 130 BPM: Sub Kick, Gear Bass, Sheet Metal, Reso Sweep, Shortwave)
+4:00 First Light Anthem (trance pluck anthem · 138 BPM: Hall Kit, Spin Pluck, Scroll Bass, Warm Ratios, Hornet Lead)
+4:30 Echo Yard (dub · 72 BPM: Clank Kit, Dub Plate, Bubble Organ, Piccolo Reed, Sonar Ping)
+5:00 Evening Room (piano and strings · 72 BPM: Concert Stage, Velvet Ensemble, Cello)
+5:30 Last Set (jazz trio · 132 BPM: Dry Vibes, Upright, Gut Bass, Dry Kit)
+6:00 Gathering Storm (cinematic build · 90 BPM: Tremolo Bows, Rising Storm, Opal Horns, Hall Kit, Gong Hit)
+6:30 Little Invention (baroque counterpoint · 100 BPM: Concert Harpsichord, Still Organ, Solo Viola, Concert Flute)
+7:00 Dusk Raga (raga over a drone · 76 BPM: Tanpura, Sitar, Talking Skin, Hand Patter)
+7:30 Sunday Light (slow gospel · 70 BPM: Full Organ, Parlour Grand, Aah Choir, Tine Bass)
+8:00 Hill Road (a folk jig · 104 BPM: Twelve String, Breath Flute, Busker, Pizz Bass, Log Drum)
+8:30 Paper Lanterns (chamber waltz · 144 BPM: String Quartet, Low Clarinet, Harp, Glockenspiel)
+9:00 Hello No (talking pop · 112 BPM: Speak Keys, Dusty Kit, Kink Bass, Dream Tines, Spin Pluck)
+9:30 Far Signal (glitchy space · 96 BPM: Moss Pad, Cell Bells, Tick Arp, Glitch Drums, Strange Bass)

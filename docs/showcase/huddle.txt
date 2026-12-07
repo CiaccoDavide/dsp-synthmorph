@@ -1,0 +1,16 @@
+Synthmorph: Huddle (10 presets)
+
+Oscillators that start apart and pull each other into one tone, like fireflies falling into step. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Gathering (Pad · slow chords · 70 BPM)
+0:15 Fireflies (Drone · a held drone with a slow line)
+0:30 Restless (Pad · dark chords · 72 BPM)
+0:45 Snap Lead (Lead · a melody · 112 BPM)
+1:00 Huddle Bass (Bass · a slow line · 84 BPM)
+1:15 Slow Accord (Pad · three long chords · 60 BPM)
+1:30 Quick Lock (Pluck · stabs · 124 BPM)
+1:45 Scatter (Pluck · stabs · 90 BPM)
+2:00 Push Pull (Drone · one long note at a time)
+2:15 Crowd Brass (Ensemble · chords and a line · 76 BPM)

@@ -1,0 +1,16 @@
+Synthmorph: Mesh (10 presets)
+
+A small vibrating sheet, struck or rubbed: from drumhead to sheet metal. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Tight Drum (Percussion · a hand-drum pattern · 92 BPM)
+0:15 Talking Skin (Bass · a talking line, the mod wheel moving · 84 BPM)
+0:30 Sheet Metal (Texture · overlapping notes)
+0:45 Glass Plate (Drone · a held drone with a slow line)
+1:00 Mallet Mesh (Bells · a mallet ostinato · 132 BPM)
+1:15 Oil Drum (Bells · a bell melody · 90 BPM)
+1:30 Skin Kit (Percussion · a pitched rhythm · 110 BPM)
+1:45 Brushed Steel (Drone · a held drone with a slow line)
+2:00 Block Tones (Percussion · a pitched rhythm · 128 BPM)
+2:15 Thump Bass (Bass · a syncopated groove · 118 BPM)

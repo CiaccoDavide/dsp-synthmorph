@@ -1,0 +1,16 @@
+Synthmorph: Velvet (10 presets)
+
+A 1970s string machine: violin, viola and cello registers through a shimmering ensemble. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Velvet Ensemble (Ensemble · chords and a line · 76 BPM)
+0:15 Slow Swell (Pad · slow chords · 70 BPM)
+0:30 Bright Section (Ensemble · chords and a line · 80 BPM)
+0:45 Cello Bass (Bass · a slow line · 84 BPM)
+1:00 Solo Viola (Lead · a slow, singing line · 72 BPM)
+1:15 Shimmer Strings (Pad · ninth chords · 64 BPM)
+1:30 String Stabs (Pluck · stabs · 124 BPM)
+1:45 Static Strings (Ensemble · comping chords · 108 BPM)
+2:00 Pizzicato (Pluck · a pizzicato tune · 116 BPM)
+2:15 Tidal Strings (Drone · a held fifth with a slow line · 60 BPM)

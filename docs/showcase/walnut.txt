@@ -1,0 +1,17 @@
+Synthmorph: Walnut (11 presets)
+
+A three-oscillator 1970s monosynth made polyphonic: a driven transistor ladder, curved contours, and voices that drift like real circuits. 11 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Walnut Bass (Bass · a syncopated groove · 118 BPM)
+0:15 Thumb Funk (Bass · a walking line · 126 BPM)
+0:30 Singing Lead (Lead · a slow, singing line · 72 BPM)
+0:45 Brass Section (Ensemble · chords and a line · 76 BPM)
+1:00 Breathing Poly (Pad · slow chords · 70 BPM)
+1:15 Overdriven Organ (Organ · rock stabs · 120 BPM)
+1:30 Round Sub (Sub bass · half-time sub line · 140 BPM)
+1:45 Poly Pluck (Pluck · stabs · 124 BPM)
+2:00 Ladder Ping (Pluck · stabs · 90 BPM)
+2:15 Old Strings (Ensemble · chords and a line · 66 BPM)
+2:30 Parallel Fifths (Lead · a fast line · 138 BPM)

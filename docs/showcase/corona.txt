@@ -1,0 +1,17 @@
+Synthmorph: Corona (11 presets)
+
+A drone machine: five drifting oscillators a note, a chaotic siren or a melodic pair, through a rough, buzzing filter. 11 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Morning Field (Drone · voices entering one by one)
+0:15 Cluster Hum (Drone · a held drone with a slow line)
+0:30 Copper Sky (Drone · a held drone with a slow line)
+0:45 Shortwave (Texture · one stream of beeps, then another)
+1:00 Low Siren (Texture · slow sirens, low)
+1:15 Sun Lead (Lead · a slow, singing line · 72 BPM)
+1:30 Grit Bass (Bass · a syncopated groove · 118 BPM)
+1:45 Dusk Chord (Pad · one key, one chord: slow minor sevenths)
+2:00 Static Ticks (Percussion · a pitched rhythm · 110 BPM)
+2:15 Wire Lead (Lead · a melody · 112 BPM)
+2:30 Flare Pluck (Arpeggio · sixteenth arpeggio · 128 BPM)

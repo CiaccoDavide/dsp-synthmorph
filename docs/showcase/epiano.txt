@@ -1,0 +1,16 @@
+Synthmorph: Tine (10 presets)
+
+An electric piano: struck tines or reeds, with bell, bark and pickup tone. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Suitcase (Keys · neo-soul chords, two hands · 84 BPM)
+0:15 Bell Keys (Keys · a ballad, with the pedal · 78 BPM)
+0:30 Barking Tines (Keys · soft chords, then hard ones · 96 BPM)
+0:45 Reed Piano (Keys · a soul groove, two hands · 104 BPM)
+1:00 Soft Reed (Keys · seventh-chord comping · 96 BPM)
+1:15 Tine Bass (Bass · a syncopated groove · 118 BPM)
+1:30 Music Box (Bells · a lullaby in three · 96 BPM)
+1:45 Wah Reed (Keys · funky stabs over a bass line · 100 BPM)
+2:00 Dream Tines (Keys · slow arpeggios with the pedal · 66 BPM)
+2:15 Round Keys (Keys · jazz comping under a melody · 120 BPM)

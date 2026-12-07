@@ -1,0 +1,17 @@
+Synthmorph: Ivory (11 presets)
+
+A physically modelled acoustic piano: felt hammers on real strings, a soundboard, dampers, pedals and the whole instrument resonating. 11 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Concert Stage (Keys · a prelude in broken chords · 76 BPM)
+0:15 Recital Hall (Keys · a ballad, with the pedal · 78 BPM)
+0:30 Studio Close (Keys · rootless jazz voicings · 88 BPM)
+0:45 Parlour Grand (Keys · a waltz · 150 BPM)
+1:00 Home Upright (Keys · a pop progression, pulsing chords · 84 BPM)
+1:15 Felt Night (Keys · a nocturne, soft, half pedal · 72 BPM)
+1:30 Saloon Upright (Keys · a ragtime stride · 112 BPM)
+1:45 Thunder Grand (Keys · low octaves, fortissimo · 66 BPM)
+2:00 Far Hall (Keys · slow arpeggios under the pedal · 75 BPM)
+2:15 Even Grand (Keys · a chorale, held chords with the pedal · 72 BPM)
+2:30 Club Parlour (Keys · seventh-chord comping · 96 BPM)

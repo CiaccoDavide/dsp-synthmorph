@@ -1,0 +1,16 @@
+Synthmorph: Vibe (10 presets)
+
+Struck metal bars: vibraphone with tube resonators and motor tremolo, and glockenspiel. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Ballad Vibes (Bells · a jazz ballad · 72 BPM)
+0:15 Dry Vibes (Bells · a bebop line · 144 BPM)
+0:30 Slow Motor (Bells · slow four-mallet chords · 60 BPM)
+0:45 Glockenspiel (Bells · a bell melody · 90 BPM)
+1:00 Celesta Box (Bells · a music-box waltz · 112 BPM)
+1:15 Halo Bars (Pad · ninth chords · 64 BPM)
+1:30 Hollow Bars (Bells · a mallet ostinato · 132 BPM)
+1:45 Fast Tremolo (Bells · a bossa nova · 132 BPM)
+2:00 Low Bars (Bass · a walking line · 126 BPM)
+2:15 Ice Drops (Bells · slow chimes · 66 BPM)

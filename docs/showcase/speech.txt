@@ -1,0 +1,16 @@
+Synthmorph: Lexi (10 presets)
+
+A talking chip: speaks a handful of words through an LPC lattice filter, at the pitch you play. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Count In (Words · counting one to four · 104 BPM)
+0:15 Robot Hello (Words · a word a note)
+0:30 Ooh Machine (Pad · slow chords · 70 BPM)
+0:45 Speak Keys (Words · a word on every key · 84 BPM)
+1:00 Morph Scrub (Drone · a held drone with a slow line)
+1:15 Big Voice (Words · a slow, low chant · 72 BPM)
+1:30 Yeah Lead (Words · a sung hook · 100 BPM)
+1:45 Hush Choir (Pad · dark chords · 72 BPM)
+2:00 Beat Talk (Percussion · a talking beat · 100 BPM)
+2:15 Go Stop (Words · go, stop, slowly · 80 BPM)

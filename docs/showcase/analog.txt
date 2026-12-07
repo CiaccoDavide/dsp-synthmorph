@@ -1,0 +1,19 @@
+Synthmorph: Analog (13 presets)
+
+Two oscillators, sub and noise into a resonant filter with its own envelope. 13 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Analog Bass (Bass · a syncopated groove · 118 BPM)
+0:15 Saw Lead (Lead · a melody · 112 BPM)
+0:30 Warm Pad (Pad · slow chords · 70 BPM)
+0:45 Synth Brass (Ensemble · chords and a line · 80 BPM)
+1:00 Square Pluck (Arpeggio · sixteenth arpeggio · 128 BPM)
+1:15 Echo Pluck (Pluck · stabs · 90 BPM)
+1:30 Space Pad (Pad · dark chords · 72 BPM)
+1:45 PWM Strings (Ensemble · chords and a line · 76 BPM)
+2:00 Night Wind (Texture · overlapping notes)
+2:15 Laser Zap (Percussion · a pitched rhythm · 128 BPM)
+2:30 Chord Stab (Pluck · stabs · 124 BPM)
+2:45 Noise Snap (Percussion · a pitched rhythm · 110 BPM)
+3:00 Bass + Pad (Split · bass below C4, chords above · 110 BPM)

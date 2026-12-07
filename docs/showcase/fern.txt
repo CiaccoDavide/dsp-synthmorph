@@ -1,0 +1,16 @@
+Synthmorph: Fern (10 presets)
+
+Fractal waveforms: a shape made of smaller copies of itself, down to the finest detail. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Fiddlehead (Texture · three long notes)
+0:15 Koch Organ (Organ · gospel comping · 100 BPM)
+0:30 Endless Frond (Drone · a held drone with a slow line)
+0:45 Bramble Lead (Lead · a melody · 112 BPM)
+1:00 Ratio Bells (Bells · a bell melody · 90 BPM)
+1:15 Frond Bass (Bass · a syncopated groove · 118 BPM)
+1:30 Stair Keys (Keys · seventh-chord comping · 96 BPM)
+1:45 Moss Pad (Pad · ninth chords · 64 BPM)
+2:00 Spore Pluck (Arpeggio · sixteenth arpeggio · 128 BPM)
+2:15 Thicket (Drone · a held drone with a slow line)

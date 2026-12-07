@@ -1,0 +1,16 @@
+Synthmorph: Rust (10 presets)
+
+One cycle on a tape loop that wears out as you hold: clean, then warm, then ruined. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Old Cassette (Keys · a ballad, with the pedal · 78 BPM)
+0:15 Melting Lead (Lead · a melody · 112 BPM)
+0:30 Dub Plate (Bass · a dub line · 72 BPM)
+0:45 Burial (Drone · a held drone with a slow line)
+1:00 Tape Bells (Bells · a music-box tune · 84 BPM)
+1:15 Warped Pad (Pad · slow chords · 70 BPM)
+1:30 Reel Pluck (Pluck · stabs · 124 BPM)
+1:45 Worn Sub (Sub bass · half-time sub line · 140 BPM)
+2:00 Power Cut (Percussion · a pitched rhythm · 110 BPM)
+2:15 Thrift Organ (Organ · gospel comping · 100 BPM)

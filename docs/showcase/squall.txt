@@ -1,0 +1,16 @@
+Synthmorph: Squall (10 presets)
+
+Pitched weather: each note is a small storm of rain, howling wind and far thunder. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Monsoon (Pad · slow chords · 70 BPM)
+0:15 Howl (Lead · a slow wind melody, the mod wheel stirring it · 72 BPM)
+0:30 Tin Roof (Pluck · stabs · 124 BPM)
+0:45 Far Front (Drone · a held drone with a slow line)
+1:00 Gale Bass (Bass · a slow line · 84 BPM)
+1:15 Hail Shower (Percussion · a pitched rhythm · 128 BPM)
+1:30 Drizzle (Keys · a ballad, with the pedal · 78 BPM)
+1:45 Twister (Drone · a held drone with a slow line)
+2:00 Thunderclap (Dynamics · soft to hard · 84 BPM)
+2:15 Rising Storm (Pad · chords, the mod wheel up and down · 60 BPM)

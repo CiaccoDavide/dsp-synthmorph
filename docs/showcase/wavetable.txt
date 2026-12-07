@@ -1,0 +1,16 @@
+Synthmorph: Scan (10 presets)
+
+A wavetable synth: scan through built-in tables of waves, then a resonant filter. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Scan Pad (Pad · slow chords · 70 BPM)
+0:15 Vowel Bass (Bass · a syncopated groove · 118 BPM)
+0:30 Digital Bells (Bells · a mallet ostinato · 132 BPM)
+0:45 Sync Lead (Lead · a melody · 112 BPM)
+1:00 Fold Sweep (Pad · ninth chords · 64 BPM)
+1:15 Fold Growl (Bass · a half-time wobble line · 140 BPM)
+1:30 Stepped Pulse (Arpeggio · sixteenth arpeggio · 128 BPM)
+1:45 Vowel Mist (Pad · chords held, then let go · 64 BPM)
+2:00 Table Organ (Organ · gospel comping · 100 BPM)
+2:15 Sync Brass (Pluck · brass stabs, soft and hard · 112 BPM)

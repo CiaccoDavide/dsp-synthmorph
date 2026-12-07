@@ -1,0 +1,16 @@
+Synthmorph: Spiral (10 presets)
+
+Partials placed by number series: primes, Fibonacci, golden ratio, square roots, and morphs between them. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Prime Bells (Bells · a music-box tune · 84 BPM)
+0:15 Golden Gong (Bells · slow chimes · 66 BPM)
+0:30 Root Drone (Drone · a held drone with a slow line)
+0:45 Fibonacci Pad (Pad · slow chords · 70 BPM)
+1:00 Series Morph (Organ · held chords · 72 BPM)
+1:15 Odd Bass (Bass · a syncopated groove · 118 BPM)
+1:30 Bronze Keys (Bells · a mallet ostinato · 132 BPM)
+1:45 Glint Lead (Lead · a melody · 112 BPM)
+2:00 Stepped Chimes (Texture · overlapping notes)
+2:15 Prime Blocks (Percussion · a pitched rhythm · 128 BPM)

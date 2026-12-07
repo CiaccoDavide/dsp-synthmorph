@@ -1,0 +1,17 @@
+Synthmorph: Grain (11 presets)
+
+Granular synthesis: clouds of tiny pitched grains read from built-in evolving sounds. 11 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Glass Cloud (Pad · slow chords · 70 BPM)
+0:15 Choir Drift (Ensemble · chords and a line · 76 BPM)
+0:30 Bell Dust (Bells · slow chimes · 66 BPM)
+0:45 Morph Pad (Pad · dark chords · 72 BPM)
+1:00 Air Texture (Texture · overlapping notes)
+1:15 Formant Voice (Lead · a slow, singing line · 72 BPM)
+1:30 Grain Bass (Bass · a syncopated groove · 118 BPM)
+1:45 Dusty Organ (Organ · gospel comping · 100 BPM)
+2:00 Frozen Strings (Ensemble · slow chords, a long line · 60 BPM)
+2:15 Tape Stutter (Texture · long notes, one at a time · 60 BPM)
+2:30 Octave Halo (Pad · ninth chords · 64 BPM)

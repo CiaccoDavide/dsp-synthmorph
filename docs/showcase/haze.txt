@@ -1,0 +1,16 @@
+Synthmorph: Haze (10 presets)
+
+Harmonics made of filtered noise: one knob goes from pure tone to breath to wind. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Breath Flute (Lead · a melody · 112 BPM)
+0:15 Fog Pad (Pad · slow chords · 70 BPM)
+0:30 Spotlight (Drone · a held drone with a slow line)
+0:45 Tide (Pad · three long chords · 60 BPM)
+1:00 Steam Bass (Bass · a syncopated groove · 118 BPM)
+1:15 Mist Organ (Organ · held chords · 72 BPM)
+1:30 Whisper Choir (Ensemble · chords and a line · 76 BPM)
+1:45 Air Pluck (Pluck · stabs · 124 BPM)
+2:00 Static Bloom (Texture · held chords, the wheel up and back)
+2:15 Ghost Whistle (Lead · a slow, singing line · 72 BPM)

@@ -1,0 +1,16 @@
+Synthmorph: Hollow (10 presets)
+
+Struck, bowed or blown objects whose material morphs from wood to glass to metal. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Wood Marimba (Bells · a mallet ostinato · 132 BPM)
+0:15 Glass Bowl (Bells · slow chimes · 66 BPM)
+0:30 Bowed Metal (Drone · a held drone with a slow line)
+0:45 Steel Flute (Lead · a melody · 112 BPM)
+1:00 Gong Hit (Percussion · gong strokes and a roll · 60 BPM)
+1:15 Thumb Piano (Pluck · a thumb-piano pattern · 108 BPM)
+1:30 Singing Glass (Pad · slow chords · 70 BPM)
+1:45 Wood Pipe (Lead · a slow, singing line · 72 BPM)
+2:00 Tower Bells (Bells · a peal of six bells · 133 BPM)
+2:15 Log Drum (Percussion · a pitched rhythm · 96 BPM)

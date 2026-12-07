@@ -1,0 +1,17 @@
+Synthmorph: Pixel (11 presets)
+
+An 8-bit sound chip: stepped pulse, triangle and noise, ring and sync, fast arpeggios and sweeps. 11 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Square Lead (Lead · a chiptune melody · 150 BPM)
+0:15 Triangle Bass (Bass · a chiptune bass line · 150 BPM)
+0:30 Tracker Chord (Arpeggio · tracker chords, one key each · 140 BPM)
+0:45 Sync Sweep (Arpeggio · a one-voice arpeggio · 150 BPM)
+1:00 Laser Coin (Texture · game sounds · 120 BPM)
+1:15 Noise Kit (Drums · a chip beat · 140 BPM)
+1:30 Bit Bells (Bells · a bell melody · 90 BPM)
+1:45 Pulse Pad (Pad · slow chords · 70 BPM)
+2:00 Bit Bass (Acid bass · acid house line · 132 BPM)
+2:15 Zap Toms (Percussion · a pitched rhythm · 110 BPM)
+2:30 Power Up (Texture · power-up jingles · 120 BPM)

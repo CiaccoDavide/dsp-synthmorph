@@ -1,0 +1,15 @@
+Synthmorph: Glyph (9 presets)
+
+Draws pictures on the spectrogram: each note plays a small image as sound. 9 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Spell Synthmorph (Spell · SYNTHMORPH, a letter a note · 135 BPM)
+0:15 Heartbeat (Spell · hearts in a slow tune · 80 BPM)
+0:30 Star Arp (Arpeggio · an eighth-note arpeggio, a shape a key · 100 BPM)
+0:45 Pixel Rain (Texture · drops, falling in runs · 90 BPM)
+1:00 Love Letter (Spell · LOVE, a letter a note · 110 BPM)
+1:15 Moon Rise (Texture · moons, rising one by one)
+1:30 Digit Keys (Spell · a countdown, then pi · 150 BPM)
+1:45 Spiral Loop (Texture · spirals in a slow line · 100 BPM)
+2:00 Drawn Bass (Bass · a syncopated groove · 118 BPM)

@@ -1,0 +1,16 @@
+Synthmorph: Life (10 presets)
+
+A cellular automaton plays the partials: watch its pattern grow on the spectrogram. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Sierpinski (Texture · three long notes)
+0:15 Rule 30 Organ (Organ · held chords · 72 BPM)
+0:30 Traffic (Texture · overlapping notes)
+0:45 Glider Bass (Bass · a slow line · 84 BPM)
+1:00 Mutant Haze (Pad · dark chords · 72 BPM)
+1:15 Cell Bells (Bells · slow chimes · 66 BPM)
+1:30 Rule 54 Lead (Lead · a melody · 112 BPM)
+1:45 Cluster Cells (Pad · one held note at a time · 80 BPM)
+2:00 Blip Grid (Arpeggio · held chords, the engine keeps time · 120 BPM)
+2:15 Bit Storm (Percussion · a pitched rhythm · 96 BPM)

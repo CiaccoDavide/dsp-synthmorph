@@ -1,0 +1,17 @@
+Synthmorph: Opal (11 presets)
+
+Four-operator FM: bells, electric pianos, glassy pads and punchy basses. 11 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Glass EP (Keys · seventh-chord comping · 96 BPM)
+0:15 Tubular Bell (Bells · slow chimes · 66 BPM)
+0:30 FM Slap Bass (Bass · a syncopated groove · 118 BPM)
+0:45 Marimba (Bells · a mallet ostinato · 132 BPM)
+1:00 Crystal Pad (Pad · ninth chords · 64 BPM)
+1:15 Metal Clang (Percussion · a pitched rhythm · 96 BPM)
+1:30 Opal Horns (Ensemble · chords and a line · 76 BPM)
+1:45 Teak Block (Percussion · a pitched rhythm · 128 BPM)
+2:00 Feedback Lead (Lead · a melody · 112 BPM)
+2:15 Opal Celesta (Bells · a bell melody · 90 BPM)
+2:30 Dial Static (Texture · overlapping notes)

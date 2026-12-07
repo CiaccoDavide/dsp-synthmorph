@@ -1,0 +1,16 @@
+Synthmorph: Cicada (10 presets)
+
+Insect song: clicking tymbals or a scraping file through a resonant body, in a chorus of callers. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Summer Field (Texture · overlapping notes)
+0:15 Night Cricket (Texture · crickets answering each other)
+0:30 Tick Tock (Arpeggio · sixteenth arpeggio · 110 BPM)
+0:45 Rattle Bass (Bass · a slow line · 84 BPM)
+1:00 Cicada Choir (Pad · slow chords · 70 BPM)
+1:15 Seed Pod (Percussion · a hollow knock rhythm · 108 BPM)
+1:30 Hornet Lead (Lead · a melody · 112 BPM)
+1:45 Meadow Night (Drone · a held drone with a slow line)
+2:00 Wing Organ (Organ · gospel comping · 100 BPM)
+2:15 Chirp Pulse (Pad · dark chords · 72 BPM)

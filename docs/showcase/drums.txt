@@ -1,0 +1,15 @@
+Synthmorph: Kit (9 presets)
+
+Analog-style drum machine: kick, snare, toms, hats, clap and cowbell, one per key. 9 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Boom Kit (Drums · a boom-bap beat · 88 BPM)
+0:15 House Kit (Drums · a house groove · 124 BPM)
+0:30 Electro Kit (Drums · an electro beat · 120 BPM)
+0:45 Sub Kick (Sub bass · an 808 line on the pitch wheel · 140 BPM)
+1:00 Dusty Kit (Drums · a lo-fi beat · 80 BPM)
+1:15 Dry Kit (Drums · a breakbeat · 172 BPM)
+1:30 Hall Kit (Drums · a half-time beat with tom fills · 76 BPM)
+1:45 Clank Kit (Drums · an industrial beat · 132 BPM)
+2:00 Timbale Kit (Drums · a Latin pattern on hand drums · 110 BPM)

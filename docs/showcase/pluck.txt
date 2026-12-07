@@ -1,0 +1,17 @@
+Synthmorph: Strand (11 presets)
+
+A plucked string: guitar, harp, koto and kalimba-like tones from a delay-line model. 11 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Nylon (Arpeggio · fingerpicked chords · 96 BPM)
+0:15 Steel Pick (Pluck · strummed chords · 100 BPM)
+0:30 Harp (Arpeggio · sixteenth arpeggio · 110 BPM)
+0:45 Koto (Pluck · a pentatonic tune · 80 BPM)
+1:00 Muted Bass (Bass · a syncopated groove · 118 BPM)
+1:15 Kalimba (Bells · a mallet ostinato · 132 BPM)
+1:30 Twelve String (Arpeggio · sixteenth arpeggio · 128 BPM)
+1:45 Pizz Strings (Pluck · stabs · 90 BPM)
+2:00 Gut Bass (Bass · a walking line · 126 BPM)
+2:15 Bright Dulcimer (Pluck · a jig in six-eight · 100 BPM)
+2:30 Morning Dew (Bells · slow chimes · 66 BPM)

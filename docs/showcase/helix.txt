@@ -1,0 +1,16 @@
+Synthmorph: Helix (10 presets)
+
+Tones that spin around your head: left and right drift in phase, with a guard so mono never cancels. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Orbit Pad (Pad · slow chords · 70 BPM)
+0:15 Binaural Drone (Drone · a held drone with a slow line)
+0:30 Helix Lead (Lead · a melody · 112 BPM)
+0:45 Pendulum (Pad · ninth chords · 64 BPM)
+1:00 Spiral Stair (Arpeggio · held notes, climbing · 72 BPM)
+1:15 Turning Bass (Bass · a slow line · 84 BPM)
+1:30 Spin Pluck (Pluck · stabs · 124 BPM)
+1:45 Sway Pad (Pad · dark chords · 72 BPM)
+2:00 Rotor Organ (Organ · gospel comping · 100 BPM)
+2:15 Vortex (Lead · a slow, singing line · 72 BPM)

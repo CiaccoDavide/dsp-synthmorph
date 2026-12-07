@@ -1,0 +1,16 @@
+Synthmorph: Hammer (10 presets)
+
+An acoustic piano from partials: felt hammers, stiff strings in pairs and threes, soundboard and pedal shimmer. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Concert Grand (Keys · a nocturne, with the pedal · 72 BPM)
+0:15 Bright Grand (Keys · pop ballad chords · 84 BPM)
+0:30 Upright (Keys · a ballad, with the pedal · 78 BPM)
+0:45 Felt Piano (Keys · a quiet lullaby · 84 BPM)
+1:00 Honky Keys (Keys · a ragtime stride · 100 BPM)
+1:15 Mist Piano (Keys · sparse notes, with the pedal · 60 BPM)
+1:30 Tack Piano (Keys · a waltz · 150 BPM)
+1:45 Wire Bells (Bells · a bell melody · 90 BPM)
+2:00 Rising Keys (Keys · a slow hymn, with the pedal · 64 BPM)
+2:15 Grand Bass (Bass · a boogie-woogie left hand · 132 BPM)

@@ -1,0 +1,16 @@
+Synthmorph: Chorale (10 presets)
+
+A synthetic voice that sings vowels and walks through a word on every note. 10 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Aah Choir (Ensemble · chords and a line · 76 BPM)
+0:15 Ooh Pad (Pad · dark chords · 72 BPM)
+0:30 Talking Bass (Bass · a syncopated groove · 118 BPM)
+0:45 Soprano Lead (Lead · a slow, singing line · 72 BPM)
+1:00 Robot Speech (Lead · a fast line · 138 BPM)
+1:15 Monk Drone (Drone · a held drone with a slow line)
+1:30 Small Voices (Ensemble · a four-part hymn · 72 BPM)
+1:45 Hum Pluck (Arpeggio · sixteenth arpeggio · 128 BPM)
+2:00 Whisper Pad (Pad · ninth chords · 64 BPM)
+2:15 Wah Voice (Lead · a riff, bending into long notes · 96 BPM)

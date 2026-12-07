@@ -1,0 +1,17 @@
+Synthmorph: Bellows (11 presets)
+
+Free reeds: accordion, harmonica and harmonium, with musette tuning, register switches and bellows pressure. 11 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Paris Musette (Lead · a waltz in thirds · 168 BPM)
+0:15 Harmonium (Organ · held chords · 72 BPM)
+0:30 Blues Harp (Lead · a slow blues with bends · 90 BPM)
+0:45 Tango Reeds (Pluck · a tango rhythm · 116 BPM)
+1:00 Reed Bass (Bass · a walking line · 126 BPM)
+1:15 Musette Waltz (Split · a musette waltz: buttons and a tune · 150 BPM)
+1:30 Drone Box (Drone · a held drone with a slow line)
+1:45 Grand Bellows (Pad · slow chords · 70 BPM)
+2:00 Piccolo Reed (Lead · a melody · 112 BPM)
+2:15 Cupped Hands (Pad · dark chords · 72 BPM)
+2:30 Busker (Keys · an oom-pah polka · 120 BPM)

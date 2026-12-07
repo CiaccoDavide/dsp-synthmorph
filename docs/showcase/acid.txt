@@ -1,0 +1,15 @@
+Synthmorph: Squelch (9 presets)
+
+A one-oscillator bassline synth with a screaming resonant filter, accent and slide. 9 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Acid Line (Acid bass · a classic acid line · 126 BPM)
+0:15 Square Acid (Acid bass · a slow, dark line · 116 BPM)
+0:30 Rubber Bass (Bass · a syncopated groove · 118 BPM)
+0:45 Acid Scream (Acid bass · acid techno · 142 BPM)
+1:00 Filter Tide (Drone · a held drone with a slow line)
+1:15 Sub Square (Bass · a slow line · 84 BPM)
+1:30 Acid Rain (Pluck · stabs · 124 BPM)
+1:45 Chirp Lead (Lead · a melody · 112 BPM)
+2:00 Zap Kit (Percussion · an electro beat · 128 BPM)

@@ -1,0 +1,17 @@
+Synthmorph: Bow (11 presets)
+
+A bowed string, violin to double bass: bow pressure, position and speed on a waveguide string with a wooden body. 11 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Solo Violin (Lead · a singing solo, legato · 72 BPM)
+0:15 Cello (Lead · a cello line with swells · 66 BPM)
+0:30 Pizz Bass (Bass · a walking line · 126 BPM)
+0:45 Ponticello (Lead · a slow, singing line · 72 BPM)
+1:00 Muted Violin (Lead · a slow lament, legato · 66 BPM)
+1:15 String Quartet (Ensemble · a four-part chorale · 72 BPM)
+1:30 Tremolo Bows (Ensemble · chords and a line · 80 BPM)
+1:45 Arco Bass (Bass · a slow line · 84 BPM)
+2:00 Flautando (Pad · slow chords · 70 BPM)
+2:15 Col Legno (Percussion · a pitched rhythm · 128 BPM)
+2:30 Grit Drone (Drone · a held drone with a slow line)

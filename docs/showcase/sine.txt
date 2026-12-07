@@ -1,0 +1,20 @@
+Synthmorph: Sine (14 presets)
+
+A pure sine, with a touch of 2nd and 3rd harmonic on Tone. 14 presets, each one alone, with a short piece written for what it does best.
+
+Synthmorph is a free, open-source multi-timbral synthesizer (CLAP, VST3 and standalone): https://github.com/CiaccoDavide/dsp-synthmorph
+
+0:00 Init (Keys · a waltz · 150 BPM)
+0:15 Soft Organ (Organ · held chords · 72 BPM)
+0:30 Sine Pluck (Pluck · stabs · 124 BPM)
+0:45 Wide Layer (Pad · slow chords · 70 BPM)
+1:00 Glide Lead (Lead · a melody · 112 BPM)
+1:15 Split Bass + Keys (Split · bass below C4, chords above · 110 BPM)
+1:30 Wobble Bass (Bass · a half-time wobble line · 140 BPM)
+1:45 Chorus Keys (Keys · a ballad, with the pedal · 78 BPM)
+2:00 Sub Drop (Sub bass · booms on a half-time beat · 140 BPM)
+2:15 Sine Whistle (Lead · a slow, singing line · 72 BPM)
+2:30 Tremolo Keys (Keys · seventh-chord comping · 96 BPM)
+2:45 Tin Lullaby (Bells · a music-box lullaby in three · 112 BPM)
+3:00 Robot Chatter (Texture · held notes, one at a time)
+3:15 Velocity Keys (Dynamics · soft to hard · 84 BPM)
