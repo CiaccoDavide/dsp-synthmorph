@@ -183,36 +183,71 @@ Every sample is a MIDI phrase played through the real engine with a factory pres
 | **Tango Reeds** (Bellows) | comp | [<img src="docs/media/tango-reeds.png" width="420">](docs/media/tango-reeds.mp3) |
 | **Reed Bass** (Bellows) | bass | [<img src="docs/media/reed-bass.png" width="420">](docs/media/reed-bass.mp3) |
 | **Musette Waltz** (Bellows) | waltz | [<img src="docs/media/musette-waltz.png" width="420">](docs/media/musette-waltz.mp3) |
+| **Drone Box** (Bellows) | drone | [<img src="docs/media/drone-box.png" width="420">](docs/media/drone-box.mp3) |
+| **Grand Bellows** (Bellows) | cadence | [<img src="docs/media/grand-bellows.png" width="420">](docs/media/grand-bellows.mp3) |
+| **Piccolo Reed** (Bellows) | lead | [<img src="docs/media/piccolo-reed.png" width="420">](docs/media/piccolo-reed.mp3) |
+| **Cupped Hands** (Bellows) | chords | [<img src="docs/media/cupped-hands.png" width="420">](docs/media/cupped-hands.mp3) |
+| **Busker** (Bellows) | funk | [<img src="docs/media/busker.png" width="420">](docs/media/busker.mp3) |
 | **Shoreline** (Undertow) | drone | [<img src="docs/media/shoreline.png" width="420">](docs/media/shoreline.mp3) |
 | **Night Swell** (Undertow) | chords | [<img src="docs/media/night-swell.png" width="420">](docs/media/night-swell.mp3) |
 | **Spray Lead** (Undertow) | lead | [<img src="docs/media/spray-lead.png" width="420">](docs/media/spray-lead.mp3) |
 | **Breaker Bass** (Undertow) | bass | [<img src="docs/media/breaker-bass.png" width="420">](docs/media/breaker-bass.mp3) |
 | **Tide Pool** (Undertow) | arp | [<img src="docs/media/tide-pool.png" width="420">](docs/media/tide-pool.mp3) |
+| **Spindrift** (Undertow) | steps | [<img src="docs/media/spindrift.png" width="420">](docs/media/spindrift.mp3) |
+| **Surf Organ** (Undertow) | pedal | [<img src="docs/media/surf-organ.png" width="420">](docs/media/surf-organ.mp3) |
+| **Storm Surge** (Undertow) | hits | [<img src="docs/media/storm-surge.png" width="420">](docs/media/storm-surge.mp3) |
+| **Riptide** (Undertow) | breaths | [<img src="docs/media/riptide.png" width="420">](docs/media/riptide.mp3) |
+| **Deep Current** (Undertow) | cadence | [<img src="docs/media/deep-current.png" width="420">](docs/media/deep-current.mp3) |
 | **Fiddlehead** (Fern) | solo | [<img src="docs/media/fiddlehead.png" width="420">](docs/media/fiddlehead.mp3) |
 | **Koch Organ** (Fern) | chords | [<img src="docs/media/koch-organ.png" width="420">](docs/media/koch-organ.mp3) |
 | **Endless Frond** (Fern) | drone | [<img src="docs/media/endless-frond.png" width="420">](docs/media/endless-frond.mp3) |
 | **Bramble Lead** (Fern) | lead | [<img src="docs/media/bramble-lead.png" width="420">](docs/media/bramble-lead.mp3) |
 | **Ratio Bells** (Fern) | arp | [<img src="docs/media/ratio-bells.png" width="420">](docs/media/ratio-bells.mp3) |
+| **Frond Bass** (Fern) | bass | [<img src="docs/media/frond-bass.png" width="420">](docs/media/frond-bass.mp3) |
+| **Stair Keys** (Fern) | comp | [<img src="docs/media/stair-keys.png" width="420">](docs/media/stair-keys.mp3) |
+| **Moss Pad** (Fern) | pedal | [<img src="docs/media/moss-pad.png" width="420">](docs/media/moss-pad.mp3) |
+| **Spore Pluck** (Fern) | steps | [<img src="docs/media/spore-pluck.png" width="420">](docs/media/spore-pluck.mp3) |
+| **Thicket** (Fern) | rub | [<img src="docs/media/thicket.png" width="420">](docs/media/thicket.mp3) |
 | **Clockwork** (Ratchet) | chords | [<img src="docs/media/clockwork.png" width="420">](docs/media/clockwork.mp3) |
 | **Phase Drift** (Ratchet) | drone | [<img src="docs/media/phase-drift.png" width="420">](docs/media/phase-drift.mp3) |
 | **Rhythm to Tone** (Ratchet) | lead | [<img src="docs/media/rhythm-to-tone.png" width="420">](docs/media/rhythm-to-tone.mp3) |
 | **Gear Bass** (Ratchet) | bass | [<img src="docs/media/gear-bass.png" width="420">](docs/media/gear-bass.mp3) |
 | **Tick Arp** (Ratchet) | arp | [<img src="docs/media/tick-arp.png" width="420">](docs/media/tick-arp.mp3) |
+| **Ratchet Roll** (Ratchet) | hits | [<img src="docs/media/ratchet-roll.png" width="420">](docs/media/ratchet-roll.mp3) |
+| **Telegraph** (Ratchet) | lead | [<img src="docs/media/telegraph.png" width="420">](docs/media/telegraph.mp3) |
+| **Hailstones** (Ratchet) | chords | [<img src="docs/media/hailstones.png" width="420">](docs/media/hailstones.mp3) |
+| **Escapement** (Ratchet) | cadence | [<img src="docs/media/escapement.png" width="420">](docs/media/escapement.mp3) |
+| **Zipper Bass** (Ratchet) | acid | [<img src="docs/media/zipper-bass.png" width="420">](docs/media/zipper-bass.mp3) |
 | **Ping Pong** (Bounce) | arp | [<img src="docs/media/ping-pong.png" width="420">](docs/media/ping-pong.mp3) |
 | **Marble Drop** (Bounce) | spell | [<img src="docs/media/marble-drop.png" width="420">](docs/media/marble-drop.mp3) |
 | **Steel Rain** (Bounce) | chords | [<img src="docs/media/steel-rain.png" width="420">](docs/media/steel-rain.mp3) |
 | **Tom Rebound** (Bounce) | bass | [<img src="docs/media/tom-rebound.png" width="420">](docs/media/tom-rebound.mp3) |
 | **Superball** (Bounce) | lead | [<img src="docs/media/superball.png" width="420">](docs/media/superball.mp3) |
+| **Loose Change** (Bounce) | count | [<img src="docs/media/loose-change.png" width="420">](docs/media/loose-change.mp3) |
+| **Hand Patter** (Bounce) | beat | [<img src="docs/media/hand-patter.png" width="420">](docs/media/hand-patter.mp3) |
+| **Icicle Keys** (Bounce) | nocturne | [<img src="docs/media/icicle-keys.png" width="420">](docs/media/icicle-keys.mp3) |
+| **Moon Bounce** (Bounce) | drone | [<img src="docs/media/moon-bounce.png" width="420">](docs/media/moon-bounce.mp3) |
+| **Popcorn** (Bounce) | arp | [<img src="docs/media/popcorn.png" width="420">](docs/media/popcorn.mp3) |
 | **Sierpinski** (Life) | solo | [<img src="docs/media/sierpinski.png" width="420">](docs/media/sierpinski.mp3) |
 | **Rule 30 Organ** (Life) | chords | [<img src="docs/media/rule-30-organ.png" width="420">](docs/media/rule-30-organ.mp3) |
 | **Traffic** (Life) | arp | [<img src="docs/media/traffic.png" width="420">](docs/media/traffic.mp3) |
 | **Glider Bass** (Life) | bass | [<img src="docs/media/glider-bass.png" width="420">](docs/media/glider-bass.mp3) |
 | **Mutant Haze** (Life) | drone | [<img src="docs/media/mutant-haze.png" width="420">](docs/media/mutant-haze.mp3) |
+| **Cell Bells** (Life) | spell | [<img src="docs/media/cell-bells.png" width="420">](docs/media/cell-bells.mp3) |
+| **Rule 54 Lead** (Life) | lead | [<img src="docs/media/rule-54-lead.png" width="420">](docs/media/rule-54-lead.mp3) |
+| **Cluster Cells** (Life) | pedal | [<img src="docs/media/cluster-cells.png" width="420">](docs/media/cluster-cells.mp3) |
+| **Blip Grid** (Life) | count | [<img src="docs/media/blip-grid.png" width="420">](docs/media/blip-grid.mp3) |
+| **Bit Storm** (Life) | hits | [<img src="docs/media/bit-storm.png" width="420">](docs/media/bit-storm.mp3) |
 | **Tight Drum** (Mesh) | hits | [<img src="docs/media/tight-drum.png" width="420">](docs/media/tight-drum.mp3) |
 | **Talking Skin** (Mesh) | bass | [<img src="docs/media/talking-skin.png" width="420">](docs/media/talking-skin.mp3) |
 | **Sheet Metal** (Mesh) | hits | [<img src="docs/media/sheet-metal.png" width="420">](docs/media/sheet-metal.mp3) |
 | **Glass Plate** (Mesh) | drone | [<img src="docs/media/glass-plate.png" width="420">](docs/media/glass-plate.mp3) |
 | **Mallet Mesh** (Mesh) | chords | [<img src="docs/media/mallet-mesh.png" width="420">](docs/media/mallet-mesh.mp3) |
+| **Oil Drum** (Mesh) | arp | [<img src="docs/media/oil-drum.png" width="420">](docs/media/oil-drum.mp3) |
+| **Skin Kit** (Mesh) | beat | [<img src="docs/media/skin-kit.png" width="420">](docs/media/skin-kit.mp3) |
+| **Brushed Steel** (Mesh) | rub | [<img src="docs/media/brushed-steel.png" width="420">](docs/media/brushed-steel.mp3) |
+| **Block Tones** (Mesh) | steps | [<img src="docs/media/block-tones.png" width="420">](docs/media/block-tones.mp3) |
+| **Thump Bass** (Mesh) | funk | [<img src="docs/media/thump-bass.png" width="420">](docs/media/thump-bass.mp3) |
 | **Open Strings** (Sympathy) | chords | [<img src="docs/media/open-strings.png" width="420">](docs/media/open-strings.mp3) |
 | **Tanpura** (Sympathy) | drone | [<img src="docs/media/tanpura.png" width="420">](docs/media/tanpura.mp3) |
 | **Pedal Down** (Sympathy) | arp | [<img src="docs/media/pedal-down.png" width="420">](docs/media/pedal-down.mp3) |
