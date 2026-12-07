@@ -26,5 +26,6 @@ description: Add a factory preset to Synthmorph with its demo sample, and check 
    montage docs/media/<stem>.png docs/media/<other>.png -tile 1x -geometry +0+4 -background '#111' /tmp/sheet.png   # output path LAST
    ```
    Look for silence, clipping (a flat, saturated top), stuck notes (energy that never decays after the phrase) and clicks (vertical lines). Listen to the MP3 too if you can.
-5. **Optional:** regenerate the gallery with `-- --gallery`, and check the preset in the live app: `--demo <phrase> --preset "<name>" --screenshot ...`.
-6. **Docs:** add a README Listen row when phase 7's README exists.
+5. **Showcase row:** add `(name, Role, piece, transpose)` to its engine's block in `crates/plugin/src/showcase/table/gN.rs`. Pick the role for what the preset is good for, and a piece no other preset of the engine plays. Then check it with `cargo run --release -p synthmorph_demos -- --showcase /tmp/s "<name>"`, which must report no failure, and look at the PNG. `every_factory_preset_has_a_showcase_entry` fails without the row.
+6. **Optional:** regenerate the gallery with `-- --gallery`, and check the preset in the live app: `--demo <phrase> --preset "<name>" --screenshot ...`.
+7. **Docs:** add a README Listen row when phase 7's README exists.

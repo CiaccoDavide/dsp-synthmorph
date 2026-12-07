@@ -7,10 +7,12 @@
 //! synthmorph_live --output "JBL" [--sample-rate 48000] [--period 256] [--midi "Keystation"]
 //! synthmorph_live --demo chords --preset "Soft Organ" [--palette Aurora] [--part 2] [--card Parts] [--screenshot out.png --after 4]
 //!                 [--set p2_mute=1]... [--part-colours] [--menu] [--engine-menu] [--mod] [--fx] [--wide-engine]
+//! synthmorph_live --record walnut|songs [--out DIR] [--only NAME]...   # showcase videos (see record.rs)
 //! ```
 
 mod audio;
 mod demo_mode;
+mod record;
 mod midi;
 mod shared;
 
@@ -28,6 +30,7 @@ fn usage() -> ! {
     eprintln!(
         "usage: synthmorph_live [--list] [--output NAME] [--sample-rate HZ] [--period FRAMES] [--midi NAME | --no-midi]\n\
          \x20      synthmorph_live --demo {} [--preset NAME] [--palette NAME] [--part N] [--card TITLE] [--set ID=VALUE]... [--part-colours] [--menu] [--engine-menu] [--mod] [--fx] [--wide-engine] [--screenshot PNG] [--after SECONDS]\n\
+         \x20      synthmorph_live --record ENGINE|songs [--out DIR] [--only NAME]...   (showcase video, needs ffmpeg; --engines lists the ids)\n\
          Device and port names can be partial (case-insensitive).",
         synthmorph::demo::PHRASES.join("|")
     );
@@ -39,10 +42,11 @@ struct Args {
     midi: Option<String>,
     no_midi: bool,
     demo: Option<demo_mode::DemoScript>,
+    record: Option<record::RecordArgs>,
 }
 
 fn parse_args() -> Args {
-    let mut a = Args { audio: audio::Options::default(), midi: None, no_midi: false, demo: None };
+    let mut a = Args { audio: audio::Options::default(), midi: None, no_midi: false, demo: None, record: None };
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         let mut val = || args.next().unwrap_or_else(|| usage());
@@ -52,12 +56,22 @@ fn parse_args() -> Args {
                 print!("{}", audio::list_devices());
                 std::process::exit(0)
             }
+            "--engines" => {
+                // the ids `--record` takes, in the engine list's order
+                for k in synth_core::EngineKind::ALL {
+                    println!("{}", k.info().id);
+                }
+                std::process::exit(0)
+            }
             "--output" | "-o" => a.audio.output = Some(val()),
             "--sample-rate" | "-r" => a.audio.sample_rate = Some(val().parse().unwrap_or_else(|_| usage())),
             "--period" | "-p" => a.audio.period = Some(val().parse().unwrap_or_else(|_| usage())),
             "--midi" => a.midi = Some(val()),
             "--no-midi" => a.no_midi = true,
             "--demo" => demo.get_or_insert_with(Default::default).phrase = val(),
+            "--record" => a.record.get_or_insert_with(Default::default).what = val(),
+            "--out" => a.record.get_or_insert_with(Default::default).out = Some(val().into()),
+            "--only" => a.record.get_or_insert_with(Default::default).only.push(val()),
             "--preset" => demo.get_or_insert_with(Default::default).preset = Some(val()),
             "--palette" => demo.get_or_insert_with(Default::default).palette = Some(val()),
             "--part" => {
@@ -103,6 +117,7 @@ struct App {
     demo: Option<demo_mode::DemoScript>,
     started: std::time::Instant,
     screenshot_requested: bool,
+    rec: Option<record::Recorder>,
 }
 
 impl App {
@@ -110,16 +125,24 @@ impl App {
         let (_, rx) = rtrb::RingBuffer::new(1);
         let shared = Arc::new(Shared::default());
         // pick up where the last session left off (a demo starts from its preset instead)
-        if args.demo.is_none() {
+        if args.demo.is_none() && args.record.is_none() {
             if let Some(p) = session_path().and_then(|f| std::fs::read_to_string(f).ok()).and_then(|t| Preset::from_json(&t).ok()) {
                 shared.load(&p);
             }
         }
-        let midi = (!args.no_midi && args.demo.is_none()).then(|| midi::connect(args.midi.as_deref(), shared.clone()));
+        let midi = (!args.no_midi && args.demo.is_none() && args.record.is_none()).then(|| midi::connect(args.midi.as_deref(), shared.clone()));
+        let mut gui = Gui::default();
+        let rec = args.record.as_ref().map(|r| {
+            gui = Gui::with_presets(record::bank());
+            record::Recorder::new(r, &mut gui.presets).unwrap_or_else(|e| {
+                eprintln!("{e}");
+                std::process::exit(2)
+            })
+        });
         let mut app = Self {
             shared,
             rx,
-            gui: Gui::default(),
+            gui,
             opts: args.audio,
             running: None,
             midi,
@@ -128,8 +151,10 @@ impl App {
             demo: args.demo,
             started: std::time::Instant::now(),
             screenshot_requested: false,
+            rec,
         };
         match app.demo.clone() {
+            _ if app.rec.is_some() => {}
             None => app.restart(),
             Some(script) => app.start_demo(&script),
         }
@@ -243,6 +268,10 @@ impl ParamAccess for LiveAccess<'_> {
 
 impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        let advanced = match &mut self.rec {
+            Some(rec) => rec.before_draw(ctx, &mut self.gui, &self.shared),
+            None => false,
+        };
         while let Ok(col) = self.rx.pop() {
             self.gui.view.push(&col);
         }
@@ -272,8 +301,14 @@ impl eframe::App for App {
             });
         };
         // a demo looks like the plugin: no device footer
-        let footer: Option<&mut dyn FnMut(&mut egui::Ui)> = if self.demo.is_some() { None } else { Some(&mut footer) };
+        let footer: Option<&mut dyn FnMut(&mut egui::Ui)> = if self.demo.is_some() || self.rec.is_some() { None } else { Some(&mut footer) };
         ui::draw(ctx, &LiveAccess(&self.shared), &mut self.gui, footer);
+        if let Some(rec) = &mut self.rec {
+            rec.after_draw(ctx, &self.gui, advanced);
+            if rec.finished {
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            }
+        }
         if let Some(script) = &self.demo {
             demo_mode::screenshot_step(ctx, script, self.started, &mut self.screenshot_requested, &self.gui.card_rects());
         }
@@ -289,7 +324,7 @@ impl eframe::App for App {
 
     fn on_exit(&mut self, _gl: Option<&eframe::glow::Context>) {
         // a demo must not overwrite the user's last session
-        if self.demo.is_some() {
+        if self.demo.is_some() || self.rec.is_some() {
             return;
         }
         if let Some(path) = session_path() {
@@ -319,9 +354,11 @@ fn icon() -> egui::IconData {
 
 fn main() {
     let app = App::new(parse_args());
+    // a recording is the plugin's window: no device footer
+    let footer = if app.rec.is_some() { 0.0 } else { 40.0 };
     let native = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_inner_size([synthmorph::EDITOR_SIZE.0 as f32, synthmorph::EDITOR_SIZE.1 as f32 + 40.0])
+            .with_inner_size([synthmorph::EDITOR_SIZE.0 as f32, synthmorph::EDITOR_SIZE.1 as f32 + footer])
             .with_min_inner_size([synthmorph::MIN_SIZE.0 as f32, synthmorph::MIN_SIZE.1 as f32 + 40.0])
             .with_title("Synthmorph")
             .with_icon(icon()),

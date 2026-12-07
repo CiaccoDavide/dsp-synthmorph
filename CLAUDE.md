@@ -15,6 +15,7 @@ cargo run --release -p synthmorph_live           # play it (MIDI in, computer ke
 cargo run --release -p synthmorph_live -- --demo chords --preset "Soft Organ" --screenshot /tmp/s.png --after 3
 cargo run --release -p synthmorph_demos          # README samples -> docs/media
 cargo run --release -p synthmorph_demos -- --gallery   # every preset x phrase -> docs/SAMPLES.md
+scripts/record-showcase.sh                       # showcase videos (synthmorph_live --record ENGINE|songs)
 cargo xtask bundle synthmorph --release          # target/bundled/Synthmorph.{clap,vst3}
 scripts/validate.sh                              # clap-validator + pluginval
 ```
@@ -52,6 +53,7 @@ Write screenshots and other scratch files outside the repo (a temp or scratchpad
 
 - Test names are sentences (`a_note_sounds_at_its_pitch`). Every file starts with a `//!` paragraph that says what it is for.
 - UI and docs text is plain, short and concrete. Name things the way a player would ("Release", not "Envelope stage 4 time").
+- Every factory preset has a row in `crates/plugin/src/showcase/table/` (role, piece, transpose); a test enforces it. Check a new one with `render_demos --showcase DIR NAME`.
 - Macros: each part has 16 normalized slots (`p{n}_m1..m16`). The engine's `EngineInfo::macros` names them and maps them to real units. The UI shows only the macros the engine uses.
 - A new param needs a spec row (`specs.rs`), a mapping in `specs::settings`, a home on one card (`ui/layout.rs`), and a line in `ids.txt`. Follow `.claude/skills/add-parameter`.
 - When you take a decision another agent would otherwise re-open, add it to `docs/DECISIONS.md`.

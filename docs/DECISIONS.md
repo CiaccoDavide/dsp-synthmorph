@@ -921,3 +921,19 @@ Short records of choices another agent might otherwise re-open. Newest last. For
 - **Octave names follow the app:** key 60 is C4 (`specs::note_name`). Kit's page named key 36 C1 and is now C2; Hammer's Damper tooltip said "above E7" for key 88, which is E6.
 - **The parameter list** runs 23 rows on its first page and 24 after: the tips grew and the 26th row met the page number.
 - **New engines** go back on the manual backlog in `docs/instruments/README.md`, and the manual is brought up to date after a batch, as D53 set out.
+
+## D100. Showcase videos: a piece per preset, recorded in lockstep
+- **What:** one video per engine (53), each playing every one of the engine's presets alone, plus one video of 20 multi-part songs. The user chose one video per engine because a YouTube description holds 5000 characters, and one video of all 542 presets would not fit its chapters. They also chose to play each preset alone, with no backing track.
+- **Lengths:** a preset gets 15 s, with its music ending by 13.5 s so the tail fits. A song gets 30 s, ending between 26 and 29 s. YouTube wants chapters of at least 10 s, at least 3 of them, and the first at 0:00. Every engine has at least 9 presets.
+- **Music as data:** `crates/plugin/src/showcase/`. A preset's row gives its role (what it is good for), which of the role's pieces it plays, and a transpose.
+  - **Shared and own pieces:** pieces 0 to 2 are shared generators in `mod.rs`; 3 and up are written per group of engines (`table/gN.rs`, `extra`). That way seven people, or agents, could write the groups apart.
+  - **Songs:** they are built from part presets (`factory_parts`), one part per channel, each with a level offset.
+  - **Tests:** every factory preset has exactly one row, every piece ends in time, and every song's parts exist and play.
+- **Lockstep recording:**
+  - **How a frame is made:** `synthmorph_live --record` runs a fresh `Engine` on the UI thread. Each frame advances it by exactly one video frame of audio (1600 samples at 48 kHz and 30 fps), draws the UI, and asks for a screenshot. The screenshot goes to ffmpeg as raw RGBA the next frame.
+  - **Why not record live:** a real-time capture drops or repeats frames whenever drawing is slow. Lockstep is exact, and here it runs about 3 times faster than real time.
+  - **Sync:** a frame shows the audio up to its end, so the first frame is written twice to put the picture in step with the sound.
+  - **Real-time safety:** the real-time path is untouched. Nothing plays live while recording, so running the engine on the UI thread is fine.
+- **Sound:** each piece's audio is brought to −1 dBFS peak, with a quiet piece raised by at most 18 dB. The gain applies to the soundtrack only; the spectrogram shows the preset's own level. Changing Master instead would have marked every preset as modified in the header.
+- **Output:** 2560×1440 H.264 (VideoToolbox, or libx264 when it isn't there) with AAC audio at 320 kbps, kept outside the repo (`~/Movies/Synthmorph Showcase`). Beside each MP4 is a `.txt` with the title, the description and the chapter lines; the chapters are also embedded in the MP4.
+

@@ -14,6 +14,7 @@ mod editor;
 pub mod demo;
 pub mod engine;
 pub mod presets;
+pub mod showcase;
 pub mod specs;
 pub mod ui;
 

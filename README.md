@@ -699,6 +699,19 @@ cargo run --release -p synthmorph_live -- --output "Headphones" --midi "Keystati
 
 It opens every MIDI input unless `--midi NAME` picks one (`--no-midi` opens none). Pick the output in the footer, and rescan with ↻. The last sound, part and view come back when it starts (`~/Library/Application Support/Synthmorph/live-session.json`). Copy `target/release/synthmorph_live` anywhere to run it outside the project.
 
+### Showcase videos
+
+Every factory preset has a 15-second piece written for what it does best: chords for pads, acid lines for acid basses, grooves for the kits, two hands for the pianos. There are also 20 songs of about 30 seconds, each played by 3 to 5 parts. The live app records them as videos (1440p, 30 fps, needs `ffmpeg`): one video per engine with every preset in turn, and one video of the songs.
+
+```sh
+scripts/record-showcase.sh                      # all of them, into ~/Movies/Synthmorph Showcase (resumes)
+cargo run --release -p synthmorph_live -- --record walnut --out /tmp/v      # one engine (--engines lists the ids)
+cargo run --release -p synthmorph_live -- --record songs --only "Late Night House"
+cargo run --release -p synthmorph_demos -- --showcase /tmp/s [NAME...]     # the pieces as MP3 and spectrograms (--songs: the songs)
+```
+
+The recording is frame-locked, so it never drops a frame, however slow the machine. Each video gets a text file beside it with a title, a description and its YouTube chapters, one per preset or song. The chapters are also embedded in the MP4.
+
 ### Presets and files
 
 - Your multi presets are JSON files in `~/Library/Application Support/Synthmorph/Presets`, and part presets are in its `Parts/` folder. All three versions share them.
@@ -838,6 +851,7 @@ scripts/build-manual-media.sh && scripts/build-manual.sh   # the manual's pictur
 scripts/build-icon.sh                             # assets/icon from scripts/icon_svg.py
 scripts/validate.sh                               # clap-validator + pluginval
 cargo run --release -p synthmorph_live -- --demo chords --preset "Wide Layer" --screenshot /tmp/s.png --after 3
+scripts/record-showcase.sh                        # the showcase videos (see Showcase videos)
 ```
 
 Working with an agent? Start with [CLAUDE.md](CLAUDE.md) and [docs/prompts/00-kickoff.md](docs/prompts/00-kickoff.md).

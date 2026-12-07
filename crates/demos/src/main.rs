@@ -5,6 +5,8 @@
 //! cargo run --release -p synthmorph_demos -- --gallery   # every preset × every phrase, + docs/SAMPLES.md
 //! cargo run --release -p synthmorph_demos -- --only "Walnut Bass" "Thumb Funk"   # just these presets' samples
 //! cargo run --release -p synthmorph_demos -- --manual-data PATH   # params, engines, presets as JSON
+//! cargo run --release -p synthmorph_demos -- --showcase DIR [NAME…]   # each preset's 15 s showcase piece
+//! cargo run --release -p synthmorph_demos -- --songs DIR [NAME…]      # the 30 s showcase songs
 //! ```
 //!
 //! `--manual-data` writes what the manual's generated tables need (scripts/manual_modules.py).
@@ -20,7 +22,7 @@ use std::sync::Arc;
 use synth_core::Event;
 use synthmorph::presets::{factory, Preset};
 use synthmorph::ui::Palette;
-use synthmorph::{demo, Engine, Meters, MAX_EVENTS};
+use synthmorph::{demo, showcase, Engine, Meters, MAX_EVENTS};
 
 const SR: f32 = 48_000.0;
 const BLOCK: usize = 512;
@@ -589,11 +591,16 @@ const SAMPLES: &[Sample] = &[
 /// Play `phrase` through a fresh engine with `preset`, offline. Returns (left, right).
 fn render(preset: &Preset, phrase: &str) -> (Vec<f32>, Vec<f32>) {
     let events = demo::phrase(phrase).expect("known phrase");
-    let n = (demo::length(&events) * SR) as usize;
+    render_events(preset, &events, demo::tempo(phrase), demo::length(&events))
+}
+
+/// Timed events through a sound for `seconds`, at `tempo` (synced LFOs follow it, as
+/// they would a host's).
+fn render_events(preset: &Preset, events: &[demo::Timed], tempo: f32, seconds: f32) -> (Vec<f32>, Vec<f32>) {
+    let n = (seconds * SR) as usize;
     let mut engine = Engine::new(SR, BLOCK, None, Arc::new(Meters::default()), None);
-    // the phrase's tempo, as a host would give it (synced LFOs follow it)
     let mut settings = preset.settings();
-    settings.tempo = demo::tempo(phrase);
+    settings.tempo = tempo;
     let (mut l, mut r) = (vec![0.0f32; n], vec![0.0f32; n]);
     let mut block_events = Vec::with_capacity(MAX_EVENTS);
     let mut next = 0;
@@ -613,8 +620,13 @@ fn render(preset: &Preset, phrase: &str) -> (Vec<f32>, Vec<f32>) {
 }
 
 /// Render one clip: MP3 (or WAV) plus a spectrogram picture. Returns the audio file's name.
-fn clip(out: &Path, stem: &str, preset: &Preset, phrase: &str, (w, h): (usize, usize), kbps: u32) -> String {
-    let (mut l, mut r) = render(preset, phrase);
+fn clip(out: &Path, stem: &str, preset: &Preset, phrase: &str, size: (usize, usize), kbps: u32) -> String {
+    let (l, r) = render(preset, phrase);
+    write_clip(out, stem, l, r, size, kbps)
+}
+
+/// Normalize, then write the MP3 (or WAV) and the spectrogram picture.
+fn write_clip(out: &Path, stem: &str, mut l: Vec<f32>, mut r: Vec<f32>, (w, h): (usize, usize), kbps: u32) -> String {
     finish(&mut l, &mut r);
     let mono: Vec<f32> = l.iter().zip(&r).map(|(a, b)| 0.5 * (a + b)).collect();
     spectrogram_png(&out.join(format!("{stem}.png")), &mono, w, h);
@@ -740,8 +752,17 @@ fn main() {
             }
             return;
         }
+        Some("--showcase") | Some("--songs") => {
+            let out = PathBuf::from(args.get(1).expect("--showcase DIR [NAME…]"));
+            std::fs::create_dir_all(&out).expect("create output dir");
+            let ok = if args[0] == "--showcase" { showcase_pieces(&out, &args[2..], &presets) } else { showcase_songs(&out, &args[2..]) };
+            if !ok {
+                std::process::exit(1);
+            }
+            return;
+        }
         Some(flag) if flag.starts_with('-') => {
-            eprintln!("usage: render_demos [OUT_DIR] | --gallery | --manual-data PATH | --only PRESET...");
+            eprintln!("usage: render_demos [OUT_DIR] | --gallery | --manual-data PATH | --only PRESET... | --showcase DIR [NAME…] | --songs DIR [NAME…]");
             std::process::exit(2);
         }
         _ => {}
@@ -752,6 +773,55 @@ fn main() {
         let audio = clip(&out, s.stem, &find(&presets, s.preset), s.phrase, (IMG_W, IMG_H), 160);
         println!("{}", out.join(audio).display());
     }
+}
+
+/// Peak in dBFS, and the level of the last 0.25 s against the peak in dB.
+fn levels(l: &[f32], r: &[f32]) -> (f32, f32) {
+    let peak = l.iter().chain(r.iter()).fold(0.0f32, |m, x| m.max(x.abs()));
+    let tail = (0.25 * SR) as usize;
+    let n = l.len();
+    let e: f32 = l[n - tail..].iter().chain(&r[n - tail..]).map(|x| x * x).sum::<f32>() / (2 * tail) as f32;
+    (20.0 * peak.max(1e-9).log10(), 10.0 * e.max(1e-18).log10() - 20.0 * peak.max(1e-9).log10())
+}
+
+/// Check one showcase clip; prints a line and returns false if it fails.
+fn check_clip(name: &str, style: &str, l: &[f32], r: &[f32]) -> bool {
+    let (peak, tail) = levels(l, r);
+    let silent = peak < -50.0;
+    let over = peak > 0.0;
+    let ringing = tail > -40.0;
+    let flag = if silent { "  SILENT" } else if over { "  OVER 0 dBFS" } else if ringing { "  (still ringing at the end)" } else { "" };
+    println!("{name}: {style} · peak {peak:.1} dBFS · tail {tail:.0} dB{flag}");
+    !(silent || over)
+}
+
+/// Each named preset's (or every preset's) 15 s showcase piece, into `out`.
+fn showcase_pieces(out: &Path, names: &[String], presets: &[Preset]) -> bool {
+    let mut ok = true;
+    for p in presets.iter().filter(|p| names.is_empty() || names.contains(&p.name)) {
+        let Some(e) = showcase::entry(&p.name) else {
+            println!("{}: NO SHOWCASE ENTRY", p.name);
+            ok = false;
+            continue;
+        };
+        let t = showcase::piece(e);
+        let (l, r) = render_events(p, &t.events, t.tempo, showcase::SLOT);
+        ok &= check_clip(&p.name, &t.style, &l, &r);
+        write_clip(out, &slug(&p.name), l, r, (IMG_W, IMG_H), 128);
+    }
+    ok
+}
+
+/// Each named (or every) showcase song, into `out`.
+fn showcase_songs(out: &Path, names: &[String]) -> bool {
+    let mut ok = true;
+    for s in showcase::songs().into_iter().filter(|s| names.is_empty() || names.iter().any(|n| n == s.name)) {
+        let preset = showcase::song_preset(&s);
+        let (l, r) = render_events(&preset, &s.events, s.tempo, showcase::SONG_SLOT);
+        ok &= check_clip(s.name, s.style, &l, &r);
+        write_clip(out, &slug(s.name), l, r, (IMG_W, IMG_H), 160);
+    }
+    ok
 }
 
 /// Peak-normalize both channels to -1 dBFS, and fade out the last 0.4 s.
