@@ -38,6 +38,45 @@ shot engine-drums --demo beat --preset "House Kit" --card Engine
 shot engine-hollow --demo chords --preset "Glass Bowl" --card Engine
 shot engine-swarm --demo chords --preset "Murmuration" --card Engine
 shot engine-orbit --demo bass --preset "Strange Bass" --card Engine
+shot engine-strings --demo chords --preset "Velvet Ensemble" --card Engine
+shot engine-wavetable --demo chords --preset "Scan Pad" --card Engine
+shot engine-pd --demo bass --preset "Kink Bass" --card Engine
+shot engine-vector --demo drone --preset "Compass Pad" --card Engine
+shot engine-piano --demo dynamics --preset "Concert Grand" --card Engine
+shot engine-clav --demo funk --preset "Funk Clav" --card Engine
+shot engine-harpsi --demo arp --preset "Concert Harpsichord" --card Engine
+shot engine-vibes --demo chords --preset "Ballad Vibes" --card Engine
+shot engine-wind --demo lead --preset "Concert Flute" --card Engine
+shot engine-bowed --demo lead --preset "Solo Violin" --card Engine
+shot engine-west --demo steps --preset "Bongo Ping" --card Engine
+shot engine-sync --demo lead --preset "Hard Sync Lead" --card Engine
+shot engine-granular --demo chords --preset "Glass Cloud" --card Engine
+shot engine-chip --demo lead --preset "Square Lead" --card Engine
+shot engine-speech --demo count --preset "Count In" --card Engine
+shot engine-theremin --demo swoop --preset "Theremin" --card Engine
+shot engine-sitar --demo meend --preset "Sitar" --card Engine
+shot engine-reed --demo swell --preset "Paris Musette" --card Engine
+shot engine-undertow --demo drone --preset "Shoreline" --card Engine
+shot engine-fern --demo solo --preset "Fiddlehead" --card Engine
+shot engine-ratchet --demo chords --preset "Clockwork" --card Engine
+shot engine-bounce --demo arp --preset "Ping Pong" --card Engine
+shot engine-life --demo solo --preset "Sierpinski" --card Engine
+shot engine-mesh --demo hits --preset "Tight Drum" --card Engine
+shot engine-sympathy --demo chords --preset "Open Strings" --card Engine
+shot engine-squall --demo chords --preset "Monsoon" --card Engine
+shot engine-rust --demo chords --preset "Old Cassette" --card Engine
+shot engine-huddle --demo chords --preset "Gathering" --card Engine
+shot engine-shard --demo arp --preset "Glass Shatter" --card Engine
+shot engine-drip --demo arp --preset "Cave Drip" --card Engine
+shot engine-haze --demo lead --preset "Breath Flute" --card Engine
+shot engine-spiral --demo arp --preset "Prime Bells" --card Engine
+shot engine-helix --demo chords --preset "Orbit Pad" --card Engine
+shot engine-bloom --demo riff --preset "Hold Note" --card Engine
+shot engine-just --demo chords --preset "Pure Choir" --card Engine
+shot engine-cicada --demo drone --preset "Summer Field" --card Engine
+shot engine-corona --demo drone --preset "Morning Field" --card Engine
+shot engine-ivory --demo dynamics --preset "Concert Stage" --card Engine
+shot engine-walnut --demo bass --preset "Walnut Bass" --card Engine
 shot voice         --demo lead --preset "Saw Lead" --card Voice
 shot part          --demo split --preset "Bass + Pad" --card Part
 shot range         --demo split --preset "Bass + Pad" --card Range

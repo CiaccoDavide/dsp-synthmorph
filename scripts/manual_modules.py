@@ -4,9 +4,13 @@ can't drift from it. The data comes from `render_demos --manual-data` (every
 parameter, every engine and its macros, every factory preset and its sample):
 
 - <!-- BEGIN:engine:ID --> ... <!-- END:engine:ID -->  the engine's macro table;
+- <!-- BEGIN:engine-index --> ... <!-- END:engine-index -->  every engine, its blurb and its page
+  (each engine's first page carries data-anchor="engine-ID");
 - <!-- BEGIN:presets --> ... <!-- END:presets -->      the factory preset pages;
 - <!-- BEGIN:params --> ... <!-- END:params -->        the parameter list pages;
-- <span data-version>X</span>                           the version.
+- <!-- BEGIN:perf --> ... <!-- END:perf -->              the CPU table, from the README's Performance section;
+- <span data-version>X</span>                           the version;
+- <span data-engines>N</span>, <span data-presets>N</span>  how many engines and factory presets.
 
 The preset descriptions live here (DESCRIPTIONS). A factory preset without one, or a
 description for a preset that no longer exists, stops the build.
@@ -23,8 +27,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HTML = ROOT / "docs/manual/manual.html"
 PRESETS_PER_PAGE = 9
+ENGINES_PER_PAGE = 27
+PERF_PER_PAGE = 30
+README = ROOT / "README.md"
 # the first page also holds the introduction
-PARAMS_FIRST_PAGE, PARAMS_PER_PAGE = 25, 26
+PARAMS_FIRST_PAGE, PARAMS_PER_PAGE = 23, 24
 
 # what each factory preset is, in a player's words
 DESCRIPTIONS = {
@@ -336,6 +343,27 @@ def engine_table(e):
             f'{rows}\n  </table>')
 
 
+def engine_index_pages(engines):
+    """The engines in picker order, a row each; always an even number of pages, so
+    the engine pages after it keep their spreads."""
+    out = []
+    for start in range(0, len(engines), ENGINES_PER_PAGE):
+        chunk = engines[start:start + ENGINES_PER_PAGE]
+        rows = "\n".join(
+            f'    <tr><td class="n">{esc(e["name"])}</td><td>{esc(e["blurb"])}</td>'
+            f'<td class="r"><span data-ref="engine-{e["id"]}">0</span></td></tr>' for e in chunk)
+        cont = "" if start == 0 else " (continued)"
+        intro = ("  <p>Every engine, in the order of the Engine card's dropdown, with the page where it is described. "
+                 "The same line is the engine's tooltip in the dropdown.</p>\n" if start == 0 else "")
+        body = (f'  <h2 class="bar">All the engines{cont}</h2>\n{intro}'
+                '  <table class="engines">\n    <tr><th>Engine</th><th>What it is</th><th>Page</th></tr>\n'
+                f'{rows}\n  </table>')
+        out.append(page("3 · Engines", '<div class="tab t3">Engines</div>', body).replace('class="page odd"', 'class="page even"'))
+    if len(out) % 2:
+        out.append(page("3 · Engines", '<div class="tab t3">Engines</div>', "  <p class=\"small\">Notes</p>"))
+    return "".join(out)
+
+
 def presets_pages(presets):
     names = {p["name"] for p in presets}
     missing = names - DESCRIPTIONS.keys()
@@ -395,6 +423,44 @@ def params_pages(params):
     return "".join(out)
 
 
+def perf_pages(engines):
+    """Each engine's row of the README's Performance table (its default settings; the
+    README's heavier variants, named "Engine, setting", are left out)."""
+    section = README.read_text().split("## Performance", 1)[1].split("\n## ", 1)[0]
+    rows = {}
+    for line in section.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        # "Kit (every voice a cymbal)": the note in brackets says how it was measured
+        name, _, how = cells[0].partition(" (")
+        if len(cells) == 4 and name and "," not in name and cells[1].isdigit():
+            rows[name] = cells[1:] + [how.rstrip(")")]
+    names = [e["name"] for e in engines]
+    missing = [n for n in names if n not in rows]
+    if missing:
+        raise SystemExit(f"README performance table: no row for {missing}")
+    def how(note):
+        return f'<div class="small">{esc(note)}</div>' if note else ""
+
+    out = []
+    for start in range(0, len(names), PERF_PER_PAGE):
+        chunk = names[start:start + PERF_PER_PAGE]
+        trs = "\n".join(
+            f'    <tr><td class="n">{esc(n)}{how(rows[n][3])}</td><td class="r">{rows[n][0]} µs</td><td class="r">{rows[n][1]} µs</td>'
+            f'<td class="r">{esc(rows[n][2].replace(" (", " µs ("))}</td></tr>' for n in chunk)
+        cont = "" if start == 0 else " (continued)"
+        intro = ('  <p>Microseconds of CPU per 512-sample block at 48 kHz, on one core of an Apple M2 Pro (median of 1000 blocks; '
+                 'real time is 10 667 µs), each engine at its default knobs. From '
+                 '<code>cargo test --release -p synth-core --test perf -- --ignored --nocapture</code>; the README also lists '
+                 'heavier settings. The three effects together add about 35 µs per block while they play; an effect that is off, '
+                 'or hears nothing, costs nothing.</p>\n' if start == 0 else "")
+        body = (f'  <h2 class="bar">Performance{cont}</h2>\n{intro}'
+                '  <table class="perf">\n    <tr><th>Engine</th><th>1 voice</th><th>8 voices</th><th>8 parts × 16 voices</th></tr>\n'
+                f'{trs}\n  </table>')
+        out.append(page("Appendix", '<div class="tab t8">Appendix</div>', body))
+    out[0] = out[0].replace('<section class="page odd">', '<section class="page odd" data-anchor="perf-table">', 1)
+    return "".join(out)
+
+
 def splice(text, name, content):
     pat = re.compile(rf"(<!-- BEGIN:{re.escape(name)} -->\n).*?(<!-- END:{re.escape(name)} -->)", re.S)
     if not pat.search(text):
@@ -407,8 +473,12 @@ def main():
     text = HTML.read_text()
     for e in d["engines"]:
         text = splice(text, f'engine:{e["id"]}', engine_table(e))
+    text = splice(text, "engine-index", engine_index_pages(d["engines"]))
     text = splice(text, "presets", presets_pages(d["presets"]))
+    text = splice(text, "perf", perf_pages(d["engines"]))
     text = splice(text, "params", params_pages(d["params"]))
+    text = re.sub(r"<span data-engines>[^<]*</span>", f'<span data-engines>{len(d["engines"])}</span>', text)
+    text = re.sub(r"<span data-presets>[^<]*</span>", f'<span data-presets>{len(d["presets"])}</span>', text)
     text = re.sub(r"<span data-version>[^<]*</span>", f'<span data-version>{d["version"]}</span>', text)
     HTML.write_text(text)
     print(f'filled {len(d["engines"])} engines, {len(d["presets"])} presets, {len(d["params"])} params')

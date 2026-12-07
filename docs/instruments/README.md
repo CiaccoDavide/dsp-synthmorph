@@ -81,7 +81,7 @@ Add a row for each new spec. The "classic" engines follow well-known synthesis d
   - **D38, Flat velocity curve:** a fourth part Velocity curve that plays every note at full velocity (Drawbar, Quill).
   - **D39, the sustain pedal in `VoiceCtx`:** `sustain: bool`, for Hammer's pedal resonance.
   - **D40, demo phrases:** the first engine that needs a planned phrase adds it.
-  - **D53, the manual waits:** an engine no longer adds manual pages, manual screenshots or a new PDF. Skip the manual items in the plans; write the presets' one-line `DESCRIPTIONS` in `scripts/manual_modules.py` and add the engine to the backlog below. The manual is rebuilt once, when every instrument is built.
+  - **D53, the manual waits:** an engine no longer adds manual pages, manual screenshots or a new PDF. Skip the manual items in the plans; write the presets' one-line `DESCRIPTIONS` in `scripts/manual_modules.py` and add the engine to the backlog below. The manual is brought up to date after a batch of engines (last done with Walnut, D99).
   - **D53, a skin per engine:** every engine's card has its own look in `crates/plugin/src/ui/skins.rs` (an exhaustive match: a new engine doesn't compile without one). Classic designs recall the original (colours, materials, knob caps) with no names, logos or copied panels; new ideas are fictional and inventive, and draw a live backdrop from the engine's state (`Instrument::scope`, D54).
 - **Shared building blocks.** The first engine that needs one creates it in `crates/synth-core/src/dsp/`:
   - `string.rs`: a string delay line (Strand, Snap, Quill, Jawari, Bow, Bloom);
@@ -104,44 +104,7 @@ Add a row for each new spec. The "classic" engines follow well-known synthesis d
    Then the new ideas, one at a time.
 
 ### Manual backlog
-Engines built since the manual was last updated (with Orbit). In the final manual step each needs an intro page, a knob page (a `<!-- BEGIN:engine:ID -->` block) and a shot line in `scripts/build-manual-media.sh`.
+Engines built since the manual was last brought up to date (with Walnut, D99). Each needs an intro page, a knob page (a `<!-- BEGIN:engine:ID -->` block), a `data-anchor="engine-ID"` on its intro page and a shot line in `scripts/build-manual-media.sh`; the engine index, knob tables, preset pages and CPU table are generated.
 
-- Velvet (`strings`)
-- Scan (`wavetable`)
-- Kink (`pd`)
-- Compass (`vector`)
-- Hammer (`piano`)
-- Snap (`clav`)
-- Quill (`harpsi`)
-- Vibe (`vibes`)
-- Breath (`wind`)
-- Bow (`bowed`)
-- Fold (`west`)
-- Rip (`sync`)
-- Grain (`granular`)
-- Pixel (`chip`)
-- Lexi (`speech`)
-- Ether (`theremin`)
-- Jawari (`sitar`)
-- Bellows (`reed`)
-- Undertow (`undertow`)
-- Fern (`fern`)
-- Ratchet (`ratchet`)
-- Bounce (`bounce`)
-- Life (`life`)
-- Mesh (`mesh`)
-- Sympathy (`sympathy`)
-- Squall (`squall`)
-- Rust (`rust`)
-- Huddle (`huddle`)
-- Shard (`shard`)
-- Drip (`drip`)
-- Haze (`haze`)
-- Spiral (`spiral`)
-- Helix (`helix`)
-- Bloom (`bloom`)
-- Just (`just`)
-- Cicada (`cicada`)
-- Corona (`corona`)
-- Ivory (`ivory`)
-- Walnut (`walnut`)
+(none)
+

@@ -913,3 +913,11 @@ Short records of choices another agent might otherwise re-open. Newest last. For
 - **DC and the subsonic wander:** a 0.5 Hz output coupling capacitor (off at Age 0) takes away the input pair's steady DC; a held note's mean stays under 3 % of its RMS (a test). Driven, two detuned oscillators also make odd-order products at whole multiples of their beat, down to a few hertz (Singing Lead has about −27 dB of it). That is the real circuit, inaudible, and no high-pass can remove it without drooping a low square past the spec, so it stays.
 - **Skin:** a walnut case (wood cheeks and grain around a warm black panel), aluminium caps on black skirts, cream labels and amber arcs, with a cream line under the title. Analog keeps its black panel with orange arcs.
 - **Presets:** Walnut Bass, Thumb Funk, Singing Lead, Brass Section, Breathing Poly (the spec's "Velvet Poly", renamed so it isn't read as the Velvet engine) and Overdriven Organ.
+
+## D99. The manual brought up to every engine; more of it generated
+- **When:** after Walnut, the last engine of the plan (D53's final step). The manual covers all 53 engines, 277 presets and 88 parameters in 163 pages.
+- **Each engine** has an intro page (what it is, its Engine card in its skin, how to play it, a tip) and a knob page, in the picker's order. The 39 new intro pages were drafted from the README, the specs, the D-entries and the presets, then read against the code.
+- **Generated now, so they can't drift:** an engine index after chapter 3's opening (every engine's blurb and page, through `data-anchor="engine-ID"`, always an even number of pages so the engine spreads keep their sides), the CPU table in the appendix (each engine's default row of the README's Performance table; a missing row stops the build), and the engine and preset counts (`<span data-engines>`, `<span data-presets>`).
+- **Octave names follow the app:** key 60 is C4 (`specs::note_name`). Kit's page named key 36 C1 and is now C2; Hammer's Damper tooltip said "above E7" for key 88, which is E6.
+- **The parameter list** runs 23 rows on its first page and 24 after: the tips grew and the 26th row met the page number.
+- **New engines** go back on the manual backlog in `docs/instruments/README.md`, and the manual is brought up to date after a batch, as D53 set out.

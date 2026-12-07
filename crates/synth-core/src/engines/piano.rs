@@ -79,7 +79,7 @@ pub static INFO: EngineInfo = EngineInfo {
         MacroSpec::new("stiffness", "Stiffness", (0.0, 2.0, 1.0), "x", MacroScale::Linear).with_blurb("The strings' stiffness: 0 is perfectly harmonic, 2 is clangy"),
         MacroSpec::new("unison", "Unison", (0.0, 20.0, 1.0), "ct", MacroScale::Linear).with_blurb("Detune between a note's strings: gentle beating up to honky-tonk"),
         MacroSpec::new("decay", "Decay", (0.3, 3.0, 1.0), "x", MacroScale::Log).with_blurb("How long notes ring while held"),
-        MacroSpec::new("release", "Damper", (0.02, 1.0, 0.08), "s", MacroScale::Log).with_blurb("How fast the damper stops a note after key-up (notes above E7 have none)"),
+        MacroSpec::new("release", "Damper", (0.02, 1.0, 0.08), "s", MacroScale::Log).with_blurb("How fast the damper stops a note after key-up (notes above E6 have none)"),
         MacroSpec::new("board", "Soundboard", (0.0, 1.0, 0.5), "%", MacroScale::Linear).with_blurb("The woody knock and body at each note's start"),
         MacroSpec::new("resonance", "Resonance", (0.0, 1.0, 0.3), "%", MacroScale::Linear).with_blurb("The open strings answering the note; louder with the sustain pedal down"),
         MacroSpec::new("stretch", "Stretch", (0.0, 1.0, 0.5), "%", MacroScale::Linear).with_blurb("A tuner's stretch: low notes a little flat, high notes sharp"),
