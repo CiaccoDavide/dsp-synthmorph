@@ -312,7 +312,7 @@ Every sample is a MIDI phrase played through the real engine with a factory pres
   - **Squelch:** a one-oscillator bassline synth: a saw or an uneven square into a diode-style filter (18 dB an octave, resonance that squeals but keeps the bass), a decay-only filter envelope, accents (louder, brighter, and a sweep that climbs over consecutive accents) and slides in Legato mode: acid lines, rubbery basses and screaming leads.
   - **Chorale:** a synthetic singer: a glottal pulse with breath through five formants, in male, female and child voices. Vowel morphs between a, e, i, o, u, oo and mm; a Word walks a vowel sequence on every note ("o-a-i", "u-a"…); Ensemble turns each note into a small section; a delayed vibrato and Humanise keep it alive: choirs, vocal leads, talking basses and robot voices.
   - **Tine:** an electric piano, modelled rather than sampled: a hammer strikes four resonators (Rhodes-like tines with a bell, or Wurlitzer-like reeds) heard through a lopsided pickup. Soft notes are round; hard ones ring the bell and bark. The damper follows key-up and the sustain pedal, and the presets' tremolo is LFO 1 routed to Pan or Level.
-  - **Kit:** an analog-style drum machine, one drum per key on the General MIDI map (C1 kick, D1 snare, F#1 and A#1 hats…, repeated every octave): a sweeping kick with click and drive, snare and toms with pitch drops, six-square metallic hats and cymbal, a three-burst clap and a cowbell. The closed hat chokes the open hat, harder hits are brighter, and every drum ends on its own and frees its voice.
+  - **Kit:** an analog-style drum machine, one drum per key on the General MIDI map (C2 kick, D2 snare, F#2 and A#2 hats…, repeated every octave): a sweeping kick with click and drive, snare and toms with pitch drops, six-square metallic hats and cymbal, a three-burst clap and a cowbell. The closed hat chokes the open hat, harder hits are brighter, and every drum ends on its own and frees its voice.
   - **Hollow:** a struck, bowed or blown object built from up to 24 resonant modes. Material morphs wood (a marimba bar), glass (a plate) and metal (a bell-like plate) and how long their high modes ring; Size, Position, Hardness and Inharmonic shape it further. The bow is a friction model that sustains and sings, Bow pressure takes it from airy to scratchy, and Blow is breath noise tuned to the note. Struck notes ring out and free their voices.
   - **Swarm:** every note is a flock of up to 12 oscillators that fly in pitch and pan like starlings: scattered when the note starts, folded back onto it by Gravity and Cohesion, kept apart by Separation, swirling with Alignment and restless with Energy. Calm, it is a rich chorused unison; scattered, a swelling cluster; with Dispersal, a released chord bursts into a cloud as it fades.
   - **Orbit:** an oscillator that is a chaotic system (Lorenz, Rössler or a double-scroll circuit) run at the note's pitch. Order pulls it onto a clean orbit locked to the note; lower, the timbre flickers, growls and breaks into noisy bursts that never repeat. Chaos walks Rössler through its period doublings, so a held note can split into sub-harmonics.
@@ -365,17 +365,79 @@ Every sample is a MIDI phrase played through the real engine with a factory pres
 - **Modulation.** Each part has 2 mod envelopes, 2 LFOs (sine, triangle, saw, square, sample & hold; free in Hz or synced to the tempo; per note or free-running) and an 8-slot matrix. Route velocity, key, wheel, pressure, brightness, the LFOs, the envelopes or a random value per note to any macro, level, pan, pitch (±12 semitones) or the amp envelope's times.
 - **Effects.** A master chorus, a stereo delay (free or synced to the tempo, with feedback, damping and ping-pong) and a reverb (size, decay, damping, pre-delay). Each part has a send to each effect. Put the effects in any order: each one also hears the effects before it, so a reverb after the delay reverberates its echoes.
 - **The spectrogram.** A live log-frequency spectrogram of the output in three palettes (Magma, Aurora, Ember), with a hover readout. The **Parts** chip colours it by part: each frequency takes the colour of the part loudest there.
-- **Presets.** 38 factory presets, four of them multis with splits and layers. Factory and user multi presets (JSON in `~/Library/Application Support/Synthmorph/Presets`), and part presets loaded into the selected part.
+- **Presets.** 277 factory presets, each with a sample in [docs/SAMPLES.md](docs/SAMPLES.md), some of them multis with splits and layers. Factory and user multi presets (JSON in `~/Library/Application Support/Synthmorph/Presets`), and part presets loaded into the selected part.
 - **Play without a keyboard.** On-screen keys (Shift-click holds a note), plus the computer keys A W S E D F T G Y H U J K, with Z and X for octaves and 1–8 to pick a part. Notes from MIDI or the host light up on the keys in their part's colour.
 - **Tooltips** on every knob say what it does.
 
 ## Getting started
 
+Synthmorph builds on macOS (Apple Silicon and Intel). You need Rust (stable) from [rustup.rs](https://rustup.rs); Cargo fetches everything else.
+
 ```sh
-cargo run --release -p synthmorph_live            # play (default output, every MIDI input)
-cargo xtask bundle-universal synthmorph --release # build target/bundled/Synthmorph.{clap,vst3,app}, arm64 + x86_64
-scripts/install-macos.sh                          # install the plugins into ~/Library/Audio/Plug-Ins
+git clone https://github.com/CiaccoDavide/dsp-synthmorph.git
+cd dsp-synthmorph
+cargo xtask bundle-universal synthmorph --release   # target/bundled/Synthmorph.{clap,vst3,app}
+scripts/install-macos.sh                            # copies the CLAP and VST3 into ~/Library/Audio/Plug-Ins
 ```
+
+There are three ways to play it:
+
+| Version | What it is | Best for |
+|---|---|---|
+| **VST3 / CLAP plug-in** | an instrument inside your DAW | recording, automation, mixing with other tracks |
+| **Standalone app** (`Synthmorph.app`) | the plug-in in its own window, no DAW | quick play with a fixed device |
+| **Live app** (`synthmorph_live`) | its own audio and MIDI handling, an output picker, and it remembers your last session | playing live and practising |
+
+### In a DAW (VST3 or CLAP)
+
+1. Build and run `scripts/install-macos.sh` (above). It puts `Synthmorph.vst3` in `~/Library/Audio/Plug-Ins/VST3` and `Synthmorph.clap` in `~/Library/Audio/Plug-Ins/CLAP`, moving any older copy into a dated backup folder.
+2. Rescan the plug-ins in your DAW, then load **Synthmorph** as an instrument on a MIDI track.
+3. Play. With **Init**, part 1 (a sine) answers every MIDI channel. Pick a factory preset with ‹ and › in the header, or an engine on the Engine card.
+
+| DAW | Format | Notes |
+|---|---|---|
+| Ableton Live | VST3 | Turn on *Settings → Plug-Ins → Use VST3 Plug-In User Folder*, then **Rescan**. |
+| Bitwig Studio, Reaper, Studio One, FL Studio | CLAP or VST3 | CLAP carries per-note expressions (tuning, pressure, brightness) best. |
+| Cubase, Nuendo | VST3 | |
+| Logic Pro, GarageBand | — | Not yet: they need Audio Units. |
+
+Every knob is a host parameter you can automate. The whole state (all 8 parts, modulation and effects) is saved with your project. To play different sounds from one track, use the parts' MIDI channels and key ranges (a split or layer preset such as **Bass + Pad**); to play them from several tracks, send each track to its part's channel.
+
+### The standalone app
+
+Double-click `target/bundled/Synthmorph.app`, or start it from a terminal to pick the devices:
+
+```sh
+open target/bundled/Synthmorph.app            # default output, 48 kHz, 512-sample buffer
+target/bundled/Synthmorph.app/Contents/MacOS/Synthmorph \
+    --output-device "MacBook Pro Speakers" --midi-input "Keystation" --period-size 256
+target/bundled/Synthmorph.app/Contents/MacOS/Synthmorph --midi-input ""   # list the MIDI inputs
+```
+
+| Option | What it does |
+|---|---|
+| `--output-device NAME` | The output device (an empty or unknown name lists them). |
+| `--midi-input NAME` | The MIDI keyboard to play from (an empty or unknown name lists them). Without it, play with the computer keys and the on-screen keys. |
+| `--sample-rate HZ`, `--period-size FRAMES` | The rate (48000) and buffer size (512). A smaller buffer responds faster. |
+| `--tempo BPM` | The tempo that synced LFOs and delays follow (120). |
+| `--backend jack` | Use JACK instead of CoreAudio. |
+
+`--help` lists the rest.
+
+### The live app
+
+```sh
+cargo run --release -p synthmorph_live                          # default output, every MIDI input
+cargo run --release -p synthmorph_live -- --list                # list the output devices
+cargo run --release -p synthmorph_live -- --output "Headphones" --midi "Keystation" --period 256
+```
+
+It opens every MIDI input unless `--midi NAME` picks one (`--no-midi` opens none). Pick the output in the footer, and rescan with ↻. The last sound, part and view come back when it starts (`~/Library/Application Support/Synthmorph/live-session.json`). Copy `target/release/synthmorph_live` anywhere to run it outside the project.
+
+### Presets and files
+
+- Your multi presets are JSON files in `~/Library/Application Support/Synthmorph/Presets`, and part presets are in its `Parts/` folder. All three versions share them.
+- The [manual (PDF)](docs/Synthmorph-Manual.pdf) covers every screen, every engine and its knobs, and every factory preset.
 
 ## Controls
 
