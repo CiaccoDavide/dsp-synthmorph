@@ -477,6 +477,130 @@ pub fn factory() -> Vec<Preset> {
             .with(P::Global(Gp::ReverbDamp), 0.6)
             .with(P::Global(Gp::ReverbPredelay), 0.04)
             .with(P::Global(Gp::ReverbLevel), 0.6),
+        // Analog: two squares whose pulse width an LFO sweeps, chorused: a string machine
+        Preset::init("PWM Strings")
+            .engine(0, Analog)
+            .macro_value(0, "wave1", 1.0)
+            .macro_value(0, "wave2", 1.0)
+            .macro_value(0, "pw", 0.4)
+            .macro_value(0, "detune", 0.08)
+            .macro_value(0, "filter", 0.0)
+            .macro_value(0, "cutoff", 4_000.0)
+            .macro_value(0, "reso", 0.05)
+            .macro_value(0, "env", 0.5)
+            .macro_value(0, "fattack", 0.3)
+            .macro_value(0, "fdecay", 1.0)
+            .macro_value(0, "fsustain", 0.7)
+            .macro_value(0, "frelease", 1.0)
+            .part(0, Pp::Attack, 0.35)
+            .part(0, Pp::Sustain, 0.9)
+            .part(0, Pp::Release, 0.9)
+            .part(0, Pp::Level, -14.0)
+            .part(0, Pp::lfo(0, 0), 1.0) // Triangle
+            .part(0, Pp::lfo(0, 1), 0.8)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 3.0) // -> PW
+            .part(0, Pp::route(0, 2), 0.3)
+            .part(0, Pp::SendChorus, 0.6)
+            .part(0, Pp::SendReverb, 0.35)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Analog: noise through a resonant band-pass that drifts and gusts
+        Preset::init("Night Wind")
+            .engine(0, Analog)
+            .macro_value(0, "wave1", 2.0)
+            .macro_value(0, "wave2", 2.0)
+            .macro_value(0, "noise", 1.0)
+            .macro_value(0, "filter", 1.0) // BP
+            .macro_value(0, "cutoff", 1_200.0)
+            .macro_value(0, "reso", 0.7)
+            .macro_value(0, "env", 0.0)
+            .macro_value(0, "keytrack", 0.4)
+            .part(0, Pp::Attack, 1.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 1.5)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::lfo(0, 0), 0.0) // Sine
+            .part(0, Pp::lfo(0, 1), 0.15)
+            .part(0, Pp::lfo(0, 3), 1.0) // Global
+            .part(0, Pp::lfo(1, 0), 1.0) // Triangle
+            .part(0, Pp::lfo(1, 1), 0.4)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 9.0) // -> Cutoff
+            .part(0, Pp::route(0, 2), 0.25)
+            .part(0, Pp::route(1, 0), 7.0) // LFO 2
+            .part(0, Pp::route(1, 1), 17.0) // -> Level: gusts
+            .part(0, Pp::route(1, 2), 0.4)
+            .part(0, Pp::SendReverb, 0.4)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Analog: a screaming filter that snaps shut while the pitch falls an octave
+        Preset::init("Laser Zap")
+            .engine(0, Analog)
+            .macro_value(0, "mix", 0.0)
+            .macro_value(0, "filter", 3.0) // LP 24
+            .macro_value(0, "cutoff", 200.0)
+            .macro_value(0, "reso", 0.9)
+            .macro_value(0, "env", 7.0)
+            .macro_value(0, "fattack", 0.001)
+            .macro_value(0, "fdecay", 0.12)
+            .macro_value(0, "fsustain", 0.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 0.25)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.15)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::env(0, 0), 0.001)
+            .part(0, Pp::env(0, 1), 0.15)
+            .part(0, Pp::env(0, 2), 0.0)
+            .part(0, Pp::route(0, 0), 8.0) // Env 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(0, 2), 1.0)
+            .part(0, Pp::SendDelay, 0.3),
+        // Analog: short, bright saw chords that close at once, for off-beat stabs
+        Preset::init("Chord Stab")
+            .engine(0, Analog)
+            .macro_value(0, "detune", 0.1)
+            .macro_value(0, "filter", 3.0) // LP 24
+            .macro_value(0, "cutoff", 700.0)
+            .macro_value(0, "reso", 0.35)
+            .macro_value(0, "env", 3.5)
+            .macro_value(0, "fattack", 0.001)
+            .macro_value(0, "fdecay", 0.18)
+            .macro_value(0, "fsustain", 0.1)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Decay, 0.3)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.12)
+            .part(0, Pp::Level, -14.0)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 9.0) // -> Cutoff
+            .part(0, Pp::route(0, 2), 0.15)
+            .part(0, Pp::SendReverb, 0.3)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Analog: a noise burst over a falling triangle: a snare-like snap on every key
+        Preset::init("Noise Snap")
+            .engine(0, Analog)
+            .macro_value(0, "wave1", 2.0)
+            .macro_value(0, "wave2", 2.0)
+            .macro_value(0, "detune", 7.0)
+            .macro_value(0, "noise", 0.9)
+            .macro_value(0, "filter", 2.0) // HP
+            .macro_value(0, "cutoff", 300.0)
+            .macro_value(0, "reso", 0.2)
+            .macro_value(0, "env", 0.0)
+            .macro_value(0, "keytrack", 1.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 0.18)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::env(0, 0), 0.001)
+            .part(0, Pp::env(0, 1), 0.04)
+            .part(0, Pp::env(0, 2), 0.0)
+            .part(0, Pp::route(0, 0), 8.0) // Env 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch: the snap
+            .part(0, Pp::route(0, 2), 0.4)
+            .part(0, Pp::SendReverb, 0.2)
+            .with(P::Global(Gp::DelayOn), 0.0),
         // soft sine keys, chorused, in a small room
         Preset::init("Chorus Keys")
             .engine(0, Sine)
@@ -494,6 +618,94 @@ pub fn factory() -> Vec<Preset> {
             .with(P::Global(Gp::ReverbSize), 0.25)
             .with(P::Global(Gp::ReverbDecay), 0.9)
             .with(P::Global(Gp::ReverbLevel), 0.4),
+        // Sine: a mono boom whose pitch falls an octave into each note
+        Preset::init("Sub Drop")
+            .engine(0, Sine)
+            .macro_value(0, "tone", 0.15)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 1.2)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.4)
+            .part(0, Pp::Level, -3.0)
+            .part(0, Pp::env(0, 0), 0.001)
+            .part(0, Pp::env(0, 1), 0.15)
+            .part(0, Pp::env(0, 2), 0.0)
+            .part(0, Pp::route(0, 0), 8.0) // Env 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch: starts an octave up
+            .part(0, Pp::route(0, 2), 1.0),
+        // Sine: a pure whistle an octave up, sliding between notes, with vibrato
+        Preset::init("Sine Whistle")
+            .engine(0, Sine)
+            .macro_value(0, "tone", 0.05)
+            .part(0, Pp::Transpose, 12.0)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.05)
+            .part(0, Pp::Attack, 0.06)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::lfo(0, 1), 5.5)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(0, 2), 0.012)
+            .part(0, Pp::SendReverb, 0.35)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Sine: decaying keys with a tremolo in eighths
+        Preset::init("Tremolo Keys")
+            .engine(0, Sine)
+            .macro_value(0, "tone", 0.35)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Decay, 2.0)
+            .part(0, Pp::Sustain, 0.25)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::lfo(0, 0), 0.0) // Sine
+            .part(0, Pp::lfo(0, 2), 6.0) // 1/8
+            .part(0, Pp::lfo(0, 3), 1.0) // Global: every note pulses together
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 17.0) // -> Level
+            .part(0, Pp::route(0, 2), 0.5)
+            .part(0, Pp::route(1, 0), 1.0) // Velocity
+            .part(0, Pp::route(1, 1), 1.0) // -> Tone
+            .part(0, Pp::route(1, 2), 0.3)
+            .part(0, Pp::SendReverb, 0.25)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Sine: tiny, high plinks that echo, like a wind-up box
+        Preset::init("Tin Lullaby")
+            .engine(0, Sine)
+            .macro_value(0, "tone", 0.2)
+            .part(0, Pp::Transpose, 12.0)
+            .part(0, Pp::Attack, 0.006)
+            .part(0, Pp::Decay, 0.7)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendDelay, 0.35)
+            .part(0, Pp::SendReverb, 0.3)
+            .with(P::Global(Gp::DelaySync), 15.0) // 1/8D
+            .with(P::Global(Gp::DelayFeedback), 0.35)
+            .with(P::Global(Gp::DelayPingpong), 1.0),
+        // Sine: random pitches in sixteenths, chopped by a fast LFO: a talking computer
+        Preset::init("Robot Chatter")
+            .engine(0, Sine)
+            .macro_value(0, "tone", 0.6)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -9.0)
+            .part(0, Pp::lfo(0, 0), 4.0) // S&H
+            .part(0, Pp::lfo(0, 2), 7.0) // 1/16
+            .part(0, Pp::lfo(0, 3), 1.0) // Global
+            .part(0, Pp::lfo(1, 0), 0.0) // Sine
+            .part(0, Pp::lfo(1, 1), 3.0)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch: up to 7 semitones either way
+            .part(0, Pp::route(0, 2), 0.6)
+            .part(0, Pp::route(1, 0), 7.0) // LFO 2
+            .part(0, Pp::route(1, 1), 17.0) // -> Level: gaps between the words
+            .part(0, Pp::route(1, 2), 0.7)
+            .part(0, Pp::SendDelay, 0.2),
         // a split with a layer: a mono Analog bass below C4; above it a chorused saw pad
         // and a sine bell an octave up, both on every key, in a room
         // Opal (FM): the 1980s electric piano, a 1:1 body pair and a 14:1 tine pair
@@ -628,6 +840,140 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Sustain, 0.0)
             .part(0, Pp::Release, 0.5)
             .part(0, Pp::Level, -8.0),
+        // Opal: a 1:1 stack with feedback whose brightness swells in with each chord: horns
+        Preset::init("Opal Horns")
+            .engine(0, Fm)
+            .macro_value(0, "algo", 0.0) // 1: 4 > 3 > 2 > 1
+            .macro_value(0, "ratio1", 1.0)
+            .macro_value(0, "ratio2", 1.0)
+            .macro_value(0, "ratio3", 1.0)
+            .macro_value(0, "ratio4", 1.0)
+            .macro_value(0, "level2", 0.15)
+            .macro_value(0, "level3", 0.2)
+            .macro_value(0, "level4", 0.2)
+            .macro_value(0, "feedback", 0.1)
+            .macro_value(0, "fine2", 4.0)
+            .macro_value(0, "mdecay", 1.0)
+            .macro_value(0, "msustain", 0.6)
+            .part(0, Pp::Attack, 0.06)
+            .part(0, Pp::Sustain, 0.9)
+            .part(0, Pp::Release, 0.25)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::env(0, 0), 0.15)
+            .part(0, Pp::env(0, 1), 0.4)
+            .part(0, Pp::env(0, 2), 0.7)
+            .part(0, Pp::lfo(0, 1), 5.0)
+            .part(0, Pp::route(0, 0), 8.0) // Env 1
+            .part(0, Pp::route(0, 1), 6.0) // -> Level 2: the swell
+            .part(0, Pp::route(0, 2), 0.25)
+            .part(0, Pp::route(1, 0), 1.0) // Velocity
+            .part(0, Pp::route(1, 1), 6.0) // -> Level 2: harder chords are brassier
+            .part(0, Pp::route(1, 2), 0.2)
+            .part(0, Pp::route(2, 0), 6.0) // LFO 1
+            .part(0, Pp::route(2, 1), 19.0) // -> Pitch: a light vibrato
+            .part(0, Pp::route(2, 2), 0.004)
+            .part(0, Pp::SendReverb, 0.3)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Opal: a 1 : 3.5 pair that dies in a quarter second: a hollow wooden block
+        Preset::init("Teak Block")
+            .engine(0, Fm)
+            .macro_value(0, "algo", 4.0) // 5: two pairs
+            .macro_value(0, "ratio1", 1.0)
+            .macro_value(0, "ratio2", 6.0) // 3.5x
+            .macro_value(0, "level2", 0.5)
+            .macro_value(0, "level3", 0.0)
+            .macro_value(0, "level4", 0.0)
+            .macro_value(0, "mdecay", 0.03)
+            .macro_value(0, "msustain", 0.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 0.25)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.2)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Opal: a 1:1 stack, op 4 feeding back into a buzz, an octave down: a gliding lead
+        Preset::init("Feedback Lead")
+            .engine(0, Fm)
+            .macro_value(0, "algo", 0.0) // 1: 4 > 3 > 2 > 1
+            .macro_value(0, "ratio1", 1.0)
+            .macro_value(0, "ratio2", 1.0)
+            .macro_value(0, "ratio3", 1.0)
+            .macro_value(0, "ratio4", 1.0)
+            .macro_value(0, "level2", 0.3)
+            .macro_value(0, "level3", 0.3)
+            .macro_value(0, "level4", 0.15)
+            .macro_value(0, "feedback", 0.2)
+            .macro_value(0, "mdecay", 2.0)
+            .macro_value(0, "msustain", 0.6)
+            .part(0, Pp::Transpose, -12.0)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.06)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.2)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::lfo(0, 1), 5.5)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(0, 2), 0.01)
+            .part(0, Pp::route(1, 0), 3.0) // Wheel
+            .part(0, Pp::route(1, 1), 9.0) // -> Feedback: more buzz
+            .part(0, Pp::route(1, 2), 0.4)
+            .part(0, Pp::SendDelay, 0.25)
+            .part(0, Pp::SendReverb, 0.2),
+        // Opal: small, bright bells an octave up, a 1 : 4 pair over a quiet 2x partial
+        Preset::init("Opal Celesta")
+            .engine(0, Fm)
+            .macro_value(0, "algo", 4.0) // 5: two pairs
+            .macro_value(0, "ratio1", 1.0)
+            .macro_value(0, "ratio2", 7.0) // 4x
+            .macro_value(0, "ratio3", 3.0) // 2x
+            .macro_value(0, "ratio4", 1.0)
+            .macro_value(0, "level2", 0.25)
+            .macro_value(0, "level3", 0.3)
+            .macro_value(0, "level4", 0.15)
+            .macro_value(0, "mdecay", 0.6)
+            .macro_value(0, "msustain", 0.0)
+            .macro_value(0, "cdecay", 0.8)
+            .part(0, Pp::Transpose, 12.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 2.0)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.3)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Opal: full feedback at 16x tears the stack into noise that comes and goes: a radio between stations
+        Preset::init("Dial Static")
+            .engine(0, Fm)
+            .macro_value(0, "algo", 0.0) // 1: 4 > 3 > 2 > 1
+            .macro_value(0, "ratio1", 1.0)
+            .macro_value(0, "ratio2", 1.0)
+            .macro_value(0, "ratio3", 3.0) // 2x
+            .macro_value(0, "ratio4", 17.0) // 16x
+            .macro_value(0, "level2", 0.5)
+            .macro_value(0, "level3", 0.6)
+            .macro_value(0, "level4", 0.8)
+            .macro_value(0, "feedback", 1.0)
+            .macro_value(0, "mdecay", 3.0)
+            .macro_value(0, "msustain", 1.0)
+            .part(0, Pp::Attack, 0.3)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.8)
+            .part(0, Pp::Level, -14.0)
+            .part(0, Pp::lfo(0, 0), 4.0) // S&H
+            .part(0, Pp::lfo(0, 1), 6.0)
+            .part(0, Pp::lfo(1, 0), 0.0) // Sine
+            .part(0, Pp::lfo(1, 1), 0.2)
+            .part(0, Pp::lfo(1, 3), 1.0) // Global
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 8.0) // -> Level 4
+            .part(0, Pp::route(0, 2), 0.4)
+            .part(0, Pp::route(1, 0), 7.0) // LFO 2
+            .part(0, Pp::route(1, 1), 6.0) // -> Level 2: the tuning drifts
+            .part(0, Pp::route(1, 2), 0.3)
+            .with(P::Global(Gp::DelayOn), 0.0),
         // Strand: a soft pulse plucked over the middle, through the body: classical guitar
         Preset::init("Nylon")
             .engine(0, Pluck)
@@ -722,6 +1068,97 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 0.5)
             .part(0, Pp::Level, -6.0)
             .part(0, Pp::SendReverb, 0.3),
+        // Strand: a bright, doubled steel course, chorused: a twelve-string guitar
+        Preset::init("Twelve String")
+            .engine(0, Pluck)
+            .macro_value(0, "pick", 0.1)
+            .macro_value(0, "position", 0.12)
+            .macro_value(0, "hardness", 0.7)
+            .macro_value(0, "damping", 0.3)
+            .macro_value(0, "sustain", 5.0)
+            .macro_value(0, "release", 0.2)
+            .macro_value(0, "body", 0.35)
+            .macro_value(0, "detune", 8.0)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendChorus, 0.3)
+            .part(0, Pp::SendReverb, 0.25)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Strand: short, round plucks through a big body, in a hall: plucked strings
+        Preset::init("Pizz Strings")
+            .engine(0, Pluck)
+            .macro_value(0, "pick", 0.6)
+            .macro_value(0, "position", 0.25)
+            .macro_value(0, "hardness", 0.35)
+            .macro_value(0, "damping", 0.7)
+            .macro_value(0, "sustain", 0.35)
+            .macro_value(0, "release", 0.05)
+            .macro_value(0, "body", 0.7)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -6.0)
+            .part(0, Pp::SendReverb, 0.35)
+            .with(P::Global(Gp::DelayOn), 0.0)
+            .with(P::Global(Gp::ReverbSize), 0.7),
+        // Strand: a soft finger over the middle of the string, a deep body: an upright bass
+        Preset::init("Gut Bass")
+            .engine(0, Pluck)
+            .macro_value(0, "pick", 0.9)
+            .macro_value(0, "position", 0.3)
+            .macro_value(0, "hardness", 0.2)
+            .macro_value(0, "damping", 0.65)
+            .macro_value(0, "sustain", 2.0)
+            .macro_value(0, "release", 0.1)
+            .macro_value(0, "body", 0.8)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.12)
+            .part(0, Pp::Level, -4.0),
+        // Strand: hard, bright hammers on doubled strings that ring on: a dulcimer
+        Preset::init("Bright Dulcimer")
+            .engine(0, Pluck)
+            .macro_value(0, "pick", 0.3)
+            .macro_value(0, "position", 0.07)
+            .macro_value(0, "hardness", 0.9)
+            .macro_value(0, "damping", 0.15)
+            .macro_value(0, "sustain", 7.0)
+            .macro_value(0, "release", 0.6)
+            .macro_value(0, "stiffness", 0.15)
+            .macro_value(0, "body", 0.25)
+            .macro_value(0, "detune", 4.0)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.8)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendReverb, 0.3)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Strand: soft, slightly stiff drops an octave up, scattered in a ping-pong echo
+        Preset::init("Morning Dew")
+            .engine(0, Pluck)
+            .macro_value(0, "pick", 1.0)
+            .macro_value(0, "position", 0.45)
+            .macro_value(0, "hardness", 0.4)
+            .macro_value(0, "damping", 0.6)
+            .macro_value(0, "sustain", 1.0)
+            .macro_value(0, "release", 0.3)
+            .macro_value(0, "stiffness", 0.35)
+            .macro_value(0, "body", 0.0)
+            .part(0, Pp::Transpose, 12.0)
+            .part(0, Pp::Attack, 0.0005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.5)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::route(0, 0), 10.0) // Random
+            .part(0, Pp::route(0, 1), 18.0) // -> Pan: each drop somewhere else
+            .part(0, Pp::route(0, 2), 0.6)
+            .part(0, Pp::SendDelay, 0.5)
+            .part(0, Pp::SendReverb, 0.4)
+            .with(P::Global(Gp::DelaySync), 15.0) // 1/8D
+            .with(P::Global(Gp::DelayFeedback), 0.5)
+            .with(P::Global(Gp::DelayPingpong), 1.0),
         // Prism: odd partials only through a fixed formant: clarinet-like
         Preset::init("Hollow Reed")
             .engine(0, Prism)
@@ -804,6 +1241,95 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Level, -7.0)
             .part(0, Pp::SendDelay, 0.25)
             .part(0, Pp::SendReverb, 0.2),
+        // Prism: mostly even partials through a high formant, in a big room: an octave pipe stop
+        Preset::init("Even Pipes")
+            .engine(0, Prism)
+            .macro_value(0, "partials", 32.0)
+            .macro_value(0, "tilt", 1.6)
+            .macro_value(0, "oddeven", 0.7)
+            .macro_value(0, "formant", 2_500.0)
+            .macro_value(0, "formantq", 0.3)
+            .macro_value(0, "drift", 1.0)
+            .part(0, Pp::Attack, 0.05)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendReverb, 0.45)
+            .with(P::Global(Gp::DelayOn), 0.0)
+            .with(P::Global(Gp::ReverbSize), 0.8)
+            .with(P::Global(Gp::ReverbDecay), 3.5),
+        // Prism: squeezed partials that wander and close slowly: a long gong
+        Preset::init("Bronze Gong")
+            .engine(0, Prism)
+            .macro_value(0, "partials", 48.0)
+            .macro_value(0, "tilt", 1.0)
+            .macro_value(0, "stretch", -0.07)
+            .macro_value(0, "brightdecay", 3.0)
+            .macro_value(0, "drift", 4.0)
+            .macro_value(0, "driftrate", 0.3)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Decay, 8.0)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 4.0)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.4)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Prism: an LFO in eighths moves the formant through a bright spectrum: a wah lead
+        Preset::init("Formant Wah")
+            .engine(0, Prism)
+            .macro_value(0, "partials", 48.0)
+            .macro_value(0, "tilt", 0.5)
+            .macro_value(0, "formant", 900.0)
+            .macro_value(0, "formantq", 1.0)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.03)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.12)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::lfo(0, 0), 0.0) // Sine
+            .part(0, Pp::lfo(0, 2), 6.0) // 1/8
+            .part(0, Pp::lfo(0, 3), 1.0) // Global
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 8.0) // -> Formant
+            .part(0, Pp::route(0, 2), 0.35)
+            .part(0, Pp::SendDelay, 0.15),
+        // Prism: every partial at once, the top closing fast: a mono buzz bass
+        Preset::init("Buzzsaw Bass")
+            .engine(0, Prism)
+            .macro_value(0, "partials", 64.0)
+            .macro_value(0, "tilt", 0.4)
+            .macro_value(0, "brightdecay", 0.25)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.06)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::route(0, 0), 1.0) // Velocity
+            .part(0, Pp::route(0, 1), 2.0) // -> Tilt: harder notes are brighter
+            .part(0, Pp::route(0, 2), -0.1),
+        // Prism: dark partials drifting far apart, odd left and even right, a comb crawling through them
+        Preset::init("Partial Drift")
+            .engine(0, Prism)
+            .macro_value(0, "partials", 64.0)
+            .macro_value(0, "tilt", 1.4)
+            .macro_value(0, "drift", 30.0)
+            .macro_value(0, "driftrate", 0.15)
+            .macro_value(0, "spread", 1.0)
+            .macro_value(0, "combdepth", 0.8)
+            .macro_value(0, "combdens", 0.7)
+            .part(0, Pp::Attack, 2.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 3.0)
+            .part(0, Pp::Level, -14.0)
+            .part(0, Pp::lfo(0, 0), 0.0) // Sine
+            .part(0, Pp::lfo(0, 1), 0.07)
+            .part(0, Pp::lfo(0, 3), 1.0) // Global
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 7.0) // -> Comb shift
+            .part(0, Pp::route(0, 2), 0.5)
+            .part(0, Pp::SendReverb, 0.5)
+            .with(P::Global(Gp::DelayOn), 0.0),
         // Glyph: spells SYNTHMORPH across the spectrogram, a letter a note
         Preset::init("Spell Synthmorph")
             .engine(0, Glyph)
@@ -859,6 +1385,84 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 0.6)
             .part(0, Pp::Level, -12.0)
             .part(0, Pp::SendReverb, 0.4),
+        // Glyph: spells LOVE, a letter a note, softly blurred and chorused
+        Preset::init("Love Letter")
+            .engine(0, Glyph)
+            .macro_value(0, "mode", 1.0) // Spell
+            .macro_value(0, "word", 15.0) // LOVE
+            .macro_value(0, "speed", 22.0)
+            .macro_value(0, "rowstep", 1.2)
+            .macro_value(0, "smear", 0.01)
+            .macro_value(0, "tilt", 0.3)
+            .macro_value(0, "shimmer", 6.0)
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendChorus, 0.3)
+            .part(0, Pp::SendReverb, 0.3)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Glyph: a crescent moon drawn slowly, tall and blurred, again and again in a long hall
+        Preset::init("Moon Rise")
+            .engine(0, Glyph)
+            .macro_value(0, "glyph", 45.0) // Moon
+            .macro_value(0, "loop", 1.0)
+            .macro_value(0, "speed", 8.0)
+            .macro_value(0, "rowstep", 2.0)
+            .macro_value(0, "smear", 0.04)
+            .macro_value(0, "tilt", 0.6)
+            .macro_value(0, "shimmer", 10.0)
+            .part(0, Pp::Attack, 1.0)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 2.0)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendReverb, 0.6)
+            .with(P::Global(Gp::DelayOn), 0.0)
+            .with(P::Global(Gp::ReverbSize), 0.9)
+            .with(P::Global(Gp::ReverbDecay), 5.0),
+        // Glyph: Key mode from 0: every key in the octave writes its own digit
+        Preset::init("Digit Keys")
+            .engine(0, Glyph)
+            .macro_value(0, "mode", 2.0) // Key
+            .macro_value(0, "glyph", 26.0) // from 0 on
+            .macro_value(0, "speed", 30.0)
+            .macro_value(0, "rowstep", 1.5)
+            .macro_value(0, "smear", 0.004)
+            .macro_value(0, "tilt", 0.2)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -7.0),
+        // Glyph: a spiral drawn over and over, low and quick, into a dotted echo
+        Preset::init("Spiral Loop")
+            .engine(0, Glyph)
+            .macro_value(0, "glyph", 39.0) // Spiral
+            .macro_value(0, "loop", 1.0)
+            .macro_value(0, "speed", 30.0)
+            .macro_value(0, "rowstep", 1.2)
+            .macro_value(0, "smear", 0.006)
+            .macro_value(0, "shimmer", 3.0)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.6)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendDelay, 0.35)
+            .part(0, Pp::SendReverb, 0.3)
+            .with(P::Global(Gp::DelaySync), 14.0), // 1/4D
+        // Glyph: a slope read at full speed with the rows packed tight: a buzzing mono bass
+        Preset::init("Drawn Bass")
+            .engine(0, Glyph)
+            .macro_value(0, "glyph", 49.0) // Slope
+            .macro_value(0, "loop", 1.0)
+            .macro_value(0, "speed", 200.0)
+            .macro_value(0, "rowstep", 0.5)
+            .macro_value(0, "smear", 0.001)
+            .macro_value(0, "tilt", 0.5)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.08)
+            .part(0, Pp::Level, -6.0),
         // Drawbar: 888 000 000 with chorus and a little drive, the classic jazz and gospel sound
         Preset::init("Full Organ")
             .engine(0, Organ)
@@ -927,6 +1531,98 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Sustain, 1.0)
             .part(0, Pp::Release, 0.03)
             .part(0, Pp::Level, -3.0),
+        // Drawbar: 608 605 003 with no drive, in a long, high hall: a chapel's stops
+        Preset::init("Chapel Stops")
+            .engine(0, Organ)
+            .macro_value(0, "db16", 6.0)
+            .macro_value(0, "db513", 0.0)
+            .macro_value(0, "db4", 6.0)
+            .macro_value(0, "db2", 5.0)
+            .macro_value(0, "db1", 3.0)
+            .macro_value(0, "click", 0.1)
+            .macro_value(0, "drive", 0.0)
+            .macro_value(0, "leakage", 0.4)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.04)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -10.0)
+            .part(0, Pp::SendReverb, 0.7)
+            .with(P::Global(Gp::DelayOn), 0.0)
+            .with(P::Global(Gp::ReverbSize), 1.0)
+            .with(P::Global(Gp::ReverbDecay), 6.0)
+            .with(P::Global(Gp::ReverbPredelay), 0.03),
+        // Drawbar: 008 400 000 with slow 2nd percussion and a gentle chorus: ballad comping
+        Preset::init("Ballad Perc")
+            .engine(0, Organ)
+            .macro_value(0, "db16", 0.0)
+            .macro_value(0, "db513", 0.0)
+            .macro_value(0, "db4", 4.0)
+            .macro_value(0, "perc", 1.0) // 2nd
+            .macro_value(0, "percdecay", 1.0) // Slow
+            .macro_value(0, "click", 0.2)
+            .macro_value(0, "vibrato", 4.0) // C1
+            .macro_value(0, "drive", 0.05)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.05)
+            .part(0, Pp::Level, -5.0)
+            .part(0, Pp::SendReverb, 0.3)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Drawbar: 008 804 000, clicky and a little driven, cut short: off-beat bubble chords
+        Preset::init("Bubble Organ")
+            .engine(0, Organ)
+            .macro_value(0, "db16", 0.0)
+            .macro_value(0, "db513", 0.0)
+            .macro_value(0, "db4", 8.0)
+            .macro_value(0, "db2", 4.0)
+            .macro_value(0, "click", 0.7)
+            .macro_value(0, "drive", 0.3)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.02)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.15)
+            .with(P::Global(Gp::DelayOn), 0.0),
+        // Drawbar: 000 408 006, only the high bars, with deep vibrato: a piping whistle
+        Preset::init("Pipe Whistle")
+            .engine(0, Organ)
+            .macro_value(0, "db16", 0.0)
+            .macro_value(0, "db513", 0.0)
+            .macro_value(0, "db8", 0.0)
+            .macro_value(0, "db4", 4.0)
+            .macro_value(0, "db2", 8.0)
+            .macro_value(0, "db1", 6.0)
+            .macro_value(0, "click", 0.3)
+            .macro_value(0, "vibrato", 3.0) // V3
+            .macro_value(0, "drive", 0.0)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.03)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.06)
+            .part(0, Pp::Level, -8.0)
+            .part(0, Pp::SendReverb, 0.25),
+        // Drawbar: 888 640 000 with chorus; the mod wheel drives it from warm to a growl
+        Preset::init("Growl Swell")
+            .engine(0, Organ)
+            .macro_value(0, "db4", 6.0)
+            .macro_value(0, "db223", 4.0)
+            .macro_value(0, "vibrato", 6.0) // C3
+            .macro_value(0, "drive", 0.15)
+            .macro_value(0, "click", 0.5)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.005)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.04)
+            .part(0, Pp::Level, -11.0)
+            .part(0, Pp::route(0, 0), 3.0) // Wheel
+            .part(0, Pp::route(0, 1), 14.0) // -> Drive
+            .part(0, Pp::route(0, 2), 0.8)
+            .part(0, Pp::SendReverb, 0.2),
         // Squelch: the classic acid line: saw, high resonance, accents that squeal, slides
         Preset::init("Acid Line")
             .engine(0, Acid)
@@ -997,6 +1693,103 @@ pub fn factory() -> Vec<Preset> {
             .part(0, Pp::Release, 0.03)
             .part(0, Pp::Level, -10.0)
             .part(0, Pp::SendDelay, 0.25),
+        // Squelch: a bar-long LFO pulls a resonant filter open and shut over held notes
+        Preset::init("Filter Tide")
+            .engine(0, Acid)
+            .macro_value(0, "cutoff", 150.0)
+            .macro_value(0, "reso", 0.8)
+            .macro_value(0, "envmod", 0.2)
+            .macro_value(0, "decay", 1.0)
+            .macro_value(0, "accent", 0.0)
+            .macro_value(0, "drive", 0.4)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.01)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.3)
+            .part(0, Pp::Level, -13.0)
+            .part(0, Pp::lfo(0, 0), 1.0) // Triangle
+            .part(0, Pp::lfo(0, 2), 3.0) // 1 bar
+            .part(0, Pp::lfo(0, 3), 1.0) // Global
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 3.0) // -> Cutoff
+            .part(0, Pp::route(0, 2), 0.45)
+            .part(0, Pp::SendDelay, 0.3),
+        // Squelch: the square, dark and driven, a short blip of filter: a deep mono bass
+        Preset::init("Sub Square")
+            .engine(0, Acid)
+            .macro_value(0, "wave", 1.0)
+            .macro_value(0, "cutoff", 120.0)
+            .macro_value(0, "reso", 0.1)
+            .macro_value(0, "envmod", 0.25)
+            .macro_value(0, "decay", 0.3)
+            .macro_value(0, "accent", 0.3)
+            .macro_value(0, "drive", 0.5)
+            .macro_value(0, "keytrack", 0.5)
+            .part(0, Pp::Mode, 1.0)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -4.0),
+        // Squelch: played as chords, each note its own resonant blip, into a ping-pong echo
+        Preset::init("Acid Rain")
+            .engine(0, Acid)
+            .macro_value(0, "cutoff", 600.0)
+            .macro_value(0, "reso", 0.75)
+            .macro_value(0, "envmod", 0.6)
+            .macro_value(0, "decay", 0.18)
+            .macro_value(0, "accent", 0.5)
+            .macro_value(0, "drive", 0.2)
+            .macro_value(0, "keytrack", 0.6)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.002)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.05)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::SendDelay, 0.4)
+            .part(0, Pp::SendReverb, 0.2)
+            .with(P::Global(Gp::DelaySync), 15.0) // 1/8D
+            .with(P::Global(Gp::DelayFeedback), 0.5)
+            .with(P::Global(Gp::DelayPingpong), 1.0),
+        // Squelch: high resonance, full keytracking and vibrato: a chirping, sliding lead
+        Preset::init("Chirp Lead")
+            .engine(0, Acid)
+            .macro_value(0, "cutoff", 900.0)
+            .macro_value(0, "reso", 0.85)
+            .macro_value(0, "envmod", 0.4)
+            .macro_value(0, "decay", 0.25)
+            .macro_value(0, "accent", 0.8)
+            .macro_value(0, "drive", 0.3)
+            .macro_value(0, "keytrack", 1.0)
+            .part(0, Pp::Mode, 2.0)
+            .part(0, Pp::Glide, 0.05)
+            .part(0, Pp::GlideMode, 1.0)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.003)
+            .part(0, Pp::Sustain, 1.0)
+            .part(0, Pp::Release, 0.1)
+            .part(0, Pp::Level, -12.0)
+            .part(0, Pp::lfo(0, 1), 5.5)
+            .part(0, Pp::route(0, 0), 6.0) // LFO 1
+            .part(0, Pp::route(0, 1), 19.0) // -> Pitch
+            .part(0, Pp::route(0, 2), 0.008)
+            .part(0, Pp::SendDelay, 0.25),
+        // Squelch: the filter slammed open and shut in 60 ms, ringing: zaps and ticks for drum patterns
+        Preset::init("Zap Kit")
+            .engine(0, Acid)
+            .macro_value(0, "cutoff", 80.0)
+            .macro_value(0, "reso", 0.95)
+            .macro_value(0, "envmod", 1.0)
+            .macro_value(0, "decay", 0.06)
+            .macro_value(0, "accent", 1.0)
+            .macro_value(0, "drive", 0.7)
+            .macro_value(0, "keytrack", 0.8)
+            .part(0, Pp::VelCurve, 3.0)
+            .part(0, Pp::Attack, 0.001)
+            .part(0, Pp::Decay, 0.2)
+            .part(0, Pp::Sustain, 0.0)
+            .part(0, Pp::Release, 0.05)
+            .part(0, Pp::Level, -10.0),
         // Chorale: a female choir on "a", a small section on every note
         Preset::init("Aah Choir")
             .engine(0, Chorale)
