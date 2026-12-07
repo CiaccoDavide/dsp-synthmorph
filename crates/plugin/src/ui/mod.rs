@@ -72,6 +72,9 @@ pub struct Gui {
     pub engine_override: Option<&'static EngineInfo>,
     /// Open the preset menu on the next frame (demo screenshots).
     pub open_preset_menu: bool,
+    /// Frames the preset menu has been open (it scrolls to the current preset in the first few,
+    /// until the list's height is known).
+    pub preset_menu_frames: u8,
     /// Open the Engine card's engine menu on the next frame (demo screenshots).
     pub open_engine_menu: bool,
     /// What the bottom row shows (the Play / Mod / FX switch).

@@ -4,6 +4,7 @@
 //! Save part and Init part.
 
 use super::layout::{ParamAccess, CARD_RADIUS};
+use super::skins::list_colour;
 use super::theme::{self, alpha};
 use super::Gui;
 use crate::presets::{self, Preset, Slot};
@@ -101,6 +102,11 @@ pub fn show(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
             p.galley(pos2(x, rect.center().y - t.size().y / 2.0), t.clone(), theme::DIM);
             x += t.size().x + 8.0;
         }
+        if let Some(sel) = &selected {
+            // the colour of the engine it is built on, as in the menu
+            p.circle_filled(pos2(x + 3.0, rect.center().y), 3.2, list_colour(sel.main_engine()));
+            x += 12.0;
+        }
         let name = selected.as_ref().map_or("Custom", |p| p.name.as_str());
         let max_w = rect.right() - 30.0 - x;
         let mut job = egui::text::LayoutJob::simple_singleline(name.to_string(), egui::FontId::proportional(12.5), theme::TEXT);
@@ -122,6 +128,9 @@ pub fn show(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
         ui.set_width(MENU_W);
         menu(ui, acc, gui, &sound);
     });
+    if !ui.memory(|m| m.is_popup_open(popup_id)) {
+        gui.preset_menu_frames = 0;
+    }
 
     if arrow(ui, true).on_hover_text("Next preset").clicked() {
         let s = gui.presets.neighbour(1);
@@ -158,13 +167,29 @@ pub fn show(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
 
 fn menu(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui, sound: &Preset) {
     ui.spacing_mut().item_spacing.y = 1.0;
+    let opening = gui.preset_menu_frames < 3;
+    gui.preset_menu_frames = gui.preset_menu_frames.saturating_add(1);
     let mut pick = None;
     egui::ScrollArea::vertical().max_height(400.0).show(ui, |ui| {
         section(ui, "Factory");
+        let mut last = None;
         for i in 0..gui.presets.factory.len() {
             let slot = Slot::Factory(i);
-            if row(ui, &gui.presets.factory[i].name, gui.presets.current == Some(slot), None).0 {
+            let p = &gui.presets.factory[i];
+            let engines = p.engines();
+            let main = p.main_engine();
+            if last != Some(main) {
+                engine_header(ui, main);
+                last = Some(main);
+            }
+            let tag = (engines.len() > 1).then(|| engines_tag(&engines));
+            let tag = tag.as_ref().map(|(t, c)| (t.as_str(), *c));
+            let selected = gui.presets.current == Some(slot);
+            if row(ui, &p.name, selected, None, list_colour(main), tag).0 {
                 pick = Some(slot);
+            }
+            if selected && opening {
+                ui.scroll_to_cursor(Some(egui::Align::Center));
             }
         }
         ui.add_space(6.0);
@@ -176,7 +201,11 @@ fn menu(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui, sound: &Preset
             let slot = Slot::User(i);
             let confirm = gui.confirm_delete == Some(i);
             let name = gui.presets.user[i].name.clone();
-            let (clicked, action) = row(ui, &name, gui.presets.current == Some(slot), Some(confirm));
+            let engines = gui.presets.user[i].engines();
+            let main = gui.presets.user[i].main_engine();
+            let (text, colour) = engines_tag(&engines);
+            let (clicked, action) =
+                row(ui, &name, gui.presets.current == Some(slot), Some(confirm), list_colour(main), Some((&text, colour)));
             match action {
                 Some(RowAction::Rename) => {
                     start_naming(gui, Some(i), name);
@@ -246,7 +275,8 @@ fn part_section(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
             egui::ScrollArea::vertical().id_salt("part-presets").max_height(180.0).show(ui, |ui| {
                 section(ui, "Factory parts");
                 for p in &gui.presets.factory_parts {
-                    if row(ui, &p.name, false, None).0 {
+                    let e = p.engine();
+                    if row(ui, &p.name, false, None, list_colour(e), Some((e.info().name, list_colour(e)))).0 {
                         pick = Some(p.clone());
                     }
                 }
@@ -255,7 +285,8 @@ fn part_section(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
                     ui.label(egui::RichText::new("   Nothing saved yet").size(10.5).color(theme::DIM));
                 }
                 for p in &gui.presets.user_parts {
-                    if row(ui, &p.name, false, None).0 {
+                    let e = p.engine();
+                    if row(ui, &p.name, false, None, list_colour(e), Some((e.info().name, list_colour(e)))).0 {
                         pick = Some(p.clone());
                     }
                 }
@@ -298,6 +329,26 @@ fn section(ui: &mut egui::Ui, text: &str) {
     ui.add_space(2.0);
 }
 
+/// A heading in the factory list: the engine's name, in its colour.
+fn engine_header(ui: &mut egui::Ui, kind: synth_core::EngineKind) {
+    let colour = list_colour(kind);
+    ui.add_space(5.0);
+    ui.horizontal(|ui| {
+        ui.add_space(4.0);
+        let (r, _) = ui.allocate_exact_size(vec2(8.0, 12.0), Sense::hover());
+        ui.painter().circle_filled(r.center(), 3.0, colour);
+        ui.label(theme::spaced(kind.info().name, 8.5, colour, 1.6));
+    });
+    ui.add_space(1.0);
+}
+
+/// The engines a preset plays, as a short tag ("Analog + Sine") in the first one's colour.
+fn engines_tag(engines: &[synth_core::EngineKind]) -> (String, Color32) {
+    let names: Vec<&str> = engines.iter().map(|&e| e.info().name).collect();
+    let colour = engines.first().map_or(theme::DIM, |&e| list_colour(e));
+    (names.join(" + "), colour)
+}
+
 enum RowAction {
     Rename,
     Delete,
@@ -305,7 +356,15 @@ enum RowAction {
 
 /// One preset in the menu. `user` is `Some(confirming delete)` for user presets,
 /// whose rows show Rename and Delete on hover. Returns (row clicked, action clicked).
-fn row(ui: &mut egui::Ui, name: &str, selected: bool, user: Option<bool>) -> (bool, Option<RowAction>) {
+/// `dot` is the engine's colour; `tag` is an engine name shown at the right.
+fn row(
+    ui: &mut egui::Ui,
+    name: &str,
+    selected: bool,
+    user: Option<bool>,
+    dot: Color32,
+    tag: Option<(&str, Color32)>,
+) -> (bool, Option<RowAction>) {
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 22.0), Sense::click());
     let hovered = ui.rect_contains_pointer(rect);
     let p = ui.painter().clone();
@@ -316,7 +375,12 @@ fn row(ui: &mut egui::Ui, name: &str, selected: bool, user: Option<bool>) -> (bo
         p.rect_filled(Rect::from_min_size(rect.min + vec2(0.0, 5.0), vec2(2.0, 12.0)), CornerRadius::same(1), theme::VIOLET);
     }
     let color = if selected { theme::WHITE } else { theme::TEXT };
-    p.text(pos2(rect.left() + 12.0, rect.center().y), egui::Align2::LEFT_CENTER, name, egui::FontId::proportional(12.0), color);
+    p.circle_filled(pos2(rect.left() + 12.0, rect.center().y), 2.6, dot);
+    p.text(pos2(rect.left() + 21.0, rect.center().y), egui::Align2::LEFT_CENTER, name, egui::FontId::proportional(12.0), color);
+    let showing_actions = user.is_some_and(|confirm| hovered || confirm);
+    if let (Some((text, colour)), false) = (tag, showing_actions) {
+        p.text(pos2(rect.right() - 8.0, rect.center().y), egui::Align2::RIGHT_CENTER, text, egui::FontId::proportional(9.5), alpha(colour, 0.8));
+    }
     let action = match user {
         Some(confirm) if hovered || confirm => user_actions(ui, rect, confirm),
         _ => None,

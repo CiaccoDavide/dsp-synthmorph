@@ -84,6 +84,23 @@ impl Preset {
         specs::engine_of(&|i| self.values[i], part)
     }
 
+    /// The engines of the parts that are on, each once, in part order (part 1's first).
+    pub fn engines(&self) -> Vec<EngineKind> {
+        let mut out: Vec<EngineKind> = Vec::new();
+        for k in (0..PARTS).filter(|&k| self.get(P::Part(k, Pp::On)) >= 0.5) {
+            let e = self.engine_of(k);
+            if !out.contains(&e) {
+                out.push(e);
+            }
+        }
+        out
+    }
+
+    /// The engine a preset is listed under: its first part's that is on.
+    pub fn main_engine(&self) -> EngineKind {
+        self.engines().first().copied().unwrap_or(EngineKind::Sine)
+    }
+
     /// The audio thread's settings for this sound.
     pub fn settings(&self) -> Settings {
         specs::settings(|i| self.values[i])
@@ -238,8 +255,17 @@ pub fn factory_parts() -> Vec<PartPreset> {
     out
 }
 
-/// The built-in sounds. The first is the default ("Init").
+/// The built-in sounds, grouped by engine in the engine list's order (the menu, the
+/// ‹ › arrows and the docs list them so). The first is the default ("Init").
 pub fn factory() -> Vec<Preset> {
+    let mut all = listed();
+    let rank = |p: &Preset| EngineKind::ALL.iter().position(|&e| e == p.main_engine()).unwrap_or(usize::MAX);
+    all.sort_by_key(rank); // stable: each engine's presets keep their order
+    all
+}
+
+/// The built-in sounds as written below, before grouping.
+fn listed() -> Vec<Preset> {
     use EngineKind::{Acid, Analog, Chorale, Clav, Drums, Epiano, Fm, Glyph, Harpsi, Hollow, Organ, Pluck, Orbit, Pd, Piano, Prism, Sine, Strings, Swarm, Vector, Bowed, Chip, Granular, Reed, Sitar, Undertow, Fern, Ratchet, Bounce, Life, Mesh, Sympathy, Squall, Rust, Huddle, Shard, Drip, Haze, Spiral, Helix, Bloom, Just, Cicada, Corona, Ivory, Walnut, Speech, Sync, Theremin, Vibes, Wavetable, West, Wind};
     vec![
         Preset::init("Init"),
@@ -4940,6 +4966,14 @@ mod tests {
         let d = std::env::temp_dir().join(format!("synthmorph-presets-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         d
+    }
+
+    #[test]
+    fn factory_presets_are_grouped_by_engine_in_the_engine_lists_order() {
+        let f = factory();
+        assert_eq!(f[0].name, "Init");
+        let ranks: Vec<usize> = f.iter().map(|p| EngineKind::ALL.iter().position(|&e| e == p.main_engine()).unwrap()).collect();
+        assert!(ranks.windows(2).all(|w| w[0] <= w[1]), "each engine's presets sit together, in the engine list's order");
     }
 
     #[test]

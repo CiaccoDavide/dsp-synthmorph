@@ -1085,6 +1085,20 @@ pub fn contrast(a: Color32, b: Color32) -> f32 {
     (la.max(lb) + 0.05) / (la.min(lb) + 0.05)
 }
 
+/// The engine's colour in lists such as the preset menu: its skin's accent, lightened
+/// until it reads on the menu's dark background (contrast 4.5 or more).
+pub fn list_colour(kind: EngineKind) -> Color32 {
+    let mut c = skin(kind).accent;
+    for _ in 0..12 {
+        if contrast(c, theme::CARD) >= 4.5 {
+            break;
+        }
+        let up = |v: u8| v + ((255 - v as u16) * 2 / 9) as u8;
+        c = Color32::from_rgb(up(c.r()), up(c.g()), up(c.b()));
+    }
+    c
+}
+
 /// A pointer colour that shows on `cap`.
 pub fn pointer_on(cap: Color32, pointer: Color32) -> Color32 {
     if contrast(cap, pointer) >= 3.0 { pointer } else if luminance(cap) > 0.3 { rgb(0x141414) } else { rgb(0xf2f2f2) }
@@ -1093,6 +1107,14 @@ pub fn pointer_on(cap: Color32, pointer: Color32) -> Color32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_engine_colour_reads_in_the_preset_menu() {
+        for kind in EngineKind::ALL {
+            let c = list_colour(kind);
+            assert!(contrast(c, theme::CARD) >= 4.5, "{}: {:.2}", kind.info().name, contrast(c, theme::CARD));
+        }
+    }
 
     #[test]
     fn every_skin_keeps_its_text_readable_on_its_card() {
