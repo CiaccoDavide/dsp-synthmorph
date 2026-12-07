@@ -218,36 +218,71 @@ Every sample is a MIDI phrase played through the real engine with a factory pres
 | **Pedal Down** (Sympathy) | arp | [<img src="docs/media/pedal-down.png" width="420">](docs/media/pedal-down.mp3) |
 | **Rub** (Sympathy) | rub | [<img src="docs/media/rub.png" width="420">](docs/media/rub.mp3) |
 | **Steel Bass** (Sympathy) | bass | [<img src="docs/media/steel-bass.png" width="420">](docs/media/steel-bass.mp3) |
+| **Halo Strings** (Sympathy) | swell | [<img src="docs/media/halo-strings.png" width="420">](docs/media/halo-strings.mp3) |
+| **Iron Chimes** (Sympathy) | pedal | [<img src="docs/media/iron-chimes.png" width="420">](docs/media/iron-chimes.mp3) |
+| **Snap Wire** (Sympathy) | funk | [<img src="docs/media/snap-wire.png" width="420">](docs/media/snap-wire.mp3) |
+| **Rosin** (Sympathy) | bowing | [<img src="docs/media/rosin.png" width="420">](docs/media/rosin.mp3) |
+| **Bridge Buzz** (Sympathy) | meend | [<img src="docs/media/bridge-buzz.png" width="420">](docs/media/bridge-buzz.mp3) |
 | **Monsoon** (Squall) | chords | [<img src="docs/media/monsoon.png" width="420">](docs/media/monsoon.mp3) |
 | **Howl** (Squall) | lead | [<img src="docs/media/howl.png" width="420">](docs/media/howl.mp3) |
 | **Tin Roof** (Squall) | arp | [<img src="docs/media/tin-roof.png" width="420">](docs/media/tin-roof.mp3) |
 | **Far Front** (Squall) | drone | [<img src="docs/media/far-front.png" width="420">](docs/media/far-front.mp3) |
 | **Gale Bass** (Squall) | bass | [<img src="docs/media/gale-bass.png" width="420">](docs/media/gale-bass.mp3) |
+| **Hailstones** (Squall) | steps | [<img src="docs/media/hailstones.png" width="420">](docs/media/hailstones.mp3) |
+| **Drizzle** (Squall) | waltz | [<img src="docs/media/drizzle.png" width="420">](docs/media/drizzle.mp3) |
+| **Twister** (Squall) | drone | [<img src="docs/media/twister.png" width="420">](docs/media/twister.mp3) |
+| **Thunderclap** (Squall) | dynamics | [<img src="docs/media/thunderclap.png" width="420">](docs/media/thunderclap.mp3) |
+| **Rising Storm** (Squall) | swell | [<img src="docs/media/rising-storm.png" width="420">](docs/media/rising-storm.mp3) |
 | **Old Cassette** (Rust) | chords | [<img src="docs/media/old-cassette.png" width="420">](docs/media/old-cassette.mp3) |
 | **Melting Lead** (Rust) | lead | [<img src="docs/media/melting-lead.png" width="420">](docs/media/melting-lead.mp3) |
 | **Dub Plate** (Rust) | bass | [<img src="docs/media/dub-plate.png" width="420">](docs/media/dub-plate.mp3) |
 | **Burial** (Rust) | drone | [<img src="docs/media/burial.png" width="420">](docs/media/burial.mp3) |
 | **Tape Bells** (Rust) | arp | [<img src="docs/media/tape-bells.png" width="420">](docs/media/tape-bells.mp3) |
+| **Warped Pad** (Rust) | chords | [<img src="docs/media/warped-pad.png" width="420">](docs/media/warped-pad.mp3) |
+| **Reel Pluck** (Rust) | arp | [<img src="docs/media/reel-pluck.png" width="420">](docs/media/reel-pluck.mp3) |
+| **Worn Sub** (Rust) | acid | [<img src="docs/media/worn-sub.png" width="420">](docs/media/worn-sub.mp3) |
+| **Power Cut** (Rust) | hits | [<img src="docs/media/power-cut.png" width="420">](docs/media/power-cut.mp3) |
+| **Thrift Organ** (Rust) | comp | [<img src="docs/media/thrift-organ.png" width="420">](docs/media/thrift-organ.mp3) |
 | **Gathering** (Huddle) | chords | [<img src="docs/media/gathering.png" width="420">](docs/media/gathering.mp3) |
 | **Fireflies** (Huddle) | drone | [<img src="docs/media/fireflies.png" width="420">](docs/media/fireflies.mp3) |
 | **Restless** (Huddle) | chords | [<img src="docs/media/restless.png" width="420">](docs/media/restless.mp3) |
 | **Snap Lead** (Huddle) | lead | [<img src="docs/media/snap-lead.png" width="420">](docs/media/snap-lead.mp3) |
 | **Huddle Bass** (Huddle) | bass | [<img src="docs/media/huddle-bass.png" width="420">](docs/media/huddle-bass.mp3) |
+| **Slow Accord** (Huddle) | cadence | [<img src="docs/media/slow-accord.png" width="420">](docs/media/slow-accord.mp3) |
+| **Quick Lock** (Huddle) | arp | [<img src="docs/media/quick-lock.png" width="420">](docs/media/quick-lock.mp3) |
+| **Scatter** (Huddle) | steps | [<img src="docs/media/scatter.png" width="420">](docs/media/scatter.mp3) |
+| **Push Pull** (Huddle) | solo | [<img src="docs/media/push-pull.png" width="420">](docs/media/push-pull.mp3) |
+| **Crowd Brass** (Huddle) | comp | [<img src="docs/media/crowd-brass.png" width="420">](docs/media/crowd-brass.mp3) |
 | **Glass Shatter** (Shard) | arp | [<img src="docs/media/glass-shatter.png" width="420">](docs/media/glass-shatter.mp3) |
 | **Broken Lead** (Shard) | lead | [<img src="docs/media/broken-lead.png" width="420">](docs/media/broken-lead.mp3) |
 | **Chip Choir** (Shard) | chords | [<img src="docs/media/chip-choir.png" width="420">](docs/media/chip-choir.mp3) |
 | **Skip Bass** (Shard) | bass | [<img src="docs/media/skip-bass.png" width="420">](docs/media/skip-bass.mp3) |
 | **Data Rain** (Shard) | drone | [<img src="docs/media/data-rain.png" width="420">](docs/media/data-rain.mp3) |
+| **Glitch Drums** (Shard) | beat | [<img src="docs/media/glitch-drums.png" width="420">](docs/media/glitch-drums.mp3) |
+| **Rewind Pad** (Shard) | chords | [<img src="docs/media/rewind-pad.png" width="420">](docs/media/rewind-pad.mp3) |
+| **Stutter Lead** (Shard) | riff | [<img src="docs/media/stutter-lead.png" width="420">](docs/media/stutter-lead.mp3) |
+| **Crunch Keys** (Shard) | split | [<img src="docs/media/crunch-keys.png" width="420">](docs/media/crunch-keys.mp3) |
+| **Dead Pixel** (Shard) | solo | [<img src="docs/media/dead-pixel.png" width="420">](docs/media/dead-pixel.mp3) |
 | **Cave Drip** (Drip) | arp | [<img src="docs/media/cave-drip.png" width="420">](docs/media/cave-drip.mp3) |
 | **Brook** (Drip) | chords | [<img src="docs/media/brook.png" width="420">](docs/media/brook.mp3) |
 | **Plink Keys** (Drip) | lead | [<img src="docs/media/plink-keys.png" width="420">](docs/media/plink-keys.mp3) |
 | **Bubble Bass** (Drip) | bass | [<img src="docs/media/bubble-bass.png" width="420">](docs/media/bubble-bass.mp3) |
 | **Kettle** (Drip) | drone | [<img src="docs/media/kettle.png" width="420">](docs/media/kettle.mp3) |
+| **Water Drum** (Drip) | hits | [<img src="docs/media/water-drum.png" width="420">](docs/media/water-drum.mp3) |
+| **Dew Keys** (Drip) | nocturne | [<img src="docs/media/dew-keys.png" width="420">](docs/media/dew-keys.mp3) |
+| **Faucet** (Drip) | breaths | [<img src="docs/media/faucet.png" width="420">](docs/media/faucet.mp3) |
+| **Sonar Ping** (Drip) | spell | [<img src="docs/media/sonar-ping.png" width="420">](docs/media/sonar-ping.mp3) |
+| **Rain Garden** (Drip) | rub | [<img src="docs/media/rain-garden.png" width="420">](docs/media/rain-garden.mp3) |
 | **Breath Flute** (Haze) | lead | [<img src="docs/media/breath-flute.png" width="420">](docs/media/breath-flute.mp3) |
 | **Fog Pad** (Haze) | chords | [<img src="docs/media/fog-pad.png" width="420">](docs/media/fog-pad.mp3) |
 | **Spotlight** (Haze) | chords | [<img src="docs/media/spotlight.png" width="420">](docs/media/spotlight.mp3) |
 | **Tide** (Haze) | drone | [<img src="docs/media/tide.png" width="420">](docs/media/tide.mp3) |
 | **Steam Bass** (Haze) | bass | [<img src="docs/media/steam-bass.png" width="420">](docs/media/steam-bass.mp3) |
+| **Mist Organ** (Haze) | comp | [<img src="docs/media/mist-organ.png" width="420">](docs/media/mist-organ.mp3) |
+| **Whisper Choir** (Haze) | cadence | [<img src="docs/media/whisper-choir.png" width="420">](docs/media/whisper-choir.mp3) |
+| **Air Pluck** (Haze) | funk | [<img src="docs/media/air-pluck.png" width="420">](docs/media/air-pluck.mp3) |
+| **Static Bloom** (Haze) | swell | [<img src="docs/media/static-bloom.png" width="420">](docs/media/static-bloom.mp3) |
+| **Ghost Whistle** (Haze) | swoop | [<img src="docs/media/ghost-whistle.png" width="420">](docs/media/ghost-whistle.mp3) |
 | **Prime Bells** (Spiral) | arp | [<img src="docs/media/prime-bells.png" width="420">](docs/media/prime-bells.mp3) |
 | **Golden Gong** (Spiral) | hits | [<img src="docs/media/golden-gong.png" width="420">](docs/media/golden-gong.mp3) |
 | **Root Drone** (Spiral) | drone | [<img src="docs/media/root-drone.png" width="420">](docs/media/root-drone.mp3) |
