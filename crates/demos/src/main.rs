@@ -3,6 +3,7 @@
 //! ```text
 //! cargo run --release -p synthmorph_demos -- [OUT_DIR]   # the README samples (default: docs/media)
 //! cargo run --release -p synthmorph_demos -- --gallery   # every preset × every phrase, + docs/SAMPLES.md
+//! cargo run --release -p synthmorph_demos -- --only "Walnut Bass" "Thumb Funk"   # just these presets' samples
 //! cargo run --release -p synthmorph_demos -- --manual-data PATH   # params, engines, presets as JSON
 //! ```
 //!
@@ -464,8 +465,18 @@ fn main() {
             println!("{path}");
             return;
         }
+        Some("--only") => {
+            // the samples of the named presets only, into docs/media
+            let names = &args[1..];
+            let out = PathBuf::from("docs/media");
+            for s in SAMPLES.iter().filter(|s| names.iter().any(|n| n == s.preset)) {
+                let audio = clip(&out, s.stem, &find(&presets, s.preset), s.phrase, (IMG_W, IMG_H), 160);
+                println!("{}", out.join(audio).display());
+            }
+            return;
+        }
         Some(flag) if flag.starts_with('-') => {
-            eprintln!("usage: render_demos [OUT_DIR] | --gallery | --manual-data PATH");
+            eprintln!("usage: render_demos [OUT_DIR] | --gallery | --manual-data PATH | --only PRESET...");
             std::process::exit(2);
         }
         _ => {}
