@@ -30,37 +30,77 @@ Every sample is a MIDI phrase played through the real engine with a factory pres
 | **Square Pluck** | arp | [<img src="docs/media/square-pluck.png" width="420">](docs/media/square-pluck.mp3) |
 | **Echo Pluck** | arp | [<img src="docs/media/echo-pluck.png" width="420">](docs/media/echo-pluck.mp3) |
 | **Space Pad** | chords | [<img src="docs/media/space-pad.png" width="420">](docs/media/space-pad.mp3) |
+| **PWM Strings** | chords | [<img src="docs/media/pwm-strings.png" width="420">](docs/media/pwm-strings.mp3) |
+| **Night Wind** | drone | [<img src="docs/media/night-wind.png" width="420">](docs/media/night-wind.mp3) |
+| **Laser Zap** | steps | [<img src="docs/media/laser-zap.png" width="420">](docs/media/laser-zap.mp3) |
+| **Chord Stab** | comp | [<img src="docs/media/chord-stab.png" width="420">](docs/media/chord-stab.mp3) |
+| **Noise Snap** | beat | [<img src="docs/media/noise-snap.png" width="420">](docs/media/noise-snap.mp3) |
 | **Chorus Keys** | chords | [<img src="docs/media/chorus-keys.png" width="420">](docs/media/chorus-keys.mp3) |
+| **Sub Drop** | hits | [<img src="docs/media/sub-drop.png" width="420">](docs/media/sub-drop.mp3) |
+| **Sine Whistle** | lead | [<img src="docs/media/sine-whistle.png" width="420">](docs/media/sine-whistle.mp3) |
+| **Tremolo Keys** | pedal | [<img src="docs/media/tremolo-keys.png" width="420">](docs/media/tremolo-keys.mp3) |
+| **Tin Lullaby** | nocturne | [<img src="docs/media/tin-lullaby.png" width="420">](docs/media/tin-lullaby.mp3) |
+| **Robot Chatter** | drone | [<img src="docs/media/robot-chatter.png" width="420">](docs/media/robot-chatter.mp3) |
 | **Glass EP** (Opal) | dynamics | [<img src="docs/media/glass-ep.png" width="420">](docs/media/glass-ep.mp3) |
 | **Tubular Bell** (Opal) | lead | [<img src="docs/media/tubular-bell.png" width="420">](docs/media/tubular-bell.mp3) |
 | **FM Slap Bass** (Opal) | bass | [<img src="docs/media/fm-slap-bass.png" width="420">](docs/media/fm-slap-bass.mp3) |
 | **Marimba** (Opal) | arp | [<img src="docs/media/marimba.png" width="420">](docs/media/marimba.mp3) |
 | **Crystal Pad** (Opal) | chords | [<img src="docs/media/crystal-pad.png" width="420">](docs/media/crystal-pad.mp3) |
 | **Metal Clang** (Opal) | arp | [<img src="docs/media/metal-clang.png" width="420">](docs/media/metal-clang.mp3) |
+| **Opal Horns** (Opal) | chords | [<img src="docs/media/opal-horns.png" width="420">](docs/media/opal-horns.mp3) |
+| **Teak Block** (Opal) | steps | [<img src="docs/media/teak-block.png" width="420">](docs/media/teak-block.mp3) |
+| **Feedback Lead** (Opal) | lead | [<img src="docs/media/feedback-lead.png" width="420">](docs/media/feedback-lead.mp3) |
+| **Opal Celesta** (Opal) | cadence | [<img src="docs/media/opal-celesta.png" width="420">](docs/media/opal-celesta.mp3) |
+| **Dial Static** (Opal) | drone | [<img src="docs/media/dial-static.png" width="420">](docs/media/dial-static.mp3) |
 | **Nylon** (Strand) | arp | [<img src="docs/media/nylon.png" width="420">](docs/media/nylon.mp3) |
 | **Steel Pick** (Strand) | chords | [<img src="docs/media/steel-pick.png" width="420">](docs/media/steel-pick.mp3) |
 | **Harp** (Strand) | arp | [<img src="docs/media/harp.png" width="420">](docs/media/harp.mp3) |
 | **Koto** (Strand) | lead | [<img src="docs/media/koto.png" width="420">](docs/media/koto.mp3) |
 | **Muted Bass** (Strand) | bass | [<img src="docs/media/muted-bass.png" width="420">](docs/media/muted-bass.mp3) |
 | **Kalimba** (Strand) | arp | [<img src="docs/media/kalimba.png" width="420">](docs/media/kalimba.mp3) |
+| **Twelve String** (Strand) | pedal | [<img src="docs/media/twelve-string.png" width="420">](docs/media/twelve-string.mp3) |
+| **Pizz Strings** (Strand) | waltz | [<img src="docs/media/pizz-strings.png" width="420">](docs/media/pizz-strings.mp3) |
+| **Gut Bass** (Strand) | funk | [<img src="docs/media/gut-bass.png" width="420">](docs/media/gut-bass.mp3) |
+| **Bright Dulcimer** (Strand) | arp | [<img src="docs/media/bright-dulcimer.png" width="420">](docs/media/bright-dulcimer.mp3) |
+| **Morning Dew** (Strand) | steps | [<img src="docs/media/morning-dew.png" width="420">](docs/media/morning-dew.mp3) |
 | **Hollow Reed** (Prism) | lead | [<img src="docs/media/hollow-reed.png" width="420">](docs/media/hollow-reed.mp3) |
 | **Glass Bells** (Prism) | arp | [<img src="docs/media/glass-bells.png" width="420">](docs/media/glass-bells.mp3) |
 | **Comb Sweep** (Prism) | chords | [<img src="docs/media/comb-sweep.png" width="420">](docs/media/comb-sweep.mp3) |
 | **Shimmer Pad** (Prism) | chords | [<img src="docs/media/shimmer-pad.png" width="420">](docs/media/shimmer-pad.mp3) |
 | **Spectral Pluck** (Prism) | arp | [<img src="docs/media/spectral-pluck.png" width="420">](docs/media/spectral-pluck.mp3) |
+| **Even Pipes** (Prism) | chords | [<img src="docs/media/even-pipes.png" width="420">](docs/media/even-pipes.mp3) |
+| **Bronze Gong** (Prism) | hits | [<img src="docs/media/bronze-gong.png" width="420">](docs/media/bronze-gong.mp3) |
+| **Formant Wah** (Prism) | riff | [<img src="docs/media/formant-wah.png" width="420">](docs/media/formant-wah.mp3) |
+| **Buzzsaw Bass** (Prism) | bass | [<img src="docs/media/buzzsaw-bass.png" width="420">](docs/media/buzzsaw-bass.mp3) |
+| **Partial Drift** (Prism) | drone | [<img src="docs/media/partial-drift.png" width="420">](docs/media/partial-drift.mp3) |
 | **Spell Synthmorph** (Glyph) | spell | [<img src="docs/media/spell-synthmorph.png" width="420">](docs/media/spell-synthmorph.mp3) |
 | **Heartbeat** (Glyph) | lead | [<img src="docs/media/heartbeat.png" width="420">](docs/media/heartbeat.mp3) |
 | **Star Arp** (Glyph) | arp | [<img src="docs/media/star-arp.png" width="420">](docs/media/star-arp.mp3) |
 | **Pixel Rain** (Glyph) | chords | [<img src="docs/media/pixel-rain.png" width="420">](docs/media/pixel-rain.mp3) |
+| **Love Letter** (Glyph) | spell | [<img src="docs/media/love-letter.png" width="420">](docs/media/love-letter.mp3) |
+| **Moon Rise** (Glyph) | drone | [<img src="docs/media/moon-rise.png" width="420">](docs/media/moon-rise.mp3) |
+| **Digit Keys** (Glyph) | count | [<img src="docs/media/digit-keys.png" width="420">](docs/media/digit-keys.mp3) |
+| **Spiral Loop** (Glyph) | chords | [<img src="docs/media/spiral-loop.png" width="420">](docs/media/spiral-loop.mp3) |
+| **Drawn Bass** (Glyph) | bass | [<img src="docs/media/drawn-bass.png" width="420">](docs/media/drawn-bass.mp3) |
 | **Full Organ** (Drawbar) | chords | [<img src="docs/media/full-organ.png" width="420">](docs/media/full-organ.mp3) |
 | **Jazz Perc** (Drawbar) | comp | [<img src="docs/media/jazz-perc.png" width="420">](docs/media/jazz-perc.mp3) |
 | **Rock Organ** (Drawbar) | chords | [<img src="docs/media/rock-organ.png" width="420">](docs/media/rock-organ.mp3) |
 | **Flute** (Drawbar) | lead | [<img src="docs/media/flute.png" width="420">](docs/media/flute.mp3) |
 | **Gospel Bass** (Drawbar) | bass | [<img src="docs/media/gospel-bass.png" width="420">](docs/media/gospel-bass.mp3) |
+| **Chapel Stops** (Drawbar) | chords | [<img src="docs/media/chapel-stops.png" width="420">](docs/media/chapel-stops.mp3) |
+| **Ballad Perc** (Drawbar) | cadence | [<img src="docs/media/ballad-perc.png" width="420">](docs/media/ballad-perc.mp3) |
+| **Bubble Organ** (Drawbar) | funk | [<img src="docs/media/bubble-organ.png" width="420">](docs/media/bubble-organ.mp3) |
+| **Pipe Whistle** (Drawbar) | riff | [<img src="docs/media/pipe-whistle.png" width="420">](docs/media/pipe-whistle.mp3) |
+| **Growl Swell** (Drawbar) | swell | [<img src="docs/media/growl-swell.png" width="420">](docs/media/growl-swell.mp3) |
 | **Acid Line** (Squelch) | acid | [<img src="docs/media/acid-line.png" width="420">](docs/media/acid-line.mp3) |
 | **Square Acid** (Squelch) | acid | [<img src="docs/media/square-acid.png" width="420">](docs/media/square-acid.mp3) |
 | **Rubber Bass** (Squelch) | bass | [<img src="docs/media/rubber-bass.png" width="420">](docs/media/rubber-bass.mp3) |
 | **Acid Scream** (Squelch) | acid | [<img src="docs/media/acid-scream.png" width="420">](docs/media/acid-scream.mp3) |
+| **Filter Tide** (Squelch) | drone | [<img src="docs/media/filter-tide.png" width="420">](docs/media/filter-tide.mp3) |
+| **Sub Square** (Squelch) | hits | [<img src="docs/media/sub-square.png" width="420">](docs/media/sub-square.mp3) |
+| **Acid Rain** (Squelch) | arp | [<img src="docs/media/acid-rain.png" width="420">](docs/media/acid-rain.mp3) |
+| **Chirp Lead** (Squelch) | lead | [<img src="docs/media/chirp-lead.png" width="420">](docs/media/chirp-lead.mp3) |
+| **Zap Kit** (Squelch) | beat | [<img src="docs/media/zap-kit.png" width="420">](docs/media/zap-kit.mp3) |
 | **Aah Choir** (Chorale) | chords | [<img src="docs/media/aah-choir.png" width="420">](docs/media/aah-choir.mp3) |
 | **Ooh Pad** (Chorale) | chords | [<img src="docs/media/ooh-pad.png" width="420">](docs/media/ooh-pad.mp3) |
 | **Talking Bass** (Chorale) | bass | [<img src="docs/media/talking-bass.png" width="420">](docs/media/talking-bass.mp3) |
