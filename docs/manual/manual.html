@@ -332,7 +332,7 @@ cargo run --release -p synthmorph_live -- \
   <p class="cap">Bass + Pad, playing the split phrase, with the spectrogram coloured by part: the bass in violet (part 1), the pad in cyan (part 2) and the bell in amber (part 3).</p>
   <ul class="num-list cols">
     <li><span class="b">1</span><span><strong>Preset bar</strong>The preset's name and menu, <b>‹</b> <b>›</b> to step through presets, and <b>Save</b>. Chapter 6.</span></li>
-    <li><span class="b">2</span><span><strong>Panic</strong>Stops every note at once and lets go of held keys.</span></li>
+    <li><span class="b">2</span><span><strong>Panic</strong>Stops every note at once and lets go of held keys. <strong>Randomize</strong>, beside it, gives every part that is on a random engine and sound.</span></li>
     <li><span class="b">3</span><span><strong>Spectrogram</strong>The output, low notes at the bottom, time running left to right. Hover over it to read the frequency and level.</span></li>
     <li><span class="b">4</span><span><strong>Display chips</strong><b>Parts</b> colours each frequency by its loudest part. <b>Magma</b>, <b>Aurora</b> and <b>Ember</b> are the palettes.</span></li>
     <li><span class="b">5</span><span><strong>Parts</strong>The mixer: one row per part. Click a row to edit that part below. Chapter 2.</span></li>
@@ -356,6 +356,7 @@ cargo run --release -p synthmorph_live -- \
     <li><b>Double-click</b> a knob to reset it to its default.</li>
     <li><b>Hover</b> over a knob to read what it does.</li>
     <li>Every knob is a host parameter: a DAW can automate it, and it is saved with the project.</li>
+    <li>The <b>dice</b> in the Engine and Voice titles set that card's knobs at random. <b>Randomize</b> in the header does it for every part that is on, with its modulation and effects. Channels, levels and key ranges stay.</li>
   </ul>
 
   <h2>Play without a keyboard</h2>

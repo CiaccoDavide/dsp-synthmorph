@@ -937,3 +937,12 @@ Short records of choices another agent might otherwise re-open. Newest last. For
 - **Sound:** each piece's audio is brought to −1 dBFS peak, with a quiet piece raised by at most 18 dB. The gain applies to the soundtrack only; the spectrogram shows the preset's own level. Changing Master instead would have marked every preset as modified in the header.
 - **Output:** 2560×1440 H.264 (VideoToolbox, or libx264 when it isn't there) with AAC audio at 320 kbps, kept outside the repo (`~/Movies/Synthmorph Showcase`). Beside each MP4 is a `.txt` with the title, the description and the chapter lines; the chapters are also embedded in the MP4.
 
+
+## D101. Randomize: three dice, playable ranges, the setup left alone
+
+Three buttons: a dice on the Engine card (the macros), a dice on the Voice card (envelope, mode, glide, velocity curve) and **Randomize** in the header (every part that is on: a random engine, macros, voice, modulation and sends, plus the master effects). The code is `ui/random.rs`, with its own small generator (SplitMix64, seeded from the clock) so there is no new dependency and the tests use fixed seeds.
+
+- **Playable ranges, not the knobs' full travel.** Times are drawn geometrically within a few seconds, glide is usually off, LFO sync lands between 1 bar and 1/16, and the matrix fills at most four routes, only to macros the engine has, at ±50 %. A full-range draw mostly gives 15-second attacks and silent parts.
+- **Macros take the whole range.** Their meanings differ per engine, so there is no better guess than uniform.
+- **The setup is not sound.** Channel, level, pan, key and velocity ranges, on, mute, solo, bend and MPE, polyphony, transpose, and Master, Tune and Tempo never change: a dice must not move a split or silence a part. Parts that are off stay as they are.
+- Each value is its own host gesture, so a DAW records it and undo in the host works per parameter; the preset bar shows the sound as modified.

@@ -205,6 +205,25 @@ pub fn card_chrome_skinned(p: &egui::Painter, rect: Rect, title: &str, part_acce
     row
 }
 
+/// Width a card's title row keeps free on its right for a [`dice_button`].
+pub const DICE_W: f32 = 18.0;
+
+/// A dice at the right end of a card's title row `row`. True when clicked.
+pub fn dice_button(ui: &mut egui::Ui, row: Rect, id: egui::Id, colour: Color32, tip: &str) -> bool {
+    let side = 13.0;
+    let r = Rect::from_center_size(pos2(row.right() - side / 2.0, row.center().y), vec2(side, side));
+    let resp = ui.interact(r.expand(3.0), id, Sense::click()).on_hover_text(tip);
+    let c = if resp.hovered() { colour } else { alpha(colour, 0.55) };
+    let p = ui.painter();
+    p.rect_stroke(r, CornerRadius::same(3), Stroke::new(1.2_f32, c), StrokeKind::Inside);
+    // the five face
+    let d = side * 0.27;
+    for (x, y) in [(-1.0, -1.0), (1.0, -1.0), (0.0, 0.0), (-1.0, 1.0), (1.0, 1.0)] {
+        p.circle_filled(r.center() + vec2(x * d, y * d), 1.3, c);
+    }
+    resp.clicked()
+}
+
 /// A small deterministic hash, for ornaments that scatter (grain, stars).
 fn scatter(i: u32) -> f32 {
     let mut x = i.wrapping_mul(0x9E37_79B9) ^ 0x85EB_CA6B;
@@ -352,6 +371,10 @@ fn header(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
             if chip_sized(ui, "Panic", false, theme::ROSE, 22.0, 11.0).on_hover_text("Silence every voice at once").clicked() {
                 keyboard::panic(acc, gui);
             }
+            let tip = "Randomize everything: a new engine, macros, voice, modulation and sends for every part that is on, and new master effects. Channels, levels and key ranges stay";
+            if chip_sized(ui, "Randomize", false, theme::VIOLET, 22.0, 11.0).on_hover_text(tip).clicked() {
+                super::random::everything(acc, &mut super::random::Dice::from_clock());
+            }
         });
     });
 }
@@ -381,11 +404,10 @@ fn part_cards(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
     let engine = specs::engine_of(&|i| acc.plain(i), part);
     let info = engine_info(acc, gui);
     let n_macros = info.macros.len();
-    let macro_cols = n_macros.clamp(2, MACROS_PER_ROW);
+    let engine_w = engine_card_width(n_macros);
     let macro_rows = n_macros.div_ceil(MACROS_PER_ROW).max(1);
     let row_h = KNOB_ROW_H;
     let gp = |g: &Gp| P::Global(*g);
-    let engine_w = 2.0 * CARD_PAD + macro_cols as f32 * CELL;
     let h = cards_height(n_macros);
     // one row of cards at explicit positions, so every card shares the same top
     let (row, _) = ui.allocate_exact_size(vec2(ui.available_width(), h), Sense::hover());
@@ -405,8 +427,11 @@ fn part_cards(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
     // engine: the engine choice, then its macros
     let rect = next(engine_w);
     let skin = skins::skin(engine);
-    card_chrome_skinned(ui.painter(), rect, &engine_title(part, info), accent, skin);
+    let title = card_chrome_skinned(ui.painter(), rect, &engine_title(part, info), accent, skin);
     gui.cards.push(("Engine", rect));
+    if n_macros > 0 && dice_button(ui, title, egui::Id::new(("dice-engine", part)), skin.title, "Randomize this engine's controls") {
+        super::random::engine(acc, part, &mut super::random::Dice::from_clock());
+    }
     let chips = Rect::from_min_size(rect.min + vec2(CARD_PAD, CARD_PAD + TITLE_H + 4.0), vec2(engine_w - 2.0 * CARD_PAD, 20.0));
     acc.meters().set_scope_part(part);
     if let Some(kind) = skin.live {
@@ -443,6 +468,13 @@ fn part_cards(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gui) {
         let rect = next(card_width(card.columns()));
         let rows: Vec<Vec<P>> = card.rows.iter().map(|r| r.iter().map(|&pp| P::Part(part, pp)).collect()).collect();
         param_card(ui, acc, gui, card.title, &rows, rect, accent);
+        if card.title == VOICE.title {
+            let title = Rect::from_min_size(rect.min + vec2(CARD_PAD, CARD_PAD - 2.0), vec2(rect.width() - 2.0 * CARD_PAD, TITLE_H));
+            let tip = "Randomize the envelope, play mode, glide and velocity curve (voices and transpose stay)";
+            if dice_button(ui, title, egui::Id::new(("dice-voice", part)), theme::TEXT, tip) {
+                super::random::voice(acc, part, &mut super::random::Dice::from_clock());
+            }
+        }
     }
     let rect = next(MASTER_W);
     let rows: Vec<Vec<P>> = MASTER.iter().map(|r| r.iter().map(gp).collect()).collect();
@@ -548,6 +580,11 @@ pub(crate) fn param_card(ui: &mut egui::Ui, acc: &impl ParamAccess, gui: &mut Gu
             }
         });
     }
+}
+
+/// The Engine card's width for an engine with `n_macros` macros.
+pub fn engine_card_width(n_macros: usize) -> f32 {
+    2.0 * CARD_PAD + n_macros.clamp(2, MACROS_PER_ROW) as f32 * CELL
 }
 
 pub fn card_width(knobs: usize) -> f32 {
@@ -742,11 +779,19 @@ pub mod tests {
         let screen = || egui::RawInput { screen_rect: Some(Rect::from_min_size(pos2(0.0, 0.0), vec2(crate::EDITOR_SIZE.0 as f32, crate::EDITOR_SIZE.1 as f32))), ..Default::default() };
         let _ = ctx.run(screen(), |ctx| draw(ctx, &acc, &mut gui, None));
         let _ = ctx.run(screen(), |ctx| draw(ctx, &acc, &mut gui, None));
+        let width = |t: &str| ctx.fonts(|f| f.layout_job(theme::spaced(t, 10.0, theme::TEXT, 2.5)).size().x);
+        // the accent dot takes 14 px before the title, a dice the end of some
         for (title, rect) in gui.card_rects() {
-            let shown = if title == "Engine" { EngineKind::ALL.iter().map(|k| engine_title(7, k.info())).max_by_key(|t| t.len()).unwrap() } else { title.to_string() };
-            let w = ctx.fonts(|f| f.layout_job(theme::spaced(&shown, 10.0, theme::TEXT, 2.5)).size().x);
-            // the accent dot takes 14 px before the title
-            assert!(14.0 + w <= rect.width() - 2.0 * CARD_PAD, "{title}: a {w} px title in a {} px card", rect.width());
+            let dice = if title == VOICE.title { DICE_W } else { 0.0 };
+            let w = width(title);
+            assert!(14.0 + w + dice <= rect.width() - 2.0 * CARD_PAD, "{title}: a {w} px title in a {} px card", rect.width());
+        }
+        // every engine's title, with its dice, on the card its macros make
+        for k in EngineKind::ALL {
+            let n = k.info().macros.len();
+            let w = width(&engine_title(7, k.info()));
+            let room = engine_card_width(n) - 2.0 * CARD_PAD;
+            assert!(14.0 + w + DICE_W <= room, "{}: a {w} px title in a {room} px row", k.info().name);
         }
     }
 

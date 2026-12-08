@@ -132,7 +132,7 @@ The footer has the output picker and a re-scan button (**↻**), then the device
 *Bass + Pad, playing the split phrase, with the spectrogram coloured by part: the bass in violet (part 1), the pad in cyan (part 2) and the bell in amber (part 3).*
 
 1. **Preset bar:** The preset's name and menu, **‹** **›** to step through presets, and **Save**. Chapter 6.
-2. **Panic:** Stops every note at once and lets go of held keys.
+2. **Panic:** Stops every note at once and lets go of held keys. , beside it, gives every part that is on a random engine and sound.
 3. **Spectrogram:** The output, low notes at the bottom, time running left to right. Hover over it to read the frequency and level.
 4. **Display chips:** **Parts** colours each frequency by its loudest part. **Magma**, **Aurora** and **Ember** are the palettes.
 5. **Parts:** The mixer: one row per part. Click a row to edit that part below. Chapter 2.
@@ -150,6 +150,7 @@ The footer has the output picker and a re-scan button (**↻**), then the device
 - **Double-click** a knob to reset it to its default.
 - **Hover** over a knob to read what it does.
 - Every knob is a host parameter: a DAW can automate it, and it is saved with the project.
+- The **dice** in the Engine and Voice titles set that card's knobs at random. **Randomize** in the header does it for every part that is on, with its modulation and effects. Channels, levels and key ranges stay.
 
 ### Play without a keyboard
 
